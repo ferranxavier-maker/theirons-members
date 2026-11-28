@@ -1452,8 +1452,8 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
       <div class="tab" data-tab="ironrace" onclick="showTab('ironrace',event)">🏁 Iron Race</div>
       <div class="tab" data-tab="liga" onclick="showTab('liga',event)">🥇 Liga</div>
       <div class="tab" data-tab="tour" onclick="showTab('tour',event)">🔥 Tour</div>
-      <div class="tab" data-tab="matchplay" onclick="showTab('matchplay',event)">⚔️ Match Play</div>
       <div class="tab" data-tab="copa" onclick="showTab('copa',event)">🏆 Copa</div>
+      <div class="tab" data-tab="matchplay" onclick="showTab('matchplay',event)">⚔️ Match Play</div>
       <div class="tab" data-tab="bolaoro" onclick="showTab('bolaoro',event)"><span class="tab-ico-bola"></span> Bola de oro</div>
       <div class="tab" data-tab="interclubs" onclick="showTab('interclubs',event)">🌍 Interclubs</div>
       <div class="tab" data-tab="ranking" onclick="showTab('ranking',event)">📊 Ranking</div>
@@ -1608,8 +1608,8 @@ const TITULOS_COMPETICIONES = [
   { id:'race', icon:'🏁', label:'IRON RACE',  src:null   },
   { id:'sl',   icon:'🥇', label:'Liga',       src:'sl'   },
   { id:'tour', icon:'🔥', label:'Tour',       src:'sptr' },
-  { id:'mp',   icon:'⚔️', label:'Match Play', src:'mp'   },
   { id:'copa', icon:'🏆', label:'Copa',       src:'copa' },
+  { id:'mp',   icon:'⚔️', label:'Match Play', src:'mp'   },
   { id:'rkg',  icon:'📊', label:'Ranking federación', src:'rkg' },
   // Bola de oro: quien más birdies hace en la temporada (sin Interclubs ni Match Play).
   { id:'bola', icon:ICONO_BOLA_ORO, label:'Bola de oro', src:null },
@@ -3147,7 +3147,11 @@ function renderPalmares(el){
 
   TITULOS_COMPETICIONES.forEach(function(c, ci){
     h += '<tr style="background:'+(ci%2 ? '#fafafa' : '#fff')+'">';
-    h += '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>';
+    // IRON RACE en bronce; Liga, Tour, Copa y Match Play con el mismo grosor, en negro.
+    const _destacada = ['sl','tour','copa','mp'].includes(c.id);
+    h += (c.id === 'race' || _destacada
+      ? '<td style="padding:14px 14px;font-size:15px;font-weight:800;letter-spacing:0.06em;color:'+(c.id === 'race' ? '#8A6A4E' : '#1a1a1a')+';white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>'
+      : '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>');
     anios.forEach(function(a){
       const g = ganadorDe(a, c.id);
       let cel;
@@ -5949,7 +5953,7 @@ function _calFechasSemanal(e){
 const CAL_MENSUALES = [
   // Tour: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
   // a noviembre, adelantados para dejar 3 semanas entre Tours y no pisar el
-  // Match Play (13, 14 y 21/11) ni la Copa (28/11). Diciembre sin Tour.
+  // Match Play (07/11) ni la Copa (19, 20 y 21/11). Diciembre sin Tour.
   { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10, minDias:21,
     mover: { '2027-01-31':'2027-01-03', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
     extra: ['2027-06-26'],
@@ -6038,10 +6042,12 @@ const CAL_PUNTUALES = [
   { fecha:'2027-09-18', src:'ent', txt:'Can Mascaró' },
   // Prueba especial en pleno parón (se ve aunque julio esté parado).
   { fecha:'2027-07-01', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },
-  { fecha:'2027-11-07', src:'mp' },
-  { fecha:'2027-11-14', src:'mp' },
-  { fecha:'2027-11-21', src:'mp', txt:'Final' },
-  { fecha:'2027-11-28', src:'copa' },
+  // Match Play en un solo día, final incluida.
+  { fecha:'2027-11-07', src:'mp', txt:'Con final' },
+  // Copa: tres días seguidos.
+  { fecha:'2027-11-19', src:'copa', txt:'Día 1' },
+  { fecha:'2027-11-20', src:'copa', txt:'Día 2' },
+  { fecha:'2027-11-21', src:'copa', txt:'Día 3' },
   { fecha:'2027-12-12', icon:'🏅', txt:'Entrega premios' },
 ];
 // Icono de una competición: de CTX_INFO o, si no tiene contexto (Match Play), de TITULOS_COMPETICIONES.
