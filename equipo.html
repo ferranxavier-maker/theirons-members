@@ -5938,7 +5938,9 @@ const CAL_SEMANALES = [
   { src:'sl', dias:SL_DIAS, desde:'2027-01-04', hasta:'2027-12-31', n:SL_JORNADAS,   // temporada = año natural
     campos:['Can Mascaró','ROC 3','Can Rafel','Badalona'],
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
-    saltar:['2027-04-19', '2027-09-20'] },
+    saltar:['2027-09-20'],
+    // `saltarTurno`: semanas sin Liga que SÍ gastan turno: después se invierte el día (miércoles ↔ jueves).
+    saltarTurno:['2027-04-19'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
   // `sin`: días sueltos sin esa cita (el 05/11/2027, primer día de la Copa, solo hay Copa).
   { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-05'] },
@@ -5962,6 +5964,7 @@ function _calFechasSemanal(e){
       if(e.n && out.size >= e.n) break;
       if(CAL_MESES_PARADOS.includes(d.getMonth()+1)) continue;
       if((e.saltar || []).includes(iso(f))) continue;
+      if((e.saltarTurno || []).includes(iso(f))){ k++; continue; }
       k++;
       if((CAL_SIN_JORNADA[e.src] || []).includes(key)) continue;
       out.add(key);
@@ -6066,7 +6069,7 @@ const CAL_PUNTUALES = [
   { fecha:'2027-02-06', src:'ent', txt:'Tennis Mora' },
   { fecha:'2027-02-28', src:'ent', txt:'Teià' },   // segundo entreno en Teià
   { fecha:'2027-03-07', src:'ent', txt:'Teià' },
-  { fecha:'2027-04-22', src:'ent', txt:'Roc 3' },   // segundo entreno en Roc 3 (esa semana no hay Liga)
+  { fecha:'2027-04-21', src:'ent', txt:'Roc 3' },   // segundo entreno en Roc 3 (esa semana no hay Liga)
   { fecha:'2027-04-17', src:'ent', txt:'Roc 3' },
   { fecha:'2027-05-09', src:'ent', txt:'Franciac' },   // segundo entreno en Franciac
   { fecha:'2027-05-16', src:'ent', txt:'Franciac' },
