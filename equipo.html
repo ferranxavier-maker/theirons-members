@@ -5940,7 +5940,8 @@ const CAL_SEMANALES = [
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
     saltar:['2027-04-19', '2027-09-20'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
-  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31' },
+  // `sin`: días sueltos sin esa cita (el 05/11/2027, primer día de la Copa, solo hay Copa).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-05'] },
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
@@ -5973,7 +5974,7 @@ function _calFechasSemanal(e){
     if(e.hasta && k > e.hasta) break;
     if(e.n && out.size >= e.n) break;
     if(CAL_MESES_PARADOS.includes(f.getMonth()+1)) continue;
-    if((CAL_SIN_JORNADA[e.src] || []).includes(k)) continue;
+    if((CAL_SIN_JORNADA[e.src] || []).includes(k) || (e.sin || []).includes(k)) continue;
     out.add(k);
   }
   return out;
@@ -5988,7 +5989,7 @@ function _calFechasSemanal(e){
 const CAL_MENSUALES = [
   // Tour: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
   // a noviembre, adelantados para dejar 3 semanas entre Tours y no pisar el
-  // Match Play (07/11) ni la Copa (19, 20 y 21/11). Diciembre sin Tour.
+  // Match Play (31/10) ni la Copa (5, 6 y 7/11). Diciembre sin Tour.
   { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10, minDias:21,
     mover: { '2027-01-31':'2027-01-03', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
     extra: ['2027-06-26'],
@@ -6078,11 +6079,13 @@ const CAL_PUNTUALES = [
   // Prueba especial en pleno parón (se ve aunque julio esté parado).
   { fecha:'2027-07-01', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },
   // Match Play en un solo día, final incluida.
-  { fecha:'2027-11-07', src:'mp', txt:'Con final' },
+  { fecha:'2027-10-31', src:'mp', txt:'Con final' },
   // Copa: tres días seguidos.
-  { fecha:'2027-11-19', src:'copa', txt:'Día 1' },
-  { fecha:'2027-11-20', src:'copa', txt:'Día 2' },
-  { fecha:'2027-11-21', src:'copa', txt:'Día 3' },
+  { fecha:'2027-11-05', src:'copa', txt:'Día 1' },
+  { fecha:'2027-11-06', src:'copa', txt:'Día 2' },
+  { fecha:'2027-11-07', src:'copa', txt:'Día 3' },
+  // Entrega de premios de la temporada.
+  { fecha:'2027-11-21', icon:'🎖️', txt:'Entrega de premios' },
   { fecha:'2027-12-12', icon:'🏅', txt:'Entrega premios' },
 ];
 // Icono de una competición: de CTX_INFO o, si no tiene contexto (Match Play), de TITULOS_COMPETICIONES.
