@@ -5936,11 +5936,11 @@ const CAL_SEMANALES = [
   // `dias` (opcional): en lugar de `dia`, días que se alternan semana a semana.
   // `campos` (opcional): rueda de campos, uno por jornada en orden de fecha.
   { src:'sl', dias:SL_DIAS, desde:'2027-01-04', hasta:'2027-12-31', n:SL_JORNADAS,   // temporada = año natural
-    campos:['Can Mascaró','ROC 3','Can Rafel','Badalona'],
+    campos:['Badalona','Can Mascaró','ROC 3','Can Rafel'],   // sigue la rueda tras el último training (31/12, Can Rafel)
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
-    saltar:['2027-09-20'],
+    saltar:[],
     // `saltarTurno`: semanas sin Liga que SÍ gastan turno: después se invierte el día (miércoles ↔ jueves).
-    saltarTurno:['2027-04-19'] },
+    saltarTurno:['2027-04-19', '2027-09-20'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
   // `sin`: días sueltos sin esa cita (el 05/11/2027, primer día de la Copa, solo hay Copa).
   { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-05'] },
