@@ -3146,11 +3146,16 @@ function renderPalmares(el){
   h += '</tr></thead><tbody>';
 
   TITULOS_COMPETICIONES.forEach(function(c, ci){
-    h += '<tr style="background:'+(ci%2 ? '#fafafa' : '#fff')+'">';
-    // IRON RACE en bronce; Liga, Tour, Copa y Match Play con el mismo grosor, en negro.
+    // IRON RACE en bronce; Liga, Tour, Copa y Match Play (los majors) con el mismo grosor,
+    // en negro, con fondo propio y «(Major)» tras el nombre.
     const _destacada = ['sl','tour','copa','mp'].includes(c.id);
+    // La IRON RACE, un tono más intenso y «(Crown Jewel)».
+    h += '<tr style="background:'+(c.id === 'race' ? '#EADFCB' : (_destacada ? '#F4EEE4' : (ci%2 ? '#fafafa' : '#fff')))+'">';
+    // Mismo tamaño de letra en todas las filas: solo cambian el fondo y la etiqueta.
     h += (c.id === 'race' || _destacada
-      ? '<td style="padding:14px 14px;font-size:15px;font-weight:800;letter-spacing:0.06em;color:'+(c.id === 'race' ? '#8A6A4E' : '#1a1a1a')+';white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>'
+      ? '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid '+(c.id === 'race' ? '#DCCDB3' : (_destacada ? '#E8DFD1' : '#f6f6f6'))+'">'+c.icon+' '+c.label
+        + (c.id === 'race' ? ' <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:#6E5440">(Crown Jewel)</span>'
+           : (_destacada ? ' <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:#8A6A4E">(Major)</span>' : '')) + '</td>'
       : '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>');
     anios.forEach(function(a){
       const g = ganadorDe(a, c.id);
@@ -3550,6 +3555,22 @@ function renderFichaJugador(el, apodo){
      + '<td style="font-size:11px;color:#1a1a1a;font-weight:600;padding:0;white-space:nowrap">Jornadas ganadas</td>'
      + '<td style="text-align:center;padding:0 6px"><span style="font-size:15px;font-weight:700;color:#1a1a1a">'+_jorTotal(null)+'</span></td>'
      + _temps.map(t => '<td style="text-align:center;padding:0 6px"><span style="font-size:13px;font-weight:700;color:#1a1a1a">'+_jorTotal(t)+'</span></td>').join('')
+     + '</tr>';
+  // Al final: Crown Jewel (IRON RACE ganadas) y Majors (Liga, Tour, Copa y Match Play).
+  const _MAJORS = ['sl','tour','copa','mp'];
+  const _majTemp = (t) => _MAJORS.reduce((acc, id) => {
+    const l = (_tAnios[apodo] && _tAnios[apodo][id]) || [];
+    return acc + (t ? (l.indexOf(t.label) >= 0 ? 1 : 0) : l.length);
+  }, 0);
+  h += '<tr class="ficha-fila" style="display:table-row;background:#EADFCB">'
+     + '<td style="font-size:11px;color:#6E5440;font-weight:700;padding:2px 4px;white-space:nowrap">Crown Jewel</td>'
+     + _celda(_raceOros, null, true)
+     + _posTemps.map(pos => _celda(pos === 1 ? 1 : 0, null, false)).join('')
+     + '</tr>';
+  h += '<tr class="ficha-fila" style="display:table-row;background:#F4EEE4">'
+     + '<td style="font-size:11px;color:#8A6A4E;font-weight:700;padding:2px 4px;white-space:nowrap">Majors</td>'
+     + _celda(_majTemp(null), null, true)
+     + _temps.map(t => _celda(_majTemp(t), null, false)).join('')
      + '</tr>';
   h += '</table>';
   h += '<div style="font-size:10px;color:#9ca3af;padding:6px 0 0">Entre paréntesis, jornadas ganadas. En la IRON RACE, el puesto de cada temporada.</div>';
@@ -5906,6 +5927,8 @@ const CAL_SEMANALES = [
     campos:['Can Mascaró','ROC 3','Can Rafel','Badalona'],
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
     saltar:['2027-04-19', '2027-09-20'] },
+  // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31' },
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
@@ -6060,7 +6083,9 @@ function _calIcono(src){
 // Meses (1-12) en que no se juega nada, cualquier año: días rayados y sin iconos.
 const CAL_MESES_PARADOS = MESES_PARADOS;
 // Fin de las vacaciones en el calendario: desde este día de agosto ya no se pinta rayado.
-const CAL_PARON_FIN = { mes:8, dia:29 };   // julio y agosto (fuente única arriba)
+const CAL_PARON_FIN = { mes:8, dia:29 };
+// Días sueltos del parón que se pintan normales (sin rayado).
+const CAL_SIN_RAYADO = ['2027-07-02', '2027-07-03', '2027-07-04'];   // julio y agosto (fuente única arriba)
 const CAL_RAYADO = 'repeating-linear-gradient(135deg,#eef0f3 0 5px,#fafafa 5px 10px)';
 const CAL_SIN_JORNADA = {
   sl: [],
@@ -6104,11 +6129,11 @@ function renderCalendario(el){
   h += '</div>' + rejilla + ';margin-top:' + CAL_ESPACIO + 'px">';
   for(let i=0;i<hueco;i++) h += '<div></div>';
   const parado = CAL_MESES_PARADOS.includes(mes);
-  const _calSemanales = CAL_SEMANALES.filter(e => CTX_INFO[e.src]).map(e => {
+  const _calSemanales = CAL_SEMANALES.filter(e => CTX_INFO[e.src] || e.icon).map(e => {
     const fechas = _calFechasSemanal(e);
     const orden = [...fechas].sort();
-    return { src:e.src, fechas, j: iso => orden.indexOf(iso) + 1,
-             txt: iso => e.campos ? e.campos[orden.indexOf(iso) % e.campos.length] : undefined };
+    return { src:e.src, icon:e.icon, fechas, j: iso => e.src ? orden.indexOf(iso) + 1 : 0,
+             txt: iso => e.txt || (e.campos ? e.campos[orden.indexOf(iso) % e.campos.length] : undefined) };
   });
   const _calMensuales = CAL_MENSUALES.filter(e => CTX_INFO[e.src]).map(e => {
     const fechas = _calFechasMensual(e);
@@ -6122,6 +6147,7 @@ function renderCalendario(el){
     const esHoy = +f === +hoy;
     const iso = anio + '-' + String(mes).padStart(2,'0') + '-' + String(d).padStart(2,'0');
     const paradoDia = parado && !(mes === CAL_PARON_FIN.mes && d >= CAL_PARON_FIN.dia)
+                      && !CAL_SIN_RAYADO.includes(iso)
                       && !CAL_PUNTUALES.some(x => x.fecha === iso && x.sinRayado);   // `sinRayado`: ese día no se pinta como parón
     h += '<div style="min-height:56px;border:1px solid ' + (esHoy?'#374151':'#e5e7eb') + ';border-radius:6px;padding:4px 5px;background:' + (paradoDia ? CAL_RAYADO : (finde?'#f9fafb':'#fff')) + '">'
        + '<div style="font-size:11px;font-weight:' + (esHoy?'700':'500') + ';color:' + (finde?'#9ca3af':'#374151') + '">' + d + '</div>'
@@ -6129,7 +6155,7 @@ function renderCalendario(el){
            // Jugadas (siempre se ven); lo programado de esa misma competición ese día no se repite.
            const hechas = _calHechas.filter(x => x.iso === iso);
            const programadas = _calSemanales.filter(x => !paradoDia && x.fechas.has(iso))
-             .map(x => ({ src:x.src, txt:x.txt(iso), j:x.j(iso), iso }))
+             .map(x => ({ src:x.src, icon:x.icon, txt:x.txt(iso), j:x.j(iso), iso }))
              .concat(_calMensuales.filter(x => x.fechas.has(iso) && (!paradoDia || x.extra.has(iso))).map(x => ({ src:x.src, txt:x.txt(iso), j:x.j(iso), iso })))
              .concat(CAL_PUNTUALES.filter(x => x.fecha === iso && (!paradoDia || x.verEnParon)))
              .filter(x => !x.src || !hechas.some(j => j.src === x.src));
