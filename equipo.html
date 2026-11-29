@@ -1451,7 +1451,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
       <div class="tab active" data-tab="handicapglobal" onclick="showTab('handicapglobal',event)">🌐 Global</div>
       <div class="tab" data-tab="ironrace" onclick="showTab('ironrace',event)">🏁 Iron Race</div>
       <div class="tab" data-tab="liga" onclick="showTab('liga',event)">🥇 Liga</div>
-      <div class="tab" data-tab="tour" onclick="showTab('tour',event)">🔥 Tour</div>
+      <div class="tab" data-tab="tour" onclick="showTab('tour',event)">🔥 Series</div>
       <div class="tab" data-tab="copa" onclick="showTab('copa',event)">🏆 Copa</div>
       <div class="tab" data-tab="matchplay" onclick="showTab('matchplay',event)">⚔️ Match Play</div>
       <div class="tab" data-tab="bolaoro" onclick="showTab('bolaoro',event)"><span class="tab-ico-bola"></span> Bola de oro</div>
@@ -1607,7 +1607,7 @@ document.querySelectorAll('.tab-ico-bola').forEach(function(e){ e.innerHTML = IC
 const TITULOS_COMPETICIONES = [
   { id:'race', icon:'🏁', label:'IRON RACE',  src:null   },
   { id:'sl',   icon:'🥇', label:'Liga',       src:'sl'   },
-  { id:'tour', icon:'🔥', label:'Tour',       src:'sptr' },
+  { id:'tour', icon:'🔥', label:'Series',     src:'sptr' },
   { id:'copa', icon:'🏆', label:'Copa',       src:'copa' },
   { id:'mp',   icon:'⚔️', label:'Match Play', src:'mp'   },
   { id:'rkg',  icon:'📊', label:'Ranking federación', src:'rkg' },
@@ -2954,7 +2954,7 @@ const CTX_INFO = {
   // `historico`: ajustes que estuvieron vigentes ANTES de un cambio. Una vuelta
   // jugada hasta esa fecha (incluida) usa ese ajuste; a partir del día siguiente
   // rige el `ajuste` de arriba. Cambiar la regla no reescribe el pasado.
-  sptr:    { ajuste:0.5,  cap:5,    hcp:true,  icon:'🔥',  lbl:'SPE',  label:'Tour',          bg:'#cffafe', col:'#0e7490' },
+  sptr:    { ajuste:0.5,  cap:5,    hcp:true,  icon:'🔥',  lbl:'SPE',  label:'Series',   bg:'#cffafe', col:'#0e7490' },
   ent:     { ajuste:0.5,  cap:5,    hcp:true,  icon:'🏋️', lbl:'ENT',  label:'Entrenamiento',    bg:'#dcfce7', col:'#15803d' },
 };
 
@@ -3793,7 +3793,7 @@ function renderEquipo(el){
   h+='<div style="font-size:11px;color:#555;padding:6px 10px;font-weight:600;border-bottom:1px solid #ede9fe">Equipo <span style="font-weight:400;color:#888">· '+delEquipo.length+' — plantilla elegible para el Interclubs de la temporada</span></div>';
   h+='<table style="border-collapse:collapse;table-layout:fixed;width:'+wA+'px">'+cg(false)+th(false)+tbodyActivos(delEquipo)+'</table>';
   if(socios.length){
-    h+='<div style="font-size:11px;color:#555;background:#faf5ff;padding:6px 10px;font-weight:600;border-top:2px solid #e5e7eb;border-bottom:1px solid #ede9fe">Socios <span style="font-weight:400;color:#888">· '+socios.length+' — Liga, Copa, Ranking, Tour y Match Play</span></div>';
+    h+='<div style="font-size:11px;color:#555;background:#faf5ff;padding:6px 10px;font-weight:600;border-top:2px solid #e5e7eb;border-bottom:1px solid #ede9fe">Socios <span style="font-weight:400;color:#888">· '+socios.length+' — Liga, Copa, Ranking, Series y Match Play</span></div>';
     h+='<table style="border-collapse:collapse;table-layout:fixed;width:'+wA+'px">'+cg(false)+th(false)+tbodyActivos(socios)+'</table>';
   }
   h+='</div>';
@@ -5833,7 +5833,7 @@ function _htmlPestanasInstrucciones(){
 
   const tarjetas = [
     { t: tabTxt('handicapglobal'), d:
-      'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Tour, Copa, Ranking y Entrenamiento; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
+      'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Entrenamiento; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
       + 'Dentro tienes: ' + subTabs.join(' · ') + '.' },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
@@ -9970,7 +9970,7 @@ function renderTour(el){
   const cal = (typeof CAL_MENSUALES !== 'undefined') ? CAL_MENSUALES.find(e => e.src === 'sptr') : null;
   const nT = cal ? cal.n : null;
   _renderClasifPuntos(el, 'sptr', {
-    titulo:'Tour', filtro:'Tour',
+    titulo:'Series', filtro:'Series',
     sub: n => (nT ? nT + ' pruebas en ' + nT + ' campos distintos · ' : '') + n + ' disputada' + (n===1?'':'s') });
 }
 function _renderClasifPuntos(el, src, cfg){
