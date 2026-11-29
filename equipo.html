@@ -5987,13 +5987,12 @@ function _calFechasSemanal(e){
 // ('AAAA-MM') hasta completar `n` jornadas. Los meses parados no cuentan.
 // `mover` (opcional): jornadas que se cambian de día, { 'fecha de la regla': 'fecha nueva' }.
 // `extra` (opcional): jornadas añadidas fuera de la regla ('AAAA-MM-DD'); cuentan en `n`.
-// `minDias` (opcional): separación mínima entre dos jornadas; si no se cumple, aviso en consola.
 // `campos` (opcional): campo de cada jornada en orden de fecha; sale como rótulo bajo el icono.
 const CAL_MENSUALES = [
-  // Tour: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
-  // a noviembre, adelantados para dejar 3 semanas entre Tours y no pisar el
-  // Match Play (31/10) ni la Copa (5, 6 y 7/11). Diciembre sin Tour.
-  { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10, minDias:21,
+  // Series: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
+  // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (31/10)
+  // ni la Copa (5, 6 y 7/11). Diciembre sin Series.
+  { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10,
     mover: { '2027-01-31':'2027-01-03', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
     extra: ['2027-06-26'],
     campos: ['Teia','HCP1','Lleida','La Garriga','Montseny','Portal del Roc',
@@ -6017,13 +6016,6 @@ function _calFechasMensual(e){
       if(!(CAL_SIN_JORNADA[e.src] || []).includes(iso)) out.add((e.mover && e.mover[iso]) || iso);
     }
     m++; if(m > 12){ m = 1; y++; }
-  }
-  if(e.minDias){
-    const f = [...out].sort();
-    for(let i = 1; i < f.length; i++){
-      const d = Math.round((new Date(f[i]) - new Date(f[i-1])) / 86400000);
-      if(d < e.minDias) console.warn('[Calendario] ' + e.src + ': ' + f[i-1] + ' → ' + f[i] + ' son ' + d + ' días (mínimo ' + e.minDias + ').');
-    }
   }
   return out;
 }
