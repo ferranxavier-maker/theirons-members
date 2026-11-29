@@ -1457,7 +1457,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
       <div class="tab" data-tab="bolaoro" onclick="showTab('bolaoro',event)"><span class="tab-ico-bola"></span> Bola de oro</div>
       <div class="tab" data-tab="interclubs" onclick="showTab('interclubs',event)">🌍 Interclubs</div>
       <div class="tab" data-tab="ranking" onclick="showTab('ranking',event)">📊 Ranking</div>
-      <div class="tab" data-tab="entrenamiento" onclick="showTab('entrenamiento',event)">🏋️ Entrenamiento</div>
+      <div class="tab" data-tab="entrenamiento" onclick="showTab('entrenamiento',event)">🏋️ Training</div>
           <div class="tab" data-tab="tarjeta" onclick="showTab('tarjeta',event)" title="Nueva tarjeta">➕</div>
     </div>
     <div class="tab-row tab-row-2">
@@ -1754,7 +1754,7 @@ function renderBolaOro(el){
   // Posición compartida en empate (birdies, HIO y campos iguales).
   filas.forEach((r, i) => { r.pos = (i > 0 && _ordenBola(filas[i-1], r) === 0) ? filas[i-1].pos : i + 1; });
 
-  const th = 'padding:7px 6px;border-bottom:1px solid #e5e7eb;font-size:10.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap';
+  const th = 'padding:7px 4px;border-bottom:1px solid #e5e7eb;font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.3px;line-height:1.25;white-space:normal;vertical-align:bottom';
   const td = 'padding:6px;border-bottom:1px solid #f1f1f1;text-align:center';
   const num = (v, fuerte) => v ? (fuerte ? '<b>' + v + '</b>' : String(v)) : '<span style="color:#d1d5db">0</span>';
 
@@ -1766,9 +1766,12 @@ function renderBolaOro(el){
      + '</div>';
   h += '<div style="font-size:11.5px;color:#6b7280;margin-bottom:12px">Birdies o mejor en ' + BOLA_CONTEXTOS.map(k => CTX_INFO[k].label).join(', ') + '. Empate: más hole in ones (HIO) → más campos distintos con birdie → muerte súbita.</div>';
   h += '<div style="overflow-x:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px">';
-  h += '<table style="width:100%;border-collapse:collapse;font-size:12px">';
+  // Todas las columnas de datos con el mismo ancho: tabla fija, # y Jugador con ancho propio.
+  const _nCols = 3 + BOLA_CONTEXTOS.length;
+  h += '<table style="width:100%;min-width:' + (32 + 104 + _nCols * 62) + 'px;table-layout:fixed;border-collapse:collapse;font-size:12px">';
+  h += '<colgroup><col style="width:32px"><col style="width:104px">' + '<col>'.repeat(_nCols) + '</colgroup>';
   h += '<thead><tr style="background:#f9fafb">'
-     + '<th style="' + th + ';text-align:center;width:28px">#</th>'
+     + '<th style="' + th + ';text-align:center">#</th>'
      + '<th style="' + th + ';text-align:left">Jugador</th>'
      + '<th style="' + th + ';text-align:center;color:#8a6408">Total</th>'
      + '<th style="' + th + ';text-align:center" title="Hole in one">HIO</th>'
@@ -2955,7 +2958,7 @@ const CTX_INFO = {
   // jugada hasta esa fecha (incluida) usa ese ajuste; a partir del día siguiente
   // rige el `ajuste` de arriba. Cambiar la regla no reescribe el pasado.
   sptr:    { ajuste:0.5,  cap:5,    hcp:true,  icon:'🔥',  lbl:'SPE',  label:'Series',   bg:'#cffafe', col:'#0e7490' },
-  ent:     { ajuste:0.5,  cap:5,    hcp:true,  icon:'🏋️', lbl:'ENT',  label:'Entrenamiento',    bg:'#dcfce7', col:'#15803d' },
+  ent:     { ajuste:0.5,  cap:5,    hcp:true,  icon:'🏋️', lbl:'ENT',  label:'Training',         bg:'#dcfce7', col:'#15803d' },
 };
 
 // ¿Esta actuación (o src) alimenta el HCP Global? Sale de CTX_INFO[src].hcp.
@@ -5833,7 +5836,7 @@ function _htmlPestanasInstrucciones(){
 
   const tarjetas = [
     { t: tabTxt('handicapglobal'), d:
-      'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Entrenamiento; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
+      'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
       + 'Dentro tienes: ' + subTabs.join(' · ') + '.' },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
@@ -5857,7 +5860,7 @@ function _htmlPestanasInstrucciones(){
         + 'Si hay empate, gana quien tenga más <b>hole in ones</b>; si siguen empatados, quien haya hecho birdie en <b>más campos distintos</b>; y si aún persiste, <b>muerte súbita</b>.'; })() },
     { t: tabTxt('interclubs'), d:
       'La competición por equipos de la Federació, donde THE IRONS representa al club. Se juega a golpes reales con individuales y parejas; no todos los resultados puntúan (el peor individual y la peor pareja se descartan). '
-      + 'Solo juegan los jugadores de equipo. La alineación la propone el sistema según hándicap, rendimiento en ese campo, entrenamientos, asistencia y adaptabilidad.' + ctxTxt('ic') },
+      + 'Solo juegan los jugadores de equipo. La alineación la propone el sistema según hándicap, rendimiento en ese campo, trainings, asistencia y adaptabilidad.' + ctxTxt('ic') },
     { t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap.' + ctxTxt('rkg') },
     { t: tabTxt('entrenamiento'), d:
@@ -11604,7 +11607,7 @@ function _renderListaTorneos(el, DATOS, cfg){
   const esLibre = (e) => e && e.tipo === 'libre';
   const ENT_TIPOS = [
     { id:'trial', label:'Trials', grupo:'🎯 Trials',               vacio:'Aún no hay trials.' },
-    { id:'libre', label:'Libres', grupo:'🏋️ Entrenamientos libres', vacio:'Aún no hay entrenamientos libres.' },
+    { id:'libre', label:'Libres', grupo:'🏋️ Trainings libres', vacio:'Aún no hay trainings libres.' },
   ];
   // Desde la temporada en que arranca el club (CARRERA_INICIO, 2027), cada
   // temporada lleva siempre dos desplegables: Trials y Entrenamientos libres,
@@ -11662,7 +11665,7 @@ function _renderListaTorneos(el, DATOS, cfg){
         <div class="ent-wrap">
           <div class="empty-state">
             <div class="ico">🎯</div>
-            <h3>Aún no hay entrenamientos</h3>
+            <h3>Aún no hay trainings</h3>
             <p>Cuando juguéis el primer entreno preparatorio aparecerá aquí.</p>
           </div>
         </div>`;
@@ -11724,7 +11727,7 @@ function _renderListaTorneos(el, DATOS, cfg){
         bloques = (grupos[0] ? `<div class="ent-subtitulo">${grupos[0].label}</div>` : '') + pintar(lista);
       }
       const nTot = lista.reduce((n,e) => n + nSesiones(e), 0);
-      const label = nTot === 1 ? '1 entrenamiento' : `${nTot} entrenamientos`;
+      const label = nTot === 1 ? '1 entrenamiento' : `${nTot} trainings`;
       return `
         <details class="temporada-block" data-temporada="${anio}">
           <summary>
