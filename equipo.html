@@ -3572,6 +3572,15 @@ function renderFichaJugador(el, apodo){
      + _celda(_majTemp(null), null, true)
      + _temps.map(t => _celda(_majTemp(t), null, false)).join('')
      + '</tr>';
+  // GRAND SLAM: haber ganado los cuatro majors y la IRON RACE. Total = en su carrera;
+  // cada temporada = si los ganó todos esa misma temporada.
+  const _gsCarrera = _raceOros > 0 && _MAJORS.every(id => ((_tAnios[apodo] && _tAnios[apodo][id]) || []).length > 0);
+  const _gsCelda = (ok, fuerte) => '<td style="text-align:center;padding:0 6px"><span style="font-size:'+(fuerte?'15px':'13px')+';font-weight:800;color:'+(ok?'#b45309':'#d1d5db')+'">'+(ok?'✓':'—')+'</span></td>';
+  h += '<tr class="ficha-fila" style="display:table-row">'
+     + '<td style="font-size:11px;color:#1a1a1a;font-weight:800;letter-spacing:0.06em;padding:2px 4px;white-space:nowrap">GRAND SLAM</td>'
+     + _gsCelda(_gsCarrera, true)
+     + _temps.map((t, i) => _gsCelda(_posTemps[i] === 1 && _majTemp(t) === _MAJORS.length, false)).join('')
+     + '</tr>';
   h += '</table>';
   h += '<div style="font-size:10px;color:#9ca3af;padding:6px 0 0">Entre paréntesis, jornadas ganadas. En la IRON RACE, el puesto de cada temporada.</div>';
   h += '</div>';         // cierra el bloque de filas
