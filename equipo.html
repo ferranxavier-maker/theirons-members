@@ -1451,8 +1451,8 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
       <div class="tab active" data-tab="handicapglobal" onclick="showTab('handicapglobal',event)">🌐 Global</div>
       <div class="tab" data-tab="ironrace" onclick="showTab('ironrace',event)">🏁 Iron Race</div>
       <div class="tab" data-tab="liga" onclick="showTab('liga',event)">🥇 Liga</div>
-      <div class="tab" data-tab="tour" onclick="showTab('tour',event)">🔥 Series</div>
-      <div class="tab" data-tab="copa" onclick="showTab('copa',event)">🏆 Copa</div>
+      <div class="tab" data-tab="tour" onclick="showTab('tour',event)">🏆 Series</div>
+      <div class="tab" data-tab="copa" onclick="showTab('copa',event)"><span class="tab-ico-copa"></span> Copa</div>
       <div class="tab" data-tab="matchplay" onclick="showTab('matchplay',event)">⚔️ Match Play</div>
       <div class="tab" data-tab="bolaoro" onclick="showTab('bolaoro',event)"><span class="tab-ico-bola"></span> Bola de oro</div>
       <div class="tab" data-tab="interclubs" onclick="showTab('interclubs',event)">🌍 Interclubs</div>
@@ -1604,11 +1604,20 @@ const ICONO_BOLA_ORO = '<svg viewBox="0 0 16 16" width="1.2em" height="1.2em" st
       .map(p => '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="0.8" fill="#8a6408" opacity="0.5"/>').join('')
   + '</svg>';
 document.querySelectorAll('.tab-ico-bola').forEach(function(e){ e.innerHTML = ICONO_BOLA_ORO; });
+// Copa: la chaqueta verde (nuestro Augusta particular).
+const ICONO_CHAQUETA = '<svg viewBox="0 0 16 16" width="1.2em" height="1.2em" style="vertical-align:-0.25em" aria-label="Copa">'
+  + '<path d="M5.6 1.3 L2.8 2.5 L1 13 L2.8 13.5 L3.7 8 L3.9 15 L12.1 15 L12.3 8 L13.2 13.5 L15 13 L13.2 2.5 L10.4 1.3 Q8 0.5 5.6 1.3 Z" fill="#0b6b3a" stroke="#053d21" stroke-width="0.6" stroke-linejoin="round"/>'
+  + '<path d="M5.6 1.3 L8 6 L10.4 1.3 M5.6 1.3 L6.6 8.2 L8 6 L9.4 8.2 L10.4 1.3" fill="none" stroke="#053d21" stroke-width="0.6" stroke-linejoin="round"/>'
+  + '<line x1="8" y1="8.4" x2="8" y2="15" stroke="#053d21" stroke-width="0.5"/>'
+  + '<circle cx="8.9" cy="10.2" r="0.55" fill="#d4af37"/><circle cx="8.9" cy="12.4" r="0.55" fill="#d4af37"/>'
+  + '<line x1="10.1" y1="9.4" x2="11.8" y2="9.4" stroke="#053d21" stroke-width="0.6"/>'
+  + '</svg>';
+document.querySelectorAll('.tab-ico-copa').forEach(function(e){ e.innerHTML = ICONO_CHAQUETA; });
 const TITULOS_COMPETICIONES = [
   { id:'race', icon:'🏁', label:'IRON RACE',  src:null   },
   { id:'sl',   icon:'🥇', label:'Liga',       src:'sl'   },
-  { id:'tour', icon:'🔥', label:'Series',     src:'sptr' },
-  { id:'copa', icon:'🏆', label:'Copa',       src:'copa' },
+  { id:'tour', icon:'🏆', label:'Series',     src:'sptr' },
+  { id:'copa', icon:ICONO_CHAQUETA, label:'Copa', src:'copa' },
   { id:'mp',   icon:'⚔️', label:'Match Play', src:'mp'   },
   { id:'rkg',  icon:'📊', label:'Ranking federación', src:'rkg' },
   // Bola de oro: quien más birdies hace en la temporada (sin Interclubs ni Match Play).
@@ -2440,7 +2449,7 @@ function renderCopa(el){
 
   let h=`<div style="max-width:600px">`;
   h+=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-    <span style="font-size:28px">🏆</span>
+    <span style="font-size:28px">${ICONO_CHAQUETA}</span>
     <div>
       <div style="font-size:16px;font-weight:700;color:#1a1a1a">Copa</div>
       <div style="font-size:11px;color:#aaa">Campeonato anual individual — todos contra todos</div>
@@ -2479,7 +2488,7 @@ function renderCopa(el){
     // Cabecera edición
     h+=`<div style="background:linear-gradient(135deg,#92400e,#b45309);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
       <div>
-        <div style="font-size:15px;font-weight:700;color:#fff">🏆 Copa ${ed.año}</div>
+        <div style="font-size:15px;font-weight:700;color:#fff">${ICONO_CHAQUETA} Copa ${ed.año}</div>
         <div style="font-size:11px;color:#fde68a;margin-top:2px">${ed.fecha}</div>
       </div>
       <div style="text-align:right">
@@ -2952,12 +2961,12 @@ const CAMPOS = [
 const CTX_INFO = {
   ic:      { ajuste:0,    cap:null, hcp:false, icon:'🌍',  lbl:'IC',   label:'Interclubs',       bg:'#fef3c7', col:'#92400e' },
   rkg:     { ajuste:0,    cap:null, hcp:true,  icon:'📊',  lbl:'RKG',  label:'Ranking',          bg:'#f3e8ff', col:'#6b21a8' },
-  copa:    { ajuste:0,    cap:null, hcp:true,  icon:'🏆',  lbl:'COPA', label:'Copa',    bg:'#fce7f3', col:'#9d174d' },
+  copa:    { ajuste:0,    cap:null, hcp:true,  icon:ICONO_CHAQUETA, iconTxt:'🧥', lbl:'COPA', label:'Copa',    bg:'#fce7f3', col:'#9d174d' },
   sl:      { ajuste:0.5,  cap:5,    hcp:true,  icon:'🥇',  lbl:'SL',   label:'Liga',       bg:'#e0e7ff', col:'#3730a3' },
   // `historico`: ajustes que estuvieron vigentes ANTES de un cambio. Una vuelta
   // jugada hasta esa fecha (incluida) usa ese ajuste; a partir del día siguiente
   // rige el `ajuste` de arriba. Cambiar la regla no reescribe el pasado.
-  sptr:    { ajuste:0.5,  cap:5,    hcp:true,  icon:'🔥',  lbl:'SPE',  label:'Series',   bg:'#cffafe', col:'#0e7490' },
+  sptr:    { ajuste:0.5,  cap:5,    hcp:true,  icon:'🏆',  lbl:'SPE',  label:'Series',   bg:'#cffafe', col:'#0e7490' },
   ent:     { ajuste:0.5,  cap:5,    hcp:true,  icon:'🏋️', lbl:'ENT',  label:'Training',         bg:'#dcfce7', col:'#15803d' },
 };
 
@@ -5922,11 +5931,11 @@ const diaPlural = n => /s$/.test(DIAS_SEMANA[n]) ? DIAS_SEMANA[n] : DIAS_SEMANA[
 // Día en que se juega la Liga. De aquí salen el calendario y todos los textos.
 const SL_DIA = 4;   // jueves
 // La Liga alterna jueves y miércoles cada semana (la misma secuencia que los
-// entrenos entre semana de la pretemporada), empezando el jueves 07/01/2027.
-const SL_DIAS = [4, 3];
+// entrenos entre semana de la pretemporada), empezando el miércoles 06/01/2027.
+const SL_DIAS = [3, 4];   // empieza el miércoles 06/01/2027 (Badalona)
 const SL_DIAS_TXT = 'miércoles o jueves, alternos';
 // Jornadas de Liga por temporada: el calendario deja de marcarla al llegar aquí.
-const SL_JORNADAS = 30;
+const SL_JORNADAS = 35;
 // Competiciones que se juegan cada semana el mismo día (0 = domingo … 6 = sábado).
 // El icono sale de CTX_INFO. Añadir otra = una línea aquí.
 // `hasta` (opcional, 'AAAA-MM-DD'): último día en que se marca.
@@ -5940,10 +5949,12 @@ const CAL_SEMANALES = [
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
     saltar:[],
     // `saltarTurno`: semanas sin Liga que SÍ gastan turno: después se invierte el día (miércoles ↔ jueves).
-    saltarTurno:['2027-04-19', '2027-09-20'] },
+    saltarTurno:['2027-04-19', '2027-09-20'],
+    // `camposAvanza`: { jornada: n } desde esa jornada la rueda de campos se adelanta n puestos.
+    camposAvanza:{ 15:1 } },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
-  // `sin`: días sueltos sin esa cita (el 05/11/2027, primer día de la Copa, solo hay Copa).
-  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-05'] },
+  // `sin`: días sueltos sin esa cita (el 26/11/2027, primer día de la Copa, solo hay Copa).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-26'] },
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
@@ -5990,8 +6001,8 @@ function _calFechasSemanal(e){
 // `campos` (opcional): campo de cada jornada en orden de fecha; sale como rótulo bajo el icono.
 const CAL_MENSUALES = [
   // Series: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
-  // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (31/10)
-  // ni la Copa (5, 6 y 7/11). Diciembre sin Series.
+  // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (7 y 14/11)
+  // ni la Copa (26, 27 y 28/11). Diciembre sin Series.
   { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10,
     mover: { '2027-01-31':'2027-01-03', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
     extra: ['2027-06-26'],
@@ -6069,18 +6080,17 @@ const CAL_PUNTUALES = [
   { fecha:'2027-06-12', src:'ent', txt:'Lleida' },
   { fecha:'2027-08-29', src:'ent', txt:'La Garriga', verEnParon:true },   // segundo entreno en La Garriga (se ve aunque agosto esté parado)
   { fecha:'2027-09-05', src:'ent', txt:'La Garriga' },
-  { fecha:'2027-09-23', src:'ent', txt:'Can Mascaró' },   // segundo entreno en Can Mascaró (esa semana no hay Liga)
+  { fecha:'2027-09-22', src:'ent', txt:'Can Mascaró' },   // segundo entreno en Can Mascaró (esa semana no hay Liga)
   { fecha:'2027-09-18', src:'ent', txt:'Can Mascaró' },
   // Prueba especial en pleno parón (se ve aunque julio esté parado).
   { fecha:'2027-07-01', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },
-  // Match Play en un solo día, final incluida.
-  { fecha:'2027-10-31', src:'mp', txt:'Con final' },
+  // Match Play: clasificación y, una semana después, la final.
+  { fecha:'2027-11-07', src:'mp', txt:'Clasificación' },
+  { fecha:'2027-11-14', src:'mp', txt:'Final' },
   // Copa: tres días seguidos.
-  { fecha:'2027-11-05', src:'copa', txt:'Día 1' },
-  { fecha:'2027-11-06', src:'copa', txt:'Día 2' },
-  { fecha:'2027-11-07', src:'copa', txt:'Día 3' },
-  // Entrega de premios de la temporada.
-  { fecha:'2027-11-21', icon:'🎖️', txt:'Entrega de premios' },
+  { fecha:'2027-11-26', src:'copa', txt:'Día 1' },
+  { fecha:'2027-11-27', src:'copa', txt:'Día 2' },
+  { fecha:'2027-11-28', src:'copa', txt:'Día 3' },
   { fecha:'2027-12-12', icon:'🏅', txt:'Entrega premios' },
 ];
 // Icono de una competición: de CTX_INFO o, si no tiene contexto (Match Play), de TITULOS_COMPETICIONES.
@@ -6143,7 +6153,13 @@ function renderCalendario(el){
     const fechas = _calFechasSemanal(e);
     const orden = [...fechas].sort();
     return { src:e.src, icon:e.icon, fechas, j: iso => e.src ? orden.indexOf(iso) + 1 : 0,
-             txt: iso => e.txt || (e.campos ? e.campos[orden.indexOf(iso) % e.campos.length] : undefined) };
+             txt: iso => {
+               if(e.txt) return e.txt;
+               if(!e.campos) return undefined;
+               const i = orden.indexOf(iso);
+               const extra = Object.entries(e.camposAvanza || {}).reduce((a, [j, n]) => a + (i + 1 >= +j ? n : 0), 0);
+               return e.campos[(i + extra) % e.campos.length];
+             } };
   });
   const _calMensuales = CAL_MENSUALES.filter(e => CTX_INFO[e.src]).map(e => {
     const fechas = _calFechasMensual(e);
@@ -9122,7 +9138,7 @@ function renderRendimientoGlobal(el){
   h += '<option value="">Todos los contextos</option>';
   ctxs.forEach(k => {
     const ci = CTX_INFO[k];
-    h += '<option value="' + k + '">' + ci.icon + ' ' + ci.label + ' (' + (_ctxCuenta[k] || 0) + ')</option>';
+    h += '<option value="' + k + '">' + (ci.iconTxt || ci.icon) + ' ' + ci.label + ' (' + (_ctxCuenta[k] || 0) + ')</option>';
   });
   h += '</select>';
   h += '<span style="font-size:11px;color:#6b7280;font-weight:600;margin-left:6px">Temporada</span>';
@@ -9340,7 +9356,7 @@ function renderTarjeta(el){
       </select>
       <select id="tjCtx">
         <option value="">Contexto…</option>
-        ${Object.entries(ctxActivos()).map(([k,c])=>'<option value="'+k+'">'+c.icon+' '+c.label+'</option>').join('')}
+        ${Object.entries(ctxActivos()).map(([k,c])=>'<option value="'+k+'">'+(c.iconTxt || c.icon)+' '+c.label+'</option>').join('')}
       </select>
     </div>
   </div>
