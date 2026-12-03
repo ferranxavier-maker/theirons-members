@@ -5157,7 +5157,7 @@ function _recopilarActuacionesGlobal(jugador){
             delta:tot - PAR_CAMPO, hoyos:v.reales,
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:jr.j, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
-            recorrido: jr.recorrido || ent.recorrido || 'FCPP',
+            recorrido: (jr.recorridoJug && jr.recorridoJug[apo]) || jr.recorrido || ent.recorrido || 'FCPP',
           });
         });
       });
@@ -10315,6 +10315,8 @@ function _renderListaTorneos(el, DATOS, cfg){
     // campo, sin selección. Sin `tipo` cuenta como trial.
     // Entrenos libres: un único bloque por temporada; cada sesión es una
     // jornada con su campo (jr.campo) y numeración seguida.
+    // Si el mismo día se juegan dos recorridos, jr.recorrido es el general y
+    // jr.recorridoJug {jugador:'recorrido'} fija el de cada excepción.
     {
       id: 'ent_2026_libres',
       tipo: 'libre',
@@ -10336,6 +10338,8 @@ function _renderListaTorneos(el, DATOS, cfg){
         {j:7, fecha:'19/11/2026', campo:'Can Mascaró', recorrido:'FCPP'},
         {j:8, fecha:'25/11/2026', campo:'ROC 3',       recorrido:'FCPP'},
         {j:9, fecha:'28/11/2026', campo:'La Garriga',  recorrido:'FCPP'},
+        {j:10, fecha:'03/12/2026', campo:'Can Rafel',  recorrido:'FCPP',
+         recorridoJug:{Finestres:'eppa', Bofa:'eppa', David:'eppa'}},
       ],
       hm: {
         "1_Cabra":     [4,3,4,3,3,3,3,4,4,2,3,3,3,3,2,3,3,4],
@@ -10408,6 +10412,18 @@ function _renderListaTorneos(el, DATOS, cfg){
         "9_Marc":       [2,5,5,3,3,3,5,3,4,3,3,5,3,3,3,4,3,4],
         "9_Capi":       [3,2,5,3,4,4,4,3,3,4,5,4,4,4,4,2,3,4],
         "9_Sucio":      [4,4,5,3,3,4,3,3,4,3,4,5,4,4,3,4,3,3],
+
+        "10_Albert":    [3,3,3,2,3,3,3,3,4,3,3,5,3,3,4,3,3,3],
+        "10_Cabra":     [4,3,4,3,3,3,3,3,3,3,3,5,4,5,5,3,3,4],
+        "10_Manolo":    [3,4,4,3,4,4,5,3,4,5,5,3,4,4,4,3,4,3],
+        "10_Valen":     [5,3,4,5,4,5,3,2,3,3,5,5,3,5,5,3,5,5],
+        "10_Finestres": [4,3,3,3,4,3,3,3,4,3,4,3,3,3,3,5,3,2],
+        "10_Bofa":      [3,5,4,5,3,4,3,4,3,5,3,3,4,4,4,3,3,4],
+        "10_David":     [3,4,4,3,5,4,3,4,3,5,3,3,4,4,3,5,4,4],
+        "10_Soteras":   [2,5,3,3,4,3,3,3,3,2,2,4,3,3,4,3,3,3],
+        "10_Kike":      [3,3,4,3,5,3,3,3,3,3,3,4,4,2,3,3,4,2],
+        "10_Sucio":     [4,3,4,3,5,4,4,3,3,4,4,4,4,3,3,3,3,4],
+        "10_Marc":      [3,3,3,3,4,3,5,3,3,3,3,5,4,5,3,4,3,5],
       },
     },
     // Un entrenamiento por prueba de Interclubs. Se dejan montados y vacíos;
