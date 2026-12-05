@@ -5485,7 +5485,7 @@ function calcCarrera(temporada){
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// 🐐 GREATEST OF ALL TIME — mejor jugador de la historia del club.
+// PUNTOS LEYENDA (antes GOAT) — mejor jugador de la historia del club.
 // Suma de tres conceptos, desde el inicio del club:
 //   1. Trofeos: puntos por título (GOAT_PUNTOS_TITULO). El Ranking vale lo
 //      de las Series en proporción a sus jornadas (RANKING_JORNADAS / Series).
@@ -5501,6 +5501,8 @@ function calcCarrera(temporada){
 //   3. Iron Race: los puntos de cada domingo ÷ puntos del nº1 (nº1 = 1).
 // Se calcula con todos los decimales; en pantalla, dos.
 // ═══════════════════════════════════════════════════════════════════════
+// Icono: corona de laurel en SVG (sin emoji), color bronce del club.
+const ICONO_LAUREL = '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" style="vertical-align:-0.2em" fill="#8A6A4E" role="img" aria-label="corona de laurel"><path d="M10.68 20.08 A7.6 7.6 0 0 0 16.89 6.78" fill="none" stroke="#8A6A4E" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="13.61" cy="21.21" rx="0.95" ry="2.00" transform="rotate(-58.0 13.61 21.21)"/><ellipse cx="13.61" cy="19.19" rx="0.95" ry="2.00" transform="rotate(-122.0 13.61 19.19)"/><ellipse cx="17.46" cy="19.44" rx="0.87" ry="1.84" transform="rotate(-86.0 17.46 19.44)"/><ellipse cx="16.52" cy="17.66" rx="0.87" ry="1.84" transform="rotate(-150.0 16.52 17.66)"/><ellipse cx="20.04" cy="16.08" rx="0.80" ry="1.68" transform="rotate(-114.0 20.04 16.08)"/><ellipse cx="18.37" cy="14.95" rx="0.80" ry="1.68" transform="rotate(-178.0 18.37 14.95)"/><ellipse cx="20.73" cy="11.90" rx="0.72" ry="1.52" transform="rotate(-142.0 20.73 11.90)"/><ellipse cx="18.73" cy="11.69" rx="0.72" ry="1.52" transform="rotate(-206.0 18.73 11.69)"/><ellipse cx="19.38" cy="7.88" rx="0.65" ry="1.36" transform="rotate(-170.0 19.38 7.88)"/><ellipse cx="17.51" cy="8.64" rx="0.65" ry="1.36" transform="rotate(-234.0 17.51 8.64)"/><ellipse cx="16.30" cy="4.97" rx="0.57" ry="1.20" transform="rotate(-198.0 16.30 4.97)"/><ellipse cx="15.00" cy="6.51" rx="0.57" ry="1.20" transform="rotate(-262.0 15.00 6.51)"/><ellipse cx="15.81" cy="5.88" rx="0.8" ry="1.7" transform="rotate(-230.0 15.81 5.88)"/><path d="M13.32 20.08 A7.6 7.6 0 0 1 7.11 6.78" fill="none" stroke="#8A6A4E" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="10.39" cy="21.21" rx="0.95" ry="2.00" transform="rotate(-302.0 10.39 21.21)"/><ellipse cx="10.39" cy="19.19" rx="0.95" ry="2.00" transform="rotate(-238.0 10.39 19.19)"/><ellipse cx="6.54" cy="19.44" rx="0.87" ry="1.84" transform="rotate(-274.0 6.54 19.44)"/><ellipse cx="7.48" cy="17.66" rx="0.87" ry="1.84" transform="rotate(-210.0 7.48 17.66)"/><ellipse cx="3.96" cy="16.08" rx="0.80" ry="1.68" transform="rotate(-246.0 3.96 16.08)"/><ellipse cx="5.63" cy="14.95" rx="0.80" ry="1.68" transform="rotate(-182.0 5.63 14.95)"/><ellipse cx="3.27" cy="11.90" rx="0.72" ry="1.52" transform="rotate(-218.0 3.27 11.90)"/><ellipse cx="5.27" cy="11.69" rx="0.72" ry="1.52" transform="rotate(-154.0 5.27 11.69)"/><ellipse cx="4.62" cy="7.88" rx="0.65" ry="1.36" transform="rotate(-190.0 4.62 7.88)"/><ellipse cx="6.49" cy="8.64" rx="0.65" ry="1.36" transform="rotate(-126.0 6.49 8.64)"/><ellipse cx="7.70" cy="4.97" rx="0.57" ry="1.20" transform="rotate(-162.0 7.70 4.97)"/><ellipse cx="9.00" cy="6.51" rx="0.57" ry="1.20" transform="rotate(-98.0 9.00 6.51)"/><ellipse cx="8.19" cy="5.88" rx="0.8" ry="1.7" transform="rotate(-130.0 8.19 5.88)"/></svg>';
 const GOAT_PUNTOS_TITULO = { race:100, sl:60, tour:60, copa:60, mp:40, bola:20, iron:30 };
 const GOAT_SRC_JORNADAS  = ['sl', 'sptr', 'rkg', 'ent'];
 const GOAT_RIVAL_MAX     = 0.25;
@@ -5986,14 +5988,14 @@ function _htmlPestanasInstrucciones(){
       'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
       + 'Dentro tienes: ' + subTabs.join(' · ') + '. '
       + 'Arriba, con la foto de cada domingo a las 23:59 (en cuanto ' + UMBRAL_N1 + ' jugadores tienen hándicap): el <b>nº 1 actual</b>, el <b>histórico</b> de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), '
-      + '<b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º) y el <b>🐐 GOAT</b>. '
+      + '<b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º) y los <b>' + ICONO_LAUREL + ' puntos leyenda</b>. '
       + 'En <b>Versus</b>, además de los duelos, el <b>cara a cara en números</b>: juego, palmarés y récords de toda la trayectoria de cada uno; en verde, el que manda en cada apartado.' },
-    { t: '🐐 Greatest of all time', d: (function(){
+    { t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
         const pts = id => String(Math.round(_goatPuntosTitulo(id) * 100) / 100).replace('.', ',');
         const tit = titulos.map(x => x.icon + ' ' + x.label + ' <b>' + pts(x.id) + '</b>').join(' · ');
         const ctx = GOAT_SRC_JORNADAS.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k);
         const R = (typeof CARRERA_PUNTOS !== 'undefined') ? CARRERA_PUNTOS : [];
-        return 'El mejor jugador de la historia del club. Suma tres cosas desde el primer día:<br>'
+        return 'Miden quién es el mejor jugador de la historia del club. Se suman tres cosas desde el primer día:<br>'
           + '<b>1. Trofeos</b> · ' + tit + '.<br>'
           + '<b>2. Jornadas</b> (' + ctx.slice(0,-1).join(', ') + ' y ' + ctx[ctx.length-1] + '). Cada jugador suma por cada rival al que gana ese día (menos golpes; si empatáis, nadie suma). '
           + 'Cada rival vale según su puesto en el hándicap global del domingo anterior: el nº 1 vale ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' y el último casi nada. '
@@ -6872,14 +6874,14 @@ function renderHandicapGlobal(el){
     }
     h += '</div>';
 
-    // 🐐 GREATEST OF ALL TIME: los 3 primeros (y los empatados con el 3º)
+    // PUNTOS LEYENDA: los 3 primeros (y los empatados con el 3º)
     {
       const _goat = calcGoat();
       const _gVis = _goat.filter((p,i) => i < 3 || Math.abs(p.total - _goat[2].total) < 1e-9);
       const f2 = v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
-      h += `<div style="margin:0 12px 14px"><div style="font-weight:500;color:#555;margin:8px 0 6px;font-size:12px"><span style="color:#1e3a8a">🐐 GREATEST OF ALL TIME</span></div>`;
+      h += `<div style="margin:0 12px 14px"><div style="font-weight:500;color:#555;margin:8px 0 6px;font-size:12px"><span style="color:#1e3a8a">${ICONO_LAUREL} PUNTOS LEYENDA</span></div>`;
       if(!_gVis.length){
-        h += `<div style="font-size:11px;color:#9ca3af;padding:6px 0">Aún no hay GOAT.</div>`;
+        h += `<div style="font-size:11px;color:#9ca3af;padding:6px 0">Aún nadie tiene puntos leyenda.</div>`;
       } else {
         h += `<div style="display:flex;align-items:center;gap:8px;padding:2px 10px 4px;font-size:10px;color:#9ca3af;font-weight:600">
           <div style="width:22px;flex-shrink:0"></div>
@@ -6887,14 +6889,14 @@ function renderHandicapGlobal(el){
           <div style="width:52px;text-align:center" title="Trofeos">🏆</div>
           <div style="width:52px;text-align:center" title="Jornadas">⚔️</div>
           <div style="width:52px;text-align:center" title="Iron Race">🏁</div>
-          <div style="width:58px;text-align:right">GOAT</div>
+          <div style="width:58px;text-align:right">PUNTOS</div>
         </div>`;
         _gVis.forEach((p, i) => {
           const c = COLORS[p.jugador] || '#eee';
           const dim = (v) => v > 0 ? '#374151' : '#d1d5db';
           h += `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;margin-bottom:3px;border:1px solid #e5e7eb;font-size:12px">
             <div style="width:22px;height:22px;border-radius:5px;background:${c};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#333;flex-shrink:0">${p.jugador.slice(0,3)}</div>
-            <div style="flex:1;font-weight:500">${i === 0 ? '🐐 ' : ''}${p.jugador}</div>
+            <div style="flex:1;font-weight:500">${i === 0 ? ICONO_LAUREL + ' ' : ''}${p.jugador}</div>
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.trofeos)}">${f2(p.trofeos)}</div>
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.jornadas)}">${f2(p.jornadas)}</div>
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.race)}">${f2(p.race)}</div>
@@ -7031,7 +7033,7 @@ function renderBitacoraGlobal(el){
 
   let h = '<div style="max-width:720px;margin:0 auto;padding:20px 16px">';
   h += '<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:6px">📓 Bitácora · HCP Global</div>';
-  h += `<div style="font-size:14px;color:#374151;margin-bottom:18px">Foto semanal del HCP Global: cada <b>domingo a las 23:59</b>${hist && hist.historialN1.length ? ' (desde el ' + fmtFecha(new Date(hist.historialN1[0].ts)) + ')' : ''} se toma una instantánea y se corona al nº1 de la semana. Solo cuenta si hay <b>≥${UMBRAL} jugadores</b> con n≥${VENTANA} actuaciones globales. Debajo de cada semana, los puntos 🐐 GOAT que ha sumado cada jugador esa semana y su acumulado.</div>`;
+  h += `<div style="font-size:14px;color:#374151;margin-bottom:18px">Foto semanal del HCP Global: cada <b>domingo a las 23:59</b>${hist && hist.historialN1.length ? ' (desde el ' + fmtFecha(new Date(hist.historialN1[0].ts)) + ')' : ''} se toma una instantánea y se corona al nº1 de la semana. Solo cuenta si hay <b>≥${UMBRAL} jugadores</b> con n≥${VENTANA} actuaciones globales. Debajo de cada semana, los ${ICONO_LAUREL} puntos leyenda que ha sumado cada jugador esa semana y su acumulado.</div>`;
 
   if(!hist){
     h += '<div style="padding:24px;background:#fef9c3;border:1px solid #fde68a;border-radius:10px;text-align:center;font-size:13px;color:#854d0e">Aún no se ha alcanzado el umbral de ≥'+UMBRAL+' jugadores con n≥'+VENTANA+'. Sigue jugando.</div>';
@@ -7083,11 +7085,11 @@ function renderBitacoraGlobal(el){
       t += '</tr>';
     });
     t += '</tbody></table>';
-    // 🐐 GOAT: lo que ha sumado cada jugador esta semana y su acumulado
+    // Puntos leyenda: lo que ha sumado cada jugador esta semana y su acumulado
     const gs = (_goatSemanas.find(x => x.ts === ts) || { filas:[] }).filas;
     const f2 = v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const dim = v => Math.abs(v) > 1e-9 ? '#374151' : '#d1d5db';
-    t += '<div style="margin-top:12px;font-size:11px;font-weight:600;color:#8A6A4E;margin-bottom:6px">🐐 GOAT · esta semana y acumulado</div>';
+    t += '<div style="margin-top:12px;font-size:11px;font-weight:600;color:#8A6A4E;margin-bottom:6px">' + ICONO_LAUREL + ' Puntos leyenda · esta semana y acumulado</div>';
     if(!gs.length){
       t += '<div style="font-size:11px;color:#9ca3af">Aún sin puntos.</div>';
     } else {
@@ -7101,7 +7103,7 @@ function renderBitacoraGlobal(el){
          + '<th style="text-align:right;padding:6px">Acumulado</th></tr></thead><tbody>';
       gs.forEach((g, i) => {
         t += '<tr style="border-top:1px solid #f3f4f6">'
-           + '<td style="padding:5px 6px">' + (i === 0 && g.acum.total > 0 ? '🐐 ' : '') + g.jugador + '</td>'
+           + '<td style="padding:5px 6px">' + (i === 0 && g.acum.total > 0 ? ICONO_LAUREL + ' ' : '') + g.jugador + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.trofeos) + '">' + f2(g.semana.trofeos) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.jornadas) + '">' + f2(g.semana.jornadas) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.race) + '">' + f2(g.semana.race) + '</td>'
@@ -7831,6 +7833,54 @@ function renderMiscelania(el){
       sub:'−50', bg:'#fafafa', border:'#e5e5e5', color:'#737373',
       vacio:'Ni morralla queda. Milagro.' }
   ];
+
+  // ── Soy Leyenda: los máximos de toda la historia ─────────────────────
+  // Puntos leyenda: calcGoat(). Partidos: el mismo recuento que «Partidos jugados». Títulos: Palmarés.
+  // Victorias: jornadas ganadas (menos golpes del día; empate = victoria para
+  // todos) en los contextos de los puntos leyenda. Birdies: todos los contextos.
+  {
+    const _tit = (typeof titulosData === 'function') ? titulosData() : {};
+    const _vict = {}, _bir = {};
+    const _porDia = {};
+    _recopilarActuacionesGlobal().forEach(a => {
+      if(!(a.fecha instanceof Date)) return;
+      if(typeof a.bir === 'number') _bir[a.jugador] = (_bir[a.jugador] || 0) + a.bir;
+      if(GOAT_SRC_JORNADAS.includes(a.src) && !a.abandono && typeof a.delta === 'number'){
+        const k = a.src + '|' + a.fecha.getFullYear() + '-' + a.fecha.getMonth() + '-' + a.fecha.getDate();
+        (_porDia[k] = _porDia[k] || []).push(a);
+      }
+    });
+    Object.values(_porDia).forEach(l => {
+      if(l.length < 2) return;
+      const m = Math.min(...l.map(a => a.delta));
+      l.filter(a => a.delta === m).forEach(a => { _vict[a.jugador] = (_vict[a.jugador] || 0) + 1; });
+    });
+    const _max = valorDe => {
+      const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
+      const top = Math.max(0, ...vals.map(x => x.v));
+      return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [] };
+    };
+    const _items = [
+      ['Más partidos',  _max(j => (partidosData.find(p => p.jugador === j) || {}).n)],
+      ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
+      ['Más victorias', _max(j => _vict[j])],
+      ['Más birdies',   _max(j => _bir[j])],
+    ];
+    const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
+    _items.unshift(['Más puntos leyenda', _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
+    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-top:18px;margin-bottom:10px">' + ICONO_LAUREL + ' Soy Leyenda <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:22px">';
+    _items.forEach(([lbl, r, fmt]) => {
+      h += '<div style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px">'
+         + '<div style="font-size:10px;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
+         + (r.quien.length
+            ? '<div style="font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.2">' + r.quien.join(' · ') + '</div>'
+              + '<div style="font-size:12px;color:#6b7280;margin-top:2px">' + (fmt ? fmt(r.v) : r.v) + '</div>'
+            : '<div style="font-size:12px;color:#9ca3af">Nadie todavía</div>')
+         + '</div>';
+    });
+    h += '</div>';
+  }
 
   h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px"><span style="font-size:15px;line-height:1">⛳</span> Partidos jugados <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los contextos · total</span></div>';
 
