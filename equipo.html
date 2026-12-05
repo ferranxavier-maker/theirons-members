@@ -5493,9 +5493,10 @@ function calcCarrera(temporada){
 //      cada rival al que gana ese día (menos golpes; empate = nadie suma)
 //      GOAT_RIVAL_MAX × (N − puesto + 1) / N, según el puesto del rival en el
 //      HCP Global de la última foto de domingo anterior a la jornada
-//      (N = jugadores con hándicap; sin hándicap = último). El ganador del día
-//      suma además GOAT_BONUS_GANADOR (50 %) de lo suyo; si hay empate en
-//      cabeza, se reparten ese extra. Solo cuentan las jornadas con foto
+//      (N = jugadores con hándicap; sin hándicap = último), y por cada golpe
+//      que le saca a ese rival, GOAT_POR_GOLPE más (5 %, hasta GOAT_TOPE_GOLPES).
+//      El ganador del día suma además GOAT_BONUS_GANADOR (10 %) de lo suyo; si
+//      hay empate en cabeza, se reparten ese extra. Solo cuentan las jornadas con foto
 //      previa, es decir, desde que UMBRAL_N1 jugadores tienen HCP Global.
 //   3. Iron Race: los puntos de cada domingo ÷ puntos del nº1 (nº1 = 1).
 // Se calcula con todos los decimales; en pantalla, dos.
@@ -5503,7 +5504,9 @@ function calcCarrera(temporada){
 const GOAT_PUNTOS_TITULO = { race:100, sl:60, tour:60, copa:60, mp:40, bola:20, iron:30 };
 const GOAT_SRC_JORNADAS  = ['sl', 'sptr', 'rkg', 'ent'];
 const GOAT_RIVAL_MAX     = 0.25;
-const GOAT_BONUS_GANADOR = 0.5;
+const GOAT_BONUS_GANADOR = 0.1;
+const GOAT_POR_GOLPE     = 0.05;
+const GOAT_TOPE_GOLPES   = 10;
 function _goatPuntosTitulo(id){
   if(id === 'rkg'){
     const cal = (typeof CAL_MENSUALES !== 'undefined') ? CAL_MENSUALES.find(e => e.src === 'sptr') : null;
@@ -5561,7 +5564,8 @@ function calcGoat(opts){
     const mejor = Math.min(...lista.map(a => a.delta));
     const ganadores = lista.filter(a => a.delta === mejor);
     lista.forEach(a => {
-      const pts = lista.filter(o => o.delta > a.delta).reduce((t, o) => t + valorRival(foto.ranking, o.jugador), 0);
+      const pts = lista.filter(o => o.delta > a.delta)
+        .reduce((t, o) => t + valorRival(foto.ranking, o.jugador) * (1 + GOAT_POR_GOLPE * Math.min(o.delta - a.delta, GOAT_TOPE_GOLPES)), 0);
       if(!pts) return;
       const f = fila(a.jugador);
       f.jornadas += pts;
@@ -5993,6 +5997,7 @@ function _htmlPestanasInstrucciones(){
           + '<b>1. Trofeos</b> · ' + tit + '.<br>'
           + '<b>2. Jornadas</b> (' + ctx.slice(0,-1).join(', ') + ' y ' + ctx[ctx.length-1] + '). Cada jugador suma por cada rival al que gana ese día (menos golpes; si empatáis, nadie suma). '
           + 'Cada rival vale según su puesto en el hándicap global del domingo anterior: el nº 1 vale ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' y el último casi nada. '
+          + 'Por cada golpe que le sacas a ese rival, un <b>' + Math.round(GOAT_POR_GOLPE * 100) + ' % más</b> (hasta ' + GOAT_TOPE_GOLPES + ' golpes). '
           + 'El ganador del día se lleva además un <b>' + Math.round(GOAT_BONUS_GANADOR * 100) + ' % extra</b> (si hay empate en cabeza, se reparte). Solo cuentan desde que ' + UMBRAL_N1 + ' jugadores tienen hándicap.<br>'
           + '<b>3. Iron Race</b> · los puntos de cada domingo divididos entre ' + R[0] + ': ser nº 1 una semana da 1 punto.<br>'
           + 'Se ven los 3 primeros en la cabecera del Hándicap G, con dos decimales.'; })() },
