@@ -5992,16 +5992,23 @@ function _htmlPestanasInstrucciones(){
       + 'En <b>Versus</b>, además de los duelos, el <b>cara a cara en números</b>: juego, palmarés y récords de toda la trayectoria de cada uno; en verde, el que manda en cada apartado.' },
     { t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
         const pts = id => String(Math.round(_goatPuntosTitulo(id) * 100) / 100).replace('.', ',');
-        const tit = titulos.map(x => x.icon + ' ' + x.label + ' <b>' + pts(x.id) + '</b>').join(' · ');
+        const tit = titulos.slice().sort((a,b) => _goatPuntosTitulo(b.id) - _goatPuntosTitulo(a.id))   // de más a menos puntos
+          .map(x => x.icon + ' ' + x.label + ' <b>' + pts(x.id) + '</b>').join(' · ');
         const ctx = GOAT_SRC_JORNADAS.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k);
         const R = (typeof CARRERA_PUNTOS !== 'undefined') ? CARRERA_PUNTOS : [];
         return 'Miden quién es el mejor jugador de la historia del club. Se suman tres cosas desde el primer día:<br>'
           + '<b>1. Trofeos</b> · ' + tit + '.<br>'
-          + '<b>2. Jornadas</b> (' + ctx.slice(0,-1).join(', ') + ' y ' + ctx[ctx.length-1] + '). Cada jugador suma por cada rival al que gana ese día (menos golpes; si empatáis, nadie suma). '
-          + 'Cada rival vale según su puesto en el hándicap global del domingo anterior: el nº 1 vale ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' y el último casi nada. '
-          + 'Por cada golpe que le sacas a ese rival, un <b>' + Math.round(GOAT_POR_GOLPE * 100) + ' % más</b> (hasta ' + GOAT_TOPE_GOLPES + ' golpes). '
-          + 'El ganador del día se lleva además un <b>' + Math.round(GOAT_BONUS_GANADOR * 100) + ' % extra</b> (si hay empate en cabeza, se reparte). Solo cuentan desde que ' + UMBRAL_N1 + ' jugadores tienen hándicap.<br>'
-          + '<b>3. Iron Race</b> · los puntos de cada domingo divididos entre ' + R[0] + ': ser nº 1 una semana da 1 punto.<br>'
+          + '<b>2. Jornadas</b> (' + ctx.slice(0,-1).join(', ') + ' y ' + ctx[ctx.length-1] + '). Cada día sumas puntos por <b>cada jugador al que ganas</b>:<br>'
+          + '· <b>A quién ganas:</b> ganar al nº 1 del hándicap vale ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' puntos; cuanto más abajo esté el rival, menos vale.<br>'
+          + '· <b>Por cuánto:</b> +' + Math.round(GOAT_POR_GOLPE * 100) + ' % por cada golpe que le saques (máximo ' + GOAT_TOPE_GOLPES + ' golpes).<br>'
+          + '· <b>Si ganas la jornada:</b> +' + Math.round(GOAT_BONUS_GANADOR * 100) + ' % sobre todo lo que has sumado ese día.<br>'
+          + '· Si empatas con alguien, ninguno suma por el otro.<br>'
+          + '<i>Ejemplo: le ganas al nº 1 por 2 golpes → ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' + ' + Math.round(GOAT_POR_GOLPE * 200) + ' % = ' + (GOAT_RIVAL_MAX * (1 + 2 * GOAT_POR_GOLPE)).toFixed(3).replace('.', ',') + ' puntos.</i><br>'
+          + 'Empieza a contar cuando ' + UMBRAL_N1 + ' jugadores tienen hándicap.<br>'
+          + '<b>3. Iron Race</b>. Cada domingo sumas según tu puesto en el hándicap global:<br>'
+          + '· ' + R.map((p, i) => 'nº ' + (i + 1) + ': <b>' + (p / R[0]).toFixed(2).replace('.', ',') + '</b>').join(' · ') + '.<br>'
+          + '· Del ' + (R.length + 1) + 'º para abajo, nada.<br>'
+          + '<i>Son los puntos de la Iron Race de esa semana divididos entre ' + R[0] + ', así que ser nº 1 vale 1 punto.</i><br>'
           + 'Se ven los 3 primeros en la cabecera del Hándicap G, con dos decimales.'; })() },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
