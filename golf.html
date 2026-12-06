@@ -550,12 +550,12 @@ function recordsPP(vs, ambito){
   h += sec(titulo('9️⃣','Racha sin doble dígito',ambito+' · por fecha',15) + ordena(PLAYERS.map(ap=>racha(ap,OK.sinDD))).map((p,i)=>filaRacha(p,i,'#0f766e','#f0fdf4')).join(''));
   h += sec(titulo('9⃣🐦','Racha Doblete','sin doble dígito Y con birdie · '+ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.doblete))).map((p,i)=>filaRacha(p,i,'#15803d','#f0fdf4')).join(''));
   h += sec(titulo('🎩','Racha Hat Trick','sin doble dígito + con birdie + sin doble bogey · '+ambito) + ordena(PLAYERS.map(ap=>racha(ap,OK.hat))).map((p,i)=>filaRacha(p,i,'#7c3aed','#faf5ff')).join(''));
+  h += sec(titulo('🚫','Racha sin doble bogey',ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.sinDbl))).map((p,i)=>filaRacha(p,i,'#7c3aed','#f5f3ff')).join(''));
   const masBir = PLAYERS.map(R.masBirDe).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
   h += sec(titulo('🐦','Más birdies en un partido',ambito) + masBir.map(filaUna).join(''));
   const consec = PLAYERS.map(R.consecDe).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
   h += sec(titulo('🐦🐦','Birdies consecutivos','mismo partido · '+ambito) + consec.map(filaUna).join(''));
   h += sec(titulo('🐦⛳','Partidos seguidos haciendo birdie',ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.partBir))).map((p,i)=>filaRacha(p,i,'#15803d','#f0fdf4')).join(''));
-  h += sec(titulo('🚫','Partidos seguidos sin doble bogey',ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.sinDbl))).map((p,i)=>filaRacha(p,i,'#7c3aed','#f5f3ff')).join(''));
   const aces = []; vs.forEach(v=>v.golpes.forEach((g,i)=>{ if(g===1) aces.push({jugador:v.apodo, v, hoyo:i+1}); })); aces.sort((a,b)=>b.v.fecha.localeCompare(a.v.fecha));
   h += sec(titulo('⭐','Hole in one',ambito,15) + (!aces.length ? '<div style="font-size:11px;color:#aaa;padding:8px">Todavía nadie ha hecho hoyo en uno. Cuando ocurra, aparecerá aquí automáticamente.</div>'
     : aces.map(a=>'<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fffbeb;border-radius:7px;margin-bottom:4px;border:1px solid #fde68a">'+tile(a.jugador)+'<div style="font-weight:500;font-size:12px;min-width:80px">'+a.jugador+'</div><div style="font-size:11px;color:#555">hoyo <b>'+a.hoyo+'</b> · '+a.v.campo+' · '+fFecha(a.v.fecha)+'</div></div>').join('')));
@@ -1333,10 +1333,10 @@ function _versusComparativaGolf(F, jA, jB, V_WIN, V_WIN_BD){
       ['Racha sin doble dígito', 'sinDD', n0, 'alto', true],
       ['Racha Doblete', 'doblete', n0, 'alto', true],
       ['Racha Hat Trick', 'hat', n0, 'alto', true],
+      ['Racha sin doble bogey', 'sinDbl', n0, 'alto', true],
       ['Más birdies en un partido', 'maxBir', n0, 'alto', true],
       ['Birdies consecutivos', 'consec', n0, 'alto', true],
       ['Partidos seguidos haciendo birdie', 'partBir', n0, 'alto', true],
-      ['Partidos seguidos sin doble bogey', 'sinDbl', n0, 'alto', true],
       ['Hole in one', 'hioRec', n0, 'alto', true],
     ]],
   ];

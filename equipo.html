@@ -7813,7 +7813,7 @@ function renderMiscelania(el){
     return _diasJG.filter(k => k >= desde).length;
   };
   const partidosData = PLAYERS.map(jugador => {
-    const n = _recopilarActuacionesGlobal(jugador).filter(a => a.fecha instanceof Date).length;
+    const n = _partidosJugados(jugador);
     const conv = _convocados(jugador);
     return { jugador, n, conv, pct: conv ? Math.round(n / conv * 100) : null };
   }).sort((a,b) => b.n - a.n || a.jugador.localeCompare(b.jugador));
@@ -7841,73 +7841,6 @@ function renderMiscelania(el){
       vacio:'Ni morralla queda. Milagro.' }
   ];
 
-  // ── Soy Leyenda: los máximos de toda la historia ─────────────────────
-  // Puntos leyenda: calcGoat(). Partidos: el mismo recuento que «Partidos jugados». Títulos: Palmarés.
-  // Victorias: jornadas ganadas (menos golpes del día; empate = victoria para
-  // todos) en los contextos de los puntos leyenda. Birdies: todos los contextos.
-  {
-    const _tit = (typeof titulosData === 'function') ? titulosData() : {};
-    const _vict = {}, _bir = {};
-    const _porDia = {};
-    _recopilarActuacionesGlobal().forEach(a => {
-      if(!(a.fecha instanceof Date)) return;
-      if(typeof a.bir === 'number') _bir[a.jugador] = (_bir[a.jugador] || 0) + a.bir;
-      if(GOAT_SRC_JORNADAS.includes(a.src) && !a.abandono && typeof a.delta === 'number'){
-        const k = a.src + '|' + a.fecha.getFullYear() + '-' + a.fecha.getMonth() + '-' + a.fecha.getDate();
-        (_porDia[k] = _porDia[k] || []).push(a);
-      }
-    });
-    Object.values(_porDia).forEach(l => {
-      if(l.length < 2) return;
-      const m = Math.min(...l.map(a => a.delta));
-      l.filter(a => a.delta === m).forEach(a => { _vict[a.jugador] = (_vict[a.jugador] || 0) + 1; });
-    });
-    const SOY_LEYENDA_TOP = 5;
-    const _max = valorDe => {
-      const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
-      const top = Math.max(0, ...vals.map(x => x.v));
-      // Top 5 (si hay empate con el 5º, entran todos), con puesto compartido.
-      const orden = vals.filter(x => x.v > 0).sort((a,b) => b.v - a.v || a.j.localeCompare(b.j));
-      const top5 = orden.filter((x,i) => i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v)
-        .map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
-      return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5 };
-    };
-    const _items = [
-      ['Más partidos',  _max(j => (partidosData.find(p => p.jugador === j) || {}).n)],
-      ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
-      ['Más victorias', _max(j => _vict[j])],
-      ['Más birdies',   _max(j => _bir[j])],
-    ];
-    const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
-    _items.unshift(['Más puntos leyenda', _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
-    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-top:18px;margin-bottom:10px">' + ICONO_LAUREL + ' Soy Leyenda <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
-    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:22px">';
-    _items.forEach(([lbl, r, fmt], k) => {
-      const f = v => fmt ? fmt(v) : v;
-      const idPop = 'soyleyenda-popup-' + k;
-      // Popup con los 5 primeros
-      h += '<div id="' + idPop + '" onclick="this.style.display=\'none\'" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">'
-         + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
-         + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
-         + (r.top5.length
-            ? r.top5.map(x => '<div style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px">'
-                + '<div style="width:22px;font-weight:700;color:#8A6A4E">' + x.pos + 'º</div>'
-                + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + '</div>'
-                + '<div style="font-family:monospace;font-weight:600;color:#374151">' + f(x.v) + '</div></div>').join('')
-            : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
-         + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
-         + '</div></div>';
-      h += '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'flex\'" style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px;cursor:pointer">'
-         + '<div style="font-size:10px;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
-         + (r.quien.length
-            ? '<div style="font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.2">' + r.quien.join(' · ') + '</div>'
-              + '<div style="font-size:12px;color:#6b7280;margin-top:2px">' + f(r.v) + '</div>'
-            : '<div style="font-size:12px;color:#9ca3af">Nadie todavía</div>')
-         + '</div>';
-    });
-    h += '</div>';
-  }
-
   h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px"><span style="font-size:15px;line-height:1">⛳</span> Partidos jugados <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los contextos · total</span></div>';
 
   CASTAS.forEach(c => {
@@ -7934,75 +7867,8 @@ function renderMiscelania(el){
     h += '</div>';
   });
 
-  // ── 🍆 El Fucker — campeonatos de jornada ────────────────────────────
-  // Jornada = misma fecha + mismo contexto + mismo campo.
-  // Campeón = mejor total real (delta vs par), sin ajustes de campo/contexto.
-  // Sólo cuentan las jornadas con 3 participantes o más. Los empates en
-  // cabeza suman una corona a cada empatado. Abandonos fuera.
-  const MIN_PARTICIPANTES_FUCKER = 3;
-  const _fKey = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-
-  const grupos = {};
-  PLAYERS.forEach(j => {
-    _recopilarActuacionesGlobal(j)
-      .filter(a => a.fecha && !isNaN(+a.fecha) && !a.abandono)
-      .forEach(a => {
-        const k = _fKey(a.fecha) + '|' + a.src + '|' + (a.campo || '');
-        (grupos[k] = grupos[k] || []).push(a);
-      });
-  });
-
-  const coronas = {};
-  const jornadasJugador = {};   // jugador → [{fecha, gano}] de sus jornadas válidas
-  PLAYERS.forEach(j => { coronas[j] = 0; jornadasJugador[j] = []; });
-  let jornadasValidas = 0, jornadasDescartadas = 0;
-  Object.values(grupos).forEach(arr => {
-    if(arr.length < MIN_PARTICIPANTES_FUCKER){ jornadasDescartadas++; return; }
-    jornadasValidas++;
-    const best = Math.min(...arr.map(a => a.delta));
-    arr.forEach(a => {
-      const gano = (a.delta === best);
-      if(gano) coronas[a.jugador] = (coronas[a.jugador] || 0) + 1;
-      if(jornadasJugador[a.jugador]) jornadasJugador[a.jugador].push({ fecha:a.fecha, gano });
-    });
-  });
-  PLAYERS.forEach(j => jornadasJugador[j].sort((a,b) => a.fecha - b.fecha));
-
-  const fuckerData = PLAYERS.map(j => ({ jugador:j, n:coronas[j] || 0, jugadas:jornadasJugador[j].length }))
-    .sort((a,b) => b.n - a.n || a.jugador.localeCompare(b.jugador));
-
-  // Posición compartida en caso de empate
-  let posActual = 0, prevN = null;
-  fuckerData.forEach((p,i) => {
-    if(p.n !== prevN){ posActual = i + 1; prevN = p.n; }
-    p.pos = posActual;
-  });
-
-  h += '<div style="margin-top:26px;border-top:1px solid #eee;padding-top:16px">';
-  h += '<div style="display:flex;align-items:baseline;gap:7px;margin-bottom:4px">'
-    +'<span style="font-size:16px;line-height:1">🍆</span>'
-    +'<span style="font-weight:700;font-size:14px">El Fucker</span>'
-    +'<span style="font-weight:400;font-size:10px;color:#aaa">· campeón de jornada · todos los contextos</span>'
-    +'</div>';
-  h += '<div style="font-size:10px;color:#aaa;margin-bottom:10px">'
-    + jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes ('
-    + jornadasDescartadas + ' descartadas) · empate en cabeza = corona para cada uno</div>';
-
-  fuckerData.forEach(p => {
-    const cero = p.n === 0;
-    const medalla = p.pos === 1 ? '🥇' : (p.pos === 2 ? '🥈' : (p.pos === 3 ? '🥉' : ''));
-    // % de efectividad: coronas sobre las jornadas válidas que él jugó.
-    const pct = p.jugadas ? Math.round(p.n / p.jugadas * 100) + '%' : '';
-    const pctTip = p.jugadas ? p.n + ' de ' + p.jugadas + ' jornadas jugadas' : 'sin jornadas válidas';
-    h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(p.pos===1?'#fdf4ff':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid '+(p.pos===1?'#f0abfc':'#eee')+';opacity:'+(cero?'0.5':'1')+'">'
-      +'<div style="width:22px;font-size:11px;color:#999;text-align:right;flex-shrink:0">'+(medalla || p.pos)+'</div>'
-      +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
-      +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
-      +'<div style="font-size:10px;font-weight:400;color:#c9c9c9;text-align:right;flex-shrink:0" title="'+pctTip+'">'+pct+'</div>'
-      +'<div style="font-weight:700;font-size:16px;color:'+(cero?'#bbb':'#a21caf')+';min-width:28px;text-align:right">'+p.n+'</div>'
-      +'</div>';
-  });
-  h += '</div>';
+  // Jornadas y coronas: las mismas que El Fucker (Records).
+  const { jornadasJugador } = _calcFucker();
 
   // ── 🏜️ La Sequía — jornadas sin ganar ───────────────────────────────
   // Se cuenta en JORNADAS del propio jugador, no en días: solo cuentan las
@@ -8556,7 +8422,7 @@ function _vecesRecord(lista){
   return [...lista].sort((a,b) => b.fecha - a.fecha)
     .map(a => fFecha(a.fecha)+' · '+(a.campo||'—')+' · '+(CTX_LABEL[a.src]||a.src));
 }
-// ── Partidos seguidos sin doble bogey (todos los contextos) ──────────
+// ── Racha sin doble bogey (todos los contextos) ───────────────────────
 // Doble bogey = hoyo ≥5 (par 3). Una actuación con dbl>0 rompe la racha.
 // Se cuenta sobre actuaciones reales (no abandonos) desde 01/01/2026,
 // ordenadas por fecha. Mejor racha histórica + racha actual (cola).
@@ -8631,6 +8497,221 @@ function _recHoleInOne(jugador){
   return out;
 }
 
+// 🍆 El Fucker — campeonatos de jornada (más victorias).
+// Jornada = misma fecha + mismo contexto + mismo campo.
+// Campeón = mejor total real (delta vs par), sin ajustes de campo/contexto.
+// Sólo cuentan las jornadas con 3 participantes o más. Los empates en
+// cabeza suman una corona a cada empatado. Abandonos fuera.
+const MIN_PARTICIPANTES_FUCKER = 3;
+// Clave de día dd/mm/aaaa para agrupar jornadas (El Fucker y la Progresión de Miscelánea).
+const _fKey = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+function _calcFucker(){
+
+  const grupos = {};
+  PLAYERS.forEach(j => {
+    _recopilarActuacionesGlobal(j)
+      .filter(a => a.fecha && !isNaN(+a.fecha) && !a.abandono)
+      .forEach(a => {
+        const k = _fKey(a.fecha) + '|' + a.src + '|' + (a.campo || '');
+        (grupos[k] = grupos[k] || []).push(a);
+      });
+  });
+
+  const coronas = {};
+  const jornadasJugador = {};   // jugador → [{fecha, gano}] de sus jornadas válidas
+  PLAYERS.forEach(j => { coronas[j] = 0; jornadasJugador[j] = []; });
+  let jornadasValidas = 0, jornadasDescartadas = 0;
+  Object.values(grupos).forEach(arr => {
+    if(arr.length < MIN_PARTICIPANTES_FUCKER){ jornadasDescartadas++; return; }
+    jornadasValidas++;
+    const best = Math.min(...arr.map(a => a.delta));
+    arr.forEach(a => {
+      const gano = (a.delta === best);
+      if(gano) coronas[a.jugador] = (coronas[a.jugador] || 0) + 1;
+      if(jornadasJugador[a.jugador]) jornadasJugador[a.jugador].push({ fecha:a.fecha, gano });
+    });
+  });
+  PLAYERS.forEach(j => jornadasJugador[j].sort((a,b) => a.fecha - b.fecha));
+
+  const fuckerData = PLAYERS.map(j => ({ jugador:j, n:coronas[j] || 0, jugadas:jornadasJugador[j].length }))
+    .sort((a,b) => b.n - a.n || a.jugador.localeCompare(b.jugador));
+
+  // Posición compartida en caso de empate
+  let posActual = 0, prevN = null;
+  fuckerData.forEach((p,i) => {
+    if(p.n !== prevN){ posActual = i + 1; prevN = p.n; }
+    p.pos = posActual;
+  });
+  return { coronas, jornadasJugador, jornadasValidas, jornadasDescartadas, fuckerData };
+}
+
+function _htmlFucker(){
+  const { jornadasValidas, jornadasDescartadas, fuckerData } = _calcFucker();
+  let h = '';
+  h += '<div style="margin-bottom:18px">';
+  h += '<div style="display:flex;align-items:baseline;gap:7px;margin-bottom:4px">'
+    +'<span style="font-size:16px;line-height:1">🍆</span>'
+    +'<span style="font-weight:700;font-size:14px">El Fucker (más victorias)</span>'
+    +'<span style="font-weight:400;font-size:10px;color:#aaa">· campeón de jornada · todos los contextos</span>'
+    +'</div>';
+  h += '<div style="font-size:10px;color:#aaa;margin-bottom:10px">'
+    + jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes ('
+    + jornadasDescartadas + ' descartadas) · empate en cabeza = corona para cada uno</div>';
+
+  fuckerData.forEach(p => {
+    const cero = p.n === 0;
+    const medalla = p.pos === 1 ? '🥇' : (p.pos === 2 ? '🥈' : (p.pos === 3 ? '🥉' : ''));
+    // % de efectividad: coronas sobre las jornadas válidas que él jugó.
+    const pct = p.jugadas ? Math.round(p.n / p.jugadas * 100) + '%' : '';
+    const pctTip = p.jugadas ? p.n + ' de ' + p.jugadas + ' jornadas jugadas' : 'sin jornadas válidas';
+    h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(p.pos===1?'#fdf4ff':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid '+(p.pos===1?'#f0abfc':'#eee')+';opacity:'+(cero?'0.5':'1')+'">'
+      +'<div style="width:22px;font-size:11px;color:#999;text-align:right;flex-shrink:0">'+(medalla || p.pos)+'</div>'
+      +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
+      +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
+      +'<div style="font-size:10px;font-weight:400;color:#c9c9c9;text-align:right;flex-shrink:0" title="'+pctTip+'">'+pct+'</div>'
+      +'<div style="font-weight:700;font-size:16px;color:'+(cero?'#bbb':'#a21caf')+';min-width:28px;text-align:right">'+p.n+'</div>'
+      +'</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+// Partidos jugados de un jugador (todas las actuaciones con fecha). Lo usa
+// Miscelánea (castas).
+function _partidosJugados(jugador){
+  return _recopilarActuacionesGlobal(jugador).filter(a => a.fecha instanceof Date).length;
+}
+
+// 🏛 El Olimpo de los dioses (arriba de Records): quién tiene más puntos
+// leyenda, títulos, semanas nº 1, victorias y birdies; al pulsar, los 5 primeros.
+function _htmlOlimpo(){
+  // Recuadro con línea fina dorada (#C9A887, el dorado del club)
+  let h = '<div style="border:1px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
+  // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
+  // Puntos leyenda: calcGoat(). Títulos: Palmarés.
+  // Victorias: las coronas de El Fucker (Records). Birdies: todos los contextos.
+  {
+    const _tit = (typeof titulosData === 'function') ? titulosData() : {};
+    // Semanas como nº 1 del HCP Global (fotos de domingo; empate en cabeza = nº 1 para todos)
+    const _semNum1 = {};
+    (((typeof _calcHistoricoN1Global === 'function' ? _calcHistoricoN1Global(UMBRAL_N1) : null) || {}).historialN1 || []).forEach(row => {
+      const rk = row.ranking || [];
+      rk.forEach(r => { if(_posEnFoto(rk, r) === 1) _semNum1[r.jugador] = (_semNum1[r.jugador] || 0) + 1; });
+    });
+    const _vict = {}, _bir = {};
+    _recopilarActuacionesGlobal().forEach(a => {
+      if(!(a.fecha instanceof Date)) return;
+      if(typeof a.bir === 'number') _bir[a.jugador] = (_bir[a.jugador] || 0) + a.bir;
+    });
+    Object.assign(_vict, _calcFucker().coronas);   // Más victorias = coronas de El Fucker
+    const SOY_LEYENDA_TOP = 5;
+    const _max = valorDe => {
+      const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
+      const top = Math.max(0, ...vals.map(x => x.v));
+      // Top 5 (si hay empate con el 5º, entran todos), con puesto compartido.
+      const orden = vals.filter(x => x.v > 0).sort((a,b) => b.v - a.v || a.j.localeCompare(b.j));
+      const top5 = orden.filter((x,i) => i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v)
+        .map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
+      return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5 };
+    };
+    const _items = [
+      ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
+      ['Más semanas nº 1', _max(j => _semNum1[j])],
+      ['Más victorias', _max(j => _vict[j])],
+      ['Más birdies',   _max(j => _bir[j])],
+    ];
+    const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
+    _items.unshift(['Más puntos leyenda', _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
+    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px">';
+    _items.forEach(([lbl, r, fmt], k) => {
+      const f = v => fmt ? fmt(v) : v;
+      const idPop = 'olimpo-popup-' + k;
+      // Popup con los 5 primeros
+      h += '<div id="' + idPop + '" onclick="this.style.display=\'none\'" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">'
+         + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
+         + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
+         + (r.top5.length
+            ? r.top5.map(x => '<div style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px">'
+                + '<div style="width:22px;font-weight:700;color:#8A6A4E">' + x.pos + 'º</div>'
+                + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + '</div>'
+                + '<div style="font-family:monospace;font-weight:600;color:#374151">' + f(x.v) + '</div></div>').join('')
+            : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
+         + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
+         + '</div></div>';
+      h += '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'flex\'" style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px;cursor:pointer">'
+         + '<div style="font-size:10px;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
+         + (r.quien.length
+            ? '<div style="font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.2">' + r.quien.join(' · ') + '</div>'
+              + '<div style="font-size:12px;color:#6b7280;margin-top:2px">' + f(r.v) + '</div>'
+            : '<div style="font-size:12px;color:#9ca3af">Nadie todavía</div>')
+         + '</div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// Agrupa en Records varias secciones en un bloque desplegable (Rachas, Birdies…).
+// Cada sección muestra solo la primera fila; al pulsar, se despliega entera.
+// esDelGrupo recibe el texto del título de la sección (sin iconos delante).
+function _agruparRecords(el, icono, nombre, esDelGrupo){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  const tituloDe = d => { const t = d.firstElementChild; return t ? t.textContent.replace(/^[^A-Za-zÁ-úñÑ]+/, '') : ''; };
+  const secciones = [...wrap.children].filter(d => d.tagName === 'DIV' && esDelGrupo(tituloDe(d)));
+  if(!secciones.length) return;
+  const grupo = document.createElement('details');
+  grupo.style.cssText = 'margin-bottom:18px;border:1px solid #eee;border-radius:10px;padding:8px 10px;background:#fff';
+  const cab = document.createElement('summary');
+  cab.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none;display:flex;align-items:center;gap:6px';
+  cab.innerHTML = '<span style="font-size:15px">' + icono + '</span> ' + nombre + ' <span style="font-weight:400;font-size:10px;color:#aaa">· ' + secciones.length + ' récords · pulsa para ver</span>';
+  grupo.appendChild(cab);
+  wrap.insertBefore(grupo, secciones[0]);
+  secciones.forEach(sec => {
+    grupo.appendChild(sec);
+    sec.style.marginTop = '12px';
+    _plegarSeccion(sec, 1, true);   // con los empatados con el 1º
+  });
+}
+
+// Pliega una sección de Records: se ven las nCab primeras líneas (título y,
+// si las hay, notas) y la primera fila; al pulsar, se despliega entera.
+// Con empates = true, también se ven todos los empatados con el primero
+// (mismo valor destacado de la fila).
+function _plegarSeccion(sec, nCab, empates){
+  const cabecera = [...sec.children].slice(0, nCab);
+  const filas = [...sec.children].slice(nCab);
+  const valor = fila => { const v = [...fila.querySelectorAll('div')].find(x => /font-weight:700/.test(x.getAttribute('style') || '') && /font-size:16px/.test(x.getAttribute('style') || '')); return v ? v.textContent.trim() : null; };
+  let visibles = 1;
+  if(empates && valor(filas[0] || document.createElement('div')) !== null){
+    const v0 = valor(filas[0]);
+    while(visibles < filas.length && valor(filas[visibles]) === v0) visibles++;
+  }
+  if(filas.length <= visibles) return;
+  const det = document.createElement('details');
+  const sum = document.createElement('summary');
+  sum.style.cssText = 'cursor:pointer;list-style:none';
+  cabecera.forEach(c => sum.appendChild(c));
+  filas.slice(0, visibles).forEach(f => sum.appendChild(f));
+  const mas = document.createElement('div');
+  mas.style.cssText = 'font-size:10px;color:#8A6A4E;text-align:center;margin:-1px 0 4px';
+  mas.textContent = '▾ ver los ' + filas.length;
+  sum.appendChild(mas);
+  det.appendChild(sum);
+  filas.slice(visibles).forEach(f => det.appendChild(f));
+  det.addEventListener('toggle', () => { mas.textContent = det.open ? '▴ ocultar' : '▾ ver los ' + filas.length; });
+  sec.appendChild(det);
+}
+
+// El Fucker: solo el primero; al pulsar, la clasificación entera.
+function _plegarFucker(el){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  const sec = [...wrap.children].find(d => d.tagName === 'DIV' && d.firstElementChild
+    && d.firstElementChild.textContent.replace(/^[^A-Za-zÁ-úñÑ]+/, '').startsWith('El Fucker'));
+  if(sec) _plegarSeccion(sec, 2);   // título + línea de jornadas computadas
+}
+
 function renderRecordsGlobal(el){
   const shield = c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 6V12C4 16.4 7.4 20.5 12 22C16.6 20.5 20 16.4 20 12V6L12 2Z" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 2L4 6V12C4 16.4 7.4 20.5 12 22C16.6 20.5 20 16.4 20 12V6L12 2Z" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
@@ -8664,6 +8745,7 @@ function renderRecordsGlobal(el){
     .sort((a,b) => b.rondas.length - a.rondas.length || Math.min(...a.rondas.map(r=>r.delta)) - Math.min(...b.rondas.map(r=>r.delta)));
 
   let h = '<div class="ent-wrap" style="max-width:630px">';
+  h += _htmlOlimpo();
 
   // Sección 0 — Los Inmaculados (encima de Han batido el campo)
   h += '<div style="margin-bottom:18px">';
@@ -8714,6 +8796,9 @@ function renderRecordsGlobal(el){
     });
   }
   h += '</div>'; // cierra sección Han batido el campo
+
+  // El Fucker (más victorias), debajo de Han batido el campo
+  h += _htmlFucker();
 
   // Sección 2 — Racha sin doble dígito (debajo)
   h += '<div style="margin-bottom:18px">';
@@ -8774,6 +8859,65 @@ function renderRecordsGlobal(el){
       +'</div>';
   });
   h += '</div>'; // cierra sección Racha Hat Trick
+
+  // Racha sin doble bogey (debajo de Racha Hat Trick)
+  const sinDblBogeyData = PLAYERS.map(rachaSinDobleBogey).filter(Boolean)
+    .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
+  h += '<div style="margin-bottom:18px">';
+  h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🚫5️⃣</span> Racha sin doble bogey <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los contextos · por fecha</span></div>';
+  if(!sinDblBogeyData.length){
+    h += '<div style="font-size:11px;color:#aaa;padding:8px">Sin datos.</div>';
+  } else {
+    sinDblBogeyData.forEach((p,i) => {
+      const actualColor = p.actual>0 ? '#7c3aed' : '#ccc';
+      const rango = p.desde ? fFecha(p.desde) + (p.hasta && +p.hasta!==+p.desde ? '→'+fFecha(p.hasta) : '') : '—';
+      h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f5f3ff':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
+        +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
+        +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
+        +'<div style="font-size:10px;color:#aaa;margin-right:4px">'+rango+'</div>'
+        +'<div style="display:flex;align-items:baseline;gap:4px">'
+          +'<div style="font-weight:700;font-size:16px;color:#7c3aed;min-width:28px;text-align:right">'+p.best+'</div>'
+          +'<div style="font-weight:600;font-size:11px;color:'+actualColor+';min-width:16px;text-align:right">'+p.actual+'</div>'
+        +'</div>'
+        +'</div>';
+    });
+  }
+  h += '</div>'; // cierra sección Racha sin doble bogey
+
+  // Racha de victorias: jornadas seguidas ganadas (las mismas de El Fucker)
+  {
+    const { jornadasJugador } = _calcFucker();
+    const victData = PLAYERS.map(j => {
+      const js = jornadasJugador[j] || [];
+      let best = 0, run = 0, ini = null, desde = null, hasta = null;
+      js.forEach(x => {
+        if(x.gano){ run++; if(run === 1) ini = x.fecha; if(run > best){ best = run; desde = ini; hasta = x.fecha; } }
+        else run = 0;
+      });
+      let actual = 0; for(let i = js.length - 1; i >= 0 && js[i].gano; i--) actual++;
+      return best ? { jugador:j, best, actual, desde, hasta } : null;
+    }).filter(Boolean).sort((a,b) => b.best - a.best || b.actual - a.actual || a.jugador.localeCompare(b.jugador));
+    h += '<div style="margin-bottom:18px">';
+    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🏆🔥</span> Racha de victorias <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· jornadas seguidas ganadas · las de El Fucker · por fecha</span></div>';
+    if(!victData.length){
+      h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha ganado aún una jornada.</div>';
+    } else {
+      victData.forEach((p,i) => {
+        const actualColor = p.actual>0 ? '#7c3aed' : '#ccc';
+        const rango = p.desde ? fFecha(p.desde) + (p.hasta && +p.hasta!==+p.desde ? '→'+fFecha(p.hasta) : '') : '—';
+        h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f5f3ff':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
+          +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
+          +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
+          +'<div style="font-size:10px;color:#aaa;margin-right:4px">'+rango+'</div>'
+          +'<div style="display:flex;align-items:baseline;gap:4px">'
+            +'<div style="font-weight:700;font-size:16px;color:#7c3aed;min-width:28px;text-align:right">'+p.best+'</div>'
+            +'<div style="font-weight:600;font-size:11px;color:'+actualColor+';min-width:16px;text-align:right">'+p.actual+'</div>'
+          +'</div>'
+          +'</div>';
+      });
+    }
+    h += '</div>';
+  }
 
   const partBirdieData = PLAYERS.map(rachaPartidosBirdie).filter(Boolean)
     .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
@@ -8869,28 +9013,6 @@ function renderRecordsGlobal(el){
   h += '</div>'; // cierra sección Birdies en N partidos seguidos
   }
 
-  const sinDblBogeyData = PLAYERS.map(rachaSinDobleBogey).filter(Boolean)
-    .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
-  h += '<div style="margin-bottom:18px">';
-  h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🚫5️⃣</span> Partidos seguidos sin doble bogey <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los contextos · por fecha</span></div>';
-  if(!sinDblBogeyData.length){
-    h += '<div style="font-size:11px;color:#aaa;padding:8px">Sin datos.</div>';
-  } else {
-    sinDblBogeyData.forEach((p,i) => {
-      const actualColor = p.actual>0 ? '#7c3aed' : '#ccc';
-      const rango = p.desde ? fFecha(p.desde) + (p.hasta && +p.hasta!==+p.desde ? '→'+fFecha(p.hasta) : '') : '—';
-      h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f5f3ff':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
-        +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
-        +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
-        +'<div style="font-size:10px;color:#aaa;margin-right:4px">'+rango+'</div>'
-        +'<div style="display:flex;align-items:baseline;gap:4px">'
-          +'<div style="font-weight:700;font-size:16px;color:#7c3aed;min-width:28px;text-align:right">'+p.best+'</div>'
-          +'<div style="font-weight:600;font-size:11px;color:'+actualColor+';min-width:16px;text-align:right">'+p.actual+'</div>'
-        +'</div>'
-        +'</div>';
-    });
-  }
-  h += '</div>'; // cierra sección Partidos seguidos sin doble bogey
 
 
   // ── Hole in one (todos los contextos) ────────────────────────────────
@@ -8933,6 +9055,9 @@ function renderRecordsGlobal(el){
 
   h += '</div>'; // cierra ent-wrap
   el.innerHTML = h;
+  _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
+  _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
+  _plegarFucker(el);
 }
 
 
@@ -9301,11 +9426,11 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
       ['Racha sin doble dígito', 'sinDD', n0, 'alto', true],
       ['Racha Doblete', 'doblete', n0, 'alto', true],
       ['Racha Hat Trick', 'hat', n0, 'alto', true],
+      ['Racha sin doble bogey', 'sinDbl', n0, 'alto', true],
       ['Más birdies en un partido', 'maxBir', n0, 'alto', true],
       ['Birdies consecutivos', 'consec', n0, 'alto', true],
       ['Partidos seguidos haciendo birdie', 'partBir', n0, 'alto', true],
       ['Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos', 'venBir', n0, 'alto', true],
-      ['Partidos seguidos sin doble bogey', 'sinDbl', n0, 'alto', true],
       ['Hole in one', 'hioRec', n0, 'alto', true],
       ['Abandonos', 'abd', n0, 'bajo', true],
     ]],
