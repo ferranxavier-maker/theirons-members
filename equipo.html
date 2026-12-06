@@ -1626,7 +1626,7 @@ const TITULOS_COMPETICIONES = [
   { id:'rkg',  icon:'📊', label:'Ranking federación', src:'rkg' },
   // Bola de oro: quien más birdies hace en la temporada (sin Interclubs ni Match Play).
   { id:'bola', icon:ICONO_BOLA_ORO, label:'Bola de oro', src:null },
-  { id:'iron', icon:'🦾', label:'Iron Man',   src:null   },   // prueba especial (01/07)
+  { id:'iron', icon:'🦾', label:'Iron Man',   src:null   },   // prueba especial (08/07)
 ];
 
 // Ediciones y ganadores. Una línea por TEMPORADA = año natural (1 de enero a
@@ -6102,7 +6102,7 @@ function _htmlPestanasInstrucciones(){
 // El primero es el mes de la primera partida jugada (sale de las actuaciones);
 // si aún no hay ninguna, CAL_MES_SIN_PARTIDAS.
 const CAL_MES_SIN_PARTIDAS = { anio:2027, mes:1 };
-const CAL_MES_FIN = { anio:2027, mes:12 };
+const CAL_MES_FIN = { anio:2028, mes:12 };   // 06/12/2026: se abre 2028 (aún sin partidos)
 // Partidas ya jugadas, de la fuente única de actuaciones: una por día y
 // competición, con el campo como rótulo. [{ iso:'AAAA-MM-DD', src, txt }]
 function _calJugadas(){
@@ -6131,7 +6131,7 @@ const diaPlural = n => /s$/.test(DIAS_SEMANA[n]) ? DIAS_SEMANA[n] : DIAS_SEMANA[
 const SL_DIA = 4;   // jueves
 // La Liga alterna jueves y miércoles cada semana (la misma secuencia que los
 // entrenos entre semana de la pretemporada), empezando el miércoles 06/01/2027.
-const SL_DIAS = [3, 4];   // empieza el miércoles 06/01/2027 (Badalona)
+const SL_DIAS = [3, 4];   // por la regla tocaría el miércoles 06/01/2027 (Badalona); la J1 pasa al jueves 07/01 con `mover`
 const SL_DIAS_TXT = 'miércoles o jueves, alternos';
 // Jornadas de Liga por temporada: el calendario deja de marcarla al llegar aquí.
 const SL_JORNADAS = 35;
@@ -6145,20 +6145,32 @@ const CAL_SEMANALES = [
   // `campos` (opcional): rueda de campos, uno por jornada en orden de fecha.
   { src:'sl', dias:SL_DIAS, desde:'2027-01-04', hasta:'2027-12-31', n:SL_JORNADAS,   // temporada = año natural
     campos:['Badalona','Can Mascaró','ROC 3','Can Rafel'],   // sigue la rueda tras el último training (31/12, Can Rafel)
+    // `pierdeSiCoincide` (06/12/2026, regla de Capi): la rueda de campos va por turnos. Si el día
+    // que toca Liga ya hay otra cita del calendario (Training, Series, Interclubs, Ranking…), esa
+    // Liga no se juega y su campo se pierde: la rueda sigue con el siguiente.
+    pierdeSiCoincide:true,
     // `saltar`: lunes de las semanas sin Liga; no gastan turno, la secuencia sigue igual una semana después.
     saltar:[],
     // `saltarTurno`: semanas sin Liga que SÍ gastan turno: después se invierte el día (miércoles ↔ jueves).
-    saltarTurno:['2027-04-19', '2027-09-20'],
-    // `camposAvanza`: { jornada: n } desde esa jornada la rueda de campos se adelanta n puestos.
-    camposAvanza:{ 15:1 } },
+    saltarTurno:[],
+    // `mover`: jornadas que se cambian de día sin tocar la secuencia, { 'fecha de la regla': 'fecha nueva' }.
+    // 06/01 es festivo: la J1 (Badalona) pasa al jueves 07/01; la del 02/09 pasa al 08/09.
+    mover:{ '2027-01-06':'2027-01-07', '2027-09-02':'2027-09-08' },
+    // `extra`: jornadas añadidas a mano. Julio se juega siguiendo la alternancia (jueves 01,
+    // miércoles 07, jueves 15, miércoles 21, jueves 29); agosto sigue parado.
+    extra:['2027-07-01', '2027-07-07', '2027-07-15', '2027-07-21', '2027-07-29', '2027-09-01'],   // 01/09: vuelta del parón (ROC 3)
+    // `perder`: turnos que no se juegan y pierden su campo (semana del Iron Man).
+    perder:['2027-07-07', '2027-09-08'],   // 08/09: sin Liga; su campo (Can Rafel) se pierde, solo corre la numeración
+    // `invertir`: desde la semana del 13/09 el orden pasa a ser miércoles, jueves, miércoles…
+    invertir:['2027-09-13'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
-  // `sin`: días sueltos sin esa cita (el 26/11/2027, primer día de la Copa, solo hay Copa).
-  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-11-26'] },
+  // `sin`: días sueltos sin esa cita (el 01/01/2027 es festivo; los viernes de Ranking; el 26/11/2027, primer día de la Copa, solo hay Copa).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-01-01', '2027-01-08', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-26'] },
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
 function _calFechasSemanal(e){
-  const out = new Set();
+  const out = new Set(e.extra || []);   // `extra`: jornadas añadidas a mano ('AAAA-MM-DD'); cuentan en `n`
   const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   const _m0 = _calMesInicio();
   const [y0, m0, d0] = (e.desde || (_m0.anio + '-' + String(_m0.mes).padStart(2,'0') + '-01')).split('-').map(Number);
@@ -6168,7 +6180,9 @@ function _calFechasSemanal(e){
     while(f.getDay() !== 1) f.setDate(f.getDate() - 1);
     let k = 0;
     for(let guard = 0; guard < 600; guard++, f.setDate(f.getDate() + 7)){
-      const d = new Date(f); d.setDate(d.getDate() + ((e.dias[k % e.dias.length] + 6) % 7));
+      // `invertir`: lunes desde los que se cambia el orden (miércoles ↔ jueves); cada uno suma un cambio.
+      const kk = k + (e.invertir || []).filter(m => iso(f) >= m).length;
+      const d = new Date(f); d.setDate(d.getDate() + ((e.dias[kk % e.dias.length] + 6) % 7));
       const key = iso(d);
       if(e.hasta && key > e.hasta) break;
       if(e.n && out.size >= e.n) break;
@@ -6177,7 +6191,7 @@ function _calFechasSemanal(e){
       if((e.saltarTurno || []).includes(iso(f))){ k++; continue; }
       k++;
       if((CAL_SIN_JORNADA[e.src] || []).includes(key)) continue;
-      out.add(key);
+      out.add((e.mover && e.mover[key]) || key);
     }
     return out;
   }
@@ -6203,11 +6217,31 @@ const CAL_MENSUALES = [
   // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (7 y 14/11)
   // ni la Copa (26, 27 y 28/11). Diciembre sin Series.
   { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10,
-    mover: { '2027-01-31':'2027-01-03', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
-    extra: ['2027-06-26'],
-    campos: ['Teia','HCP1','Lleida','La Garriga','Montseny','Portal del Roc',
-             'Mas Gurumbau','Sant Cebrià','Vallromanes','Costa Daurada'] },
+    mover: { '2027-01-31':'2027-08-29', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
+    extra: ['2027-06-26', '2027-07-18'],   // 18/07: añadida; las siguientes corren y la del 17/10 desaparece
+    // 06/12/2026: la prueba de Teià (antes la 1ª, 03/01) queda la 8ª; con la jornada
+    // añadida el 18/07 le toca ese día, y las siguientes corren (Vallromanes 29/08, Costa Daurada 03/10).
+    // 06/12/2026: HCP1 y Montseny se intercambian para que ninguna Series se juegue
+    // en el campo del Interclubs anterior (HCP 1 el 13/02, Montseny el 24/04).
+    campos: ['Montseny','Lleida','La Garriga','HCP1','Portal del Roc',
+             'Mas Gurumbau','Sant Cebrià','Teia','Vallromanes','Costa Daurada'] },
 ];
+// Liga por turnos (`pierdeSiCoincide`): recorre las fechas candidatas en orden; cada una
+// es un turno de la rueda de campos. Si ese día ya hay otra cita del calendario, la
+// jornada se pierde (su campo también) y se sigue. Devuelve las `n` jugables con su campo.
+function _calTurnosConCampo(e){
+  const cand = [..._calFechasSemanal(Object.assign({}, e, { n:(e.n || 0) + 60 }))].sort();
+  const otras = new Set(CAL_PUNTUALES.map(x => x.fecha).concat(e.perder || []));
+  CAL_MENSUALES.forEach(m => _calFechasMensual(m).forEach(d => otras.add(d)));
+  const fechas = [], campo = {}, perdidas = [];
+  let t = 0;
+  for(const iso of cand){
+    if(e.n && fechas.length >= e.n) break;
+    if(otras.has(iso)){ perdidas.push({ iso, campo:e.campos[t % e.campos.length] }); t++; continue; }
+    fechas.push(iso); campo[iso] = e.campos[t % e.campos.length]; t++;
+  }
+  return { fechas, campo, perdidas };
+}
 // Fechas ('AAAA-MM-DD') de una competición mensual.
 function _calFechasMensual(e){
   const out = new Set(e.extra || []);
@@ -6269,23 +6303,34 @@ const CAL_PUNTUALES = [
   { fecha:'2027-01-17', src:'ent', txt:'Costa Daurada' },
   { fecha:'2027-01-30', src:'ent', txt:'HCP 1' },   // segundo entreno en HCP 1
   { fecha:'2027-02-06', src:'ent', txt:'HCP 1' },
-  { fecha:'2027-02-28', src:'ent', txt:'Badalona' },   // segundo entreno en Badalona
+  { fecha:'2027-03-11', src:'ent', txt:'Badalona' },   // segundo entreno en Badalona (antes 28/02; ocupa el día de la Liga de esa semana)
   { fecha:'2027-03-07', src:'ent', txt:'Badalona' },
-  { fecha:'2027-04-21', src:'ent', txt:'Montseny' },   // segundo entreno en Montseny (esa semana no hay Liga)
+  { fecha:'2027-04-10', src:'ent', txt:'Montseny' },   // segundo entreno en Montseny (antes 21/04)
   { fecha:'2027-04-17', src:'ent', txt:'Montseny' },
   { fecha:'2027-05-09', src:'ent', txt:'El Vallès' },   // segundo entreno en El Vallès
   { fecha:'2027-05-16', src:'ent', txt:'El Vallès' },
   { fecha:'2027-06-05', src:'ent', txt:'Fornells' },   // segundo entreno en Fornells
   { fecha:'2027-06-12', src:'ent', txt:'Fornells' },
-  { fecha:'2027-08-29', src:'ent', txt:'Can Rafel', verEnParon:true },   // segundo entreno en Can Rafel (se ve aunque agosto esté parado)
+  { fecha:'2027-09-09', src:'ent', txt:'Can Rafel' },   // segundo entreno en Can Rafel (antes 29/08, 02/09 y 08/09) (se ve aunque agosto esté parado)
   { fecha:'2027-09-05', src:'ent', txt:'Can Rafel' },
-  { fecha:'2027-09-22', src:'ent', txt:'Bellpuig' },   // segundo entreno en Bellpuig (esa semana no hay Liga)
+  { fecha:'2027-09-19', src:'ent', txt:'Bellpuig' },   // segundo entreno en Bellpuig (antes 22/09)
   { fecha:'2027-09-18', src:'ent', txt:'Bellpuig' },
   // Prueba especial en pleno parón (se ve aunque julio esté parado).
-  { fecha:'2027-07-01', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },
-  // Match Play: clasificación y, una semana después, la final.
+  { fecha:'2027-07-08', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },   // antes 01/07
+  // Ranking de Catalunya 2027 (Millor Jugador Any, sorteo ACPP-FCPP): el viernes de
+  // cada fin de semana. Ese viernes no hay golf (ver `sin` de Golf).
+  { fecha:'2027-01-08', src:'rkg', txt:'Portal del Roc' },
+  { fecha:'2027-01-29', src:'rkg', txt:"Platja d'Aro" },
+  { fecha:'2027-04-16', src:'rkg', txt:'Tennis Mora' },
+  { fecha:'2027-05-07', src:'rkg', txt:'Lleida' },
+  { fecha:'2027-06-04', src:'rkg', txt:'Mas Torrellas' },
+  { fecha:'2027-07-16', src:'rkg', txt:'El Vallès', verEnParon:true, sinRayado:true },
+  { fecha:'2027-07-30', src:'rkg', txt:'Xixerella', verEnParon:true, sinRayado:true },
+  { fecha:'2027-07-31', src:'rkg', txt:'Vall Ordino', verEnParon:true, sinRayado:true },   // sábado: el viernes 30 es Xixerella
+  // Match Play: dos clasificaciones (07 y 14/11) y la final el 21/11.
   { fecha:'2027-11-07', src:'mp', txt:'Clasificación' },
-  { fecha:'2027-11-14', src:'mp', txt:'Final' },
+  { fecha:'2027-11-14', src:'mp', txt:'Clasificación' },
+  { fecha:'2027-11-21', src:'mp', txt:'Final' },
   // Copa: tres días seguidos.
   { fecha:'2027-11-26', src:'copa', txt:'Día 1' },
   { fecha:'2027-11-27', src:'copa', txt:'Día 2' },
@@ -6301,10 +6346,12 @@ function _calIcono(src){
 // Días en que una competición NO se juega (festivos, etc.): 'AAAA-MM-DD'.
 // Meses (1-12) en que no se juega nada, cualquier año: días rayados y sin iconos.
 const CAL_MESES_PARADOS = MESES_PARADOS;
+// Meses que el calendario pinta rayados: julio no, porque al final se juega (06/12/2026).
+const CAL_MESES_RAYADOS = CAL_MESES_PARADOS.filter(m => m !== 7);
 // Fin de las vacaciones en el calendario: desde este día de agosto ya no se pinta rayado.
 const CAL_PARON_FIN = { mes:8, dia:29 };
 // Días sueltos del parón que se pintan normales (sin rayado).
-const CAL_SIN_RAYADO = ['2027-07-02', '2027-07-03', '2027-07-04'];   // julio y agosto (fuente única arriba)
+const CAL_SIN_RAYADO = ['2027-07-01', '2027-07-02', '2027-07-03', '2027-07-04', '2027-07-14', '2027-07-18'];   // julio y agosto (fuente única arriba)
 const CAL_RAYADO = 'repeating-linear-gradient(135deg,#eef0f3 0 5px,#fafafa 5px 10px)';
 const CAL_SIN_JORNADA = {
   sl: [],
@@ -6347,8 +6394,12 @@ function renderCalendario(el){
   });
   h += '</div>' + rejilla + ';margin-top:' + CAL_ESPACIO + 'px">';
   for(let i=0;i<hueco;i++) h += '<div></div>';
-  const parado = CAL_MESES_PARADOS.includes(mes);
+  const parado = CAL_MESES_RAYADOS.includes(mes);
   const _calSemanales = CAL_SEMANALES.filter(e => CTX_INFO[e.src] || e.icon).map(e => {
+    if(e.pierdeSiCoincide){
+      const tc = _calTurnosConCampo(e);
+      return { src:e.src, icon:e.icon, fechas:new Set(tc.fechas), j: iso => tc.fechas.indexOf(iso) + 1, txt: iso => tc.campo[iso] };
+    }
     const fechas = _calFechasSemanal(e);
     const orden = [...fechas].sort();
     return { src:e.src, icon:e.icon, fechas, j: iso => e.src ? orden.indexOf(iso) + 1 : 0,
