@@ -1462,6 +1462,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
     </div>
     <div class="tab-row tab-row-2">
       <div class="tab" data-tab="palmares" onclick="showTab('palmares',event)">🏆 Palmarés</div>
+      <div class="tab" data-tab="recordsglobal" onclick="showTab('recordsglobal',event)">📈 Records</div>
       <div class="tab" data-tab="equipo" onclick="showTab('equipo',event)">👥 Equipo</div>
       <div class="tab" data-tab="campos" onclick="showTab('campos',event)">🗺️ Campos</div>
       <div class="tab" data-tab="instrucciones" onclick="showTab('instrucciones',event)">📖 Guía</div>
@@ -1473,7 +1474,6 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
   <div class="subtab" data-tab="handicapglobal" onclick="showTab('handicapglobal',event)">🏆 Hándicap G</div>
   <div class="subtab" data-tab="tablaglobal" onclick="showTab('tablaglobal',event)">📋 Tabla</div>
   <div class="subtab" data-tab="rendimientoglobal" onclick="showTab('rendimientoglobal',event)">📊 Rendimiento</div>
-  <div class="subtab" data-tab="recordsglobal" onclick="showTab('recordsglobal',event)">📈 Records</div>
   <div class="subtab" data-tab="statsglobal" onclick="showTab('statsglobal',event)">📊 Stats</div>
   <div class="subtab" data-tab="versus" onclick="showTab('versus',event)">⚡ Versus</div>
   <div class="subtab" data-tab="primeglobal" onclick="showTab('primeglobal',event)">⭐ Prime</div>
@@ -1613,6 +1613,10 @@ const ICONO_CHAQUETA = '<svg viewBox="0 0 16 16" width="1.2em" height="1.2em" st
   + '<line x1="10.1" y1="9.4" x2="11.8" y2="9.4" stroke="#053d21" stroke-width="0.6"/>'
   + '</svg>';
 document.querySelectorAll('.tab-ico-copa').forEach(function(e){ e.innerHTML = ICONO_CHAQUETA; });
+// Majors del club (06/12/2026): IRON RACE, Liga, Series y Copa. El Match Play
+// deja de serlo. La IRON RACE es major y además la Crown Jewel. Lo usan el
+// Palmarés y la ficha del jugador (Majors y Grand Slam).
+const MAJORS = ['race', 'sl', 'tour', 'copa'];
 const TITULOS_COMPETICIONES = [
   { id:'race', icon:'🏁', label:'IRON RACE',  src:null   },
   { id:'sl',   icon:'🥇', label:'Liga',       src:'sl'   },
@@ -1903,7 +1907,7 @@ const ABANDONOS_GLOBAL = [];
 // ═══════════════════════════════════════════════════════════════════════
 
 
-const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','versus','recordsglobal','miscelania','rendimientoglobal','statsglobal','primeglobal','bitacoraglobal'];
+const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','versus','miscelania','rendimientoglobal','statsglobal','primeglobal','bitacoraglobal'];
 
 function showTab(t,ev){
   // Ocultar todos los content
@@ -3158,15 +3162,15 @@ function renderPalmares(el){
   h += '</tr></thead><tbody>';
 
   TITULOS_COMPETICIONES.forEach(function(c, ci){
-    // IRON RACE en bronce; Liga, Tour, Copa y Match Play (los majors) con el mismo grosor,
+    // IRON RACE en bronce; los majors (MAJORS) con el mismo grosor,
     // en negro, con fondo propio y «(Major)» tras el nombre.
-    const _destacada = ['sl','tour','copa','mp'].includes(c.id);
+    const _destacada = MAJORS.includes(c.id);
     // La IRON RACE, un tono más intenso y «(Crown Jewel)».
-    h += '<tr style="background:'+(c.id === 'race' ? '#EADFCB' : (_destacada ? '#F4EEE4' : (ci%2 ? '#fafafa' : '#fff')))+'">';
+    h += '<tr data-comp="'+c.id+'" style="background:'+(c.id === 'race' ? '#EADFCB' : (_destacada ? '#F4EEE4' : (ci%2 ? '#fafafa' : '#fff')))+'">';
     // Mismo tamaño de letra en todas las filas: solo cambian el fondo y la etiqueta.
     h += (c.id === 'race' || _destacada
       ? '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid '+(c.id === 'race' ? '#DCCDB3' : (_destacada ? '#E8DFD1' : '#f6f6f6'))+'">'+c.icon+' '+c.label
-        + (c.id === 'race' ? ' <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:#6E5440">(Crown Jewel)</span>'
+        + (c.id === 'race' ? ' <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:#6E5440">(Major · Crown Jewel)</span>'
            : (_destacada ? ' <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:#8A6A4E">(Major)</span>' : '')) + '</td>'
       : '<td style="padding:12px 14px;font-size:12.5px;font-weight:700;color:#1a1a1a;white-space:nowrap;border-bottom:1px solid #f6f6f6">'+c.icon+' '+c.label+'</td>');
     anios.forEach(function(a){
@@ -3214,6 +3218,23 @@ function renderPalmares(el){
 
   h += '</div>';
   el.innerHTML = h;
+
+  // Recuadro GRAND SLAM dentro de la tabla: rótulo y, debajo, las filas de los
+  // majors (MAJORS) enmarcadas; el resto de competiciones queda fuera.
+  const _filasMaj = [...el.querySelectorAll('tbody tr[data-comp]')].filter(tr => MAJORS.includes(tr.dataset.comp));
+  if(_filasMaj.length){
+    const B = '2px solid #1A1714';
+    const nCols = _filasMaj[0].children.length;
+    const cab = document.createElement('tr');
+    cab.innerHTML = '<td colspan="' + nCols + '" style="padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:0.12em;color:#1a1a1a;background:#fff;border-top:' + B + ';border-left:' + B + ';border-right:' + B + '">GRAND SLAM <span style="font-weight:500;letter-spacing:0;color:#8A6A4E;font-size:10px;margin-left:6px">ganar los ' + _filasMaj.length + ' majors</span></td>';
+    _filasMaj[0].parentNode.insertBefore(cab, _filasMaj[0]);
+    _filasMaj.forEach((tr, i) => {
+      const tds = tr.children;
+      tds[0].style.borderLeft = B;
+      tds[tds.length - 1].style.borderRight = B;
+      if(i === _filasMaj.length - 1) [...tds].forEach(td => td.style.borderBottom = B);
+    });
+  }
 }
 
 function renderCampos(el){
@@ -3577,8 +3598,8 @@ function renderFichaJugador(el, apodo){
      + '<td style="text-align:center;padding:0 6px"><span style="font-size:15px;font-weight:700;color:#1a1a1a">'+_jorTotal(null)+'</span></td>'
      + _temps.map(t => '<td style="text-align:center;padding:0 6px"><span style="font-size:13px;font-weight:700;color:#1a1a1a">'+_jorTotal(t)+'</span></td>').join('')
      + '</tr>';
-  // Al final: Crown Jewel (IRON RACE ganadas) y Majors (Liga, Tour, Copa y Match Play).
-  const _MAJORS = ['sl','tour','copa','mp'];
+  // Al final: Crown Jewel (IRON RACE ganadas) y Majors (MAJORS: IRON RACE, Liga, Series y Copa).
+  const _MAJORS = MAJORS;
   const _majTemp = (t) => _MAJORS.reduce((acc, id) => {
     const l = (_tAnios[apodo] && _tAnios[apodo][id]) || [];
     return acc + (t ? (l.indexOf(t.label) >= 0 ? 1 : 0) : l.length);
@@ -3593,7 +3614,7 @@ function renderFichaJugador(el, apodo){
      + _celda(_majTemp(null), null, true)
      + _temps.map(t => _celda(_majTemp(t), null, false)).join('')
      + '</tr>';
-  // GRAND SLAM: haber ganado los cuatro majors y la IRON RACE. Total = en su carrera;
+  // GRAND SLAM: haber ganado todos los majors y la IRON RACE. Total = en su carrera;
   // cada temporada = si los ganó todos esa misma temporada.
   const _gsCarrera = _raceOros > 0 && _MAJORS.every(id => ((_tAnios[apodo] && _tAnios[apodo][id]) || []).length > 0);
   const _gsCelda = (ok, fuerte) => '<td style="text-align:center;padding:0 6px"><span style="font-size:'+(fuerte?'15px':'13px')+';font-weight:800;color:'+(ok?'#b45309':'#d1d5db')+'">'+(ok?'✓':'—')+'</span></td>';
@@ -6041,6 +6062,8 @@ function _htmlPestanasInstrucciones(){
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos.' },
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
+    { t: tabTxt('recordsglobal'), d:
+      'Los récords de toda la historia del club: El Olimpo de los dioses (quién tiene más puntos leyenda, títulos, semanas nº 1, victorias y birdies), Los Inmaculados, Han batido el campo, El Fucker (más victorias), las Rachas, los Birdies y los Hole in one. Pulsa un bloque para desplegarlo.' },
     { t: tabTxt('equipo'), d:
       'La plantilla del club: los jugadores de equipo (los que pueden jugar Interclubs) y los socios. Pulsando un apodo se abre su ficha: hándicap de '
       + fichaV.join(', ') + ' vueltas, semanas como nº 1, nº 2 y nº 3 del hándicap global, títulos y distribución de golpes.' },
