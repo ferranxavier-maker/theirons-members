@@ -8585,8 +8585,8 @@ function _partidosJugados(jugador){
 // 🏛 El Olimpo de los dioses (arriba de Records): quién tiene más puntos
 // leyenda, títulos, semanas nº 1, victorias y birdies; al pulsar, los 5 primeros.
 function _htmlOlimpo(){
-  // Recuadro con línea fina dorada (#C9A887, el dorado del club)
-  let h = '<div style="border:1px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
+  // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
+  let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
   // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
   // Puntos leyenda: calcGoat(). Títulos: Palmarés.
   // Victorias: las coronas de El Fucker (Records). Birdies: todos los contextos.
@@ -8662,7 +8662,7 @@ function _agruparRecords(el, icono, nombre, esDelGrupo){
   const secciones = [...wrap.children].filter(d => d.tagName === 'DIV' && esDelGrupo(tituloDe(d)));
   if(!secciones.length) return;
   const grupo = document.createElement('details');
-  grupo.style.cssText = 'margin-bottom:18px;border:1px solid #eee;border-radius:10px;padding:8px 10px;background:#fff';
+  grupo.style.cssText = 'margin-bottom:18px;border:1px solid #1A1714;border-radius:12px;padding:8px 10px;background:#fff';
   const cab = document.createElement('summary');
   cab.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none;display:flex;align-items:center;gap:6px';
   cab.innerHTML = '<span style="font-size:15px">' + icono + '</span> ' + nombre + ' <span style="font-weight:400;font-size:10px;color:#aaa">· ' + secciones.length + ' récords · pulsa para ver</span>';
@@ -8702,6 +8702,20 @@ function _plegarSeccion(sec, nCab, empates){
   filas.slice(visibles).forEach(f => det.appendChild(f));
   det.addEventListener('toggle', () => { mas.textContent = det.open ? '▴ ocultar' : '▾ ver los ' + filas.length; });
   sec.appendChild(det);
+}
+
+// Cada récord suelto de Records va en su recuadro negro fino, como los bloques
+// Rachas y Birdies (El Olimpo ya lleva el suyo, dorado, y no se toca).
+function _enmarcarRecords(el){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  [...wrap.children].forEach(d => {
+    if(d.tagName !== 'DIV' || /border/.test(d.getAttribute('style') || '')) return;
+    d.style.border = '1px solid #1A1714';   // negro del club, mismo grosor que El Olimpo
+    d.style.borderRadius = '12px';
+    d.style.padding = '10px 10px 6px';
+    d.style.background = '#fff';
+    d.style.marginBottom = '18px';
+  });
 }
 
 // El Fucker: solo el primero; al pulsar, la clasificación entera.
@@ -9058,6 +9072,7 @@ function renderRecordsGlobal(el){
   _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
   _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
   _plegarFucker(el);
+  _enmarcarRecords(el);
 }
 
 
