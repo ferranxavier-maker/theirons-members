@@ -5393,8 +5393,9 @@ const TASA_DISPERSION_DIA   = 0.02;
 
 // Cuántos jugadores con VENTANA actuaciones hacen falta para que arranque la foto
 // semanal del HCP Global: el nº1, el podio y la Iron Race usan todos este umbral.
-// 6 (05/12/2026, antes 10): con 10 no se llegaba a arrancar.
-const UMBRAL_N1 = 6;
+// 1 (06/12/2026, antes 6): todo arranca el 01/01/2027 (CARRERA_INICIO) haya los
+// jugadores con hándicap que haya; basta con que alguien lo tenga.
+const UMBRAL_N1 = 1;
 
 // ════════════════════════════════════════════════════
 // IRON RACE — premio anual al hándicap
@@ -5517,8 +5518,9 @@ function calcCarrera(temporada){
 //      (N = jugadores con hándicap; sin hándicap = último), y por cada golpe
 //      que le saca a ese rival, GOAT_POR_GOLPE más (5 %, hasta GOAT_TOPE_GOLPES).
 //      El ganador del día suma además GOAT_BONUS_GANADOR (10 %) de lo suyo; si
-//      hay empate en cabeza, se reparten ese extra. Solo cuentan las jornadas con foto
-//      previa, es decir, desde que UMBRAL_N1 jugadores tienen HCP Global.
+//      hay empate en cabeza, se reparten ese extra. Cuentan las jornadas desde el
+//      01/01/2027 (CARRERA_INICIO); sin foto de domingo previa, se usa el HCP Global
+//      de ese mismo día.
 //   3. Iron Race: los puntos de cada domingo ÷ puntos del nº1 (nº1 = 1).
 // Se calcula con todos los decimales; en pantalla, dos.
 // ═══════════════════════════════════════════════════════════════════════
@@ -5581,9 +5583,18 @@ function calcGoat(opts){
       const k = a.src + '|' + a.fecha.getFullYear() + '-' + a.fecha.getMonth() + '-' + a.fecha.getDate();
       (porDia[k] = porDia[k] || []).push(a);
     });
+  // Sin foto de domingo previa (p. ej. la 1ª Series, 03/01/2027): se usa el HCP
+  // Global que tiene cada uno ese mismo día, justo antes de la jornada.
+  const rankingDelDia = fecha => {
+    const corte = new Date(+fecha - 1);
+    return PLAYERS.map(j => ({ jugador:j, ...calcHandicapGlobal(j, corte) }))
+      .filter(d => d.n >= VENTANA && d.hcp !== null)
+      .sort((a,b) => a.hcp - b.hcp);
+  };
   Object.values(porDia).forEach(lista => {
-    const foto = fotoPrevia(lista[0].fecha);
-    if(!foto || !(foto.ranking || []).length) return;      // aún no hay 6 con HCP
+    if(lista[0].fecha < CARRERA_INICIO) return;           // todo empieza el 01/01/2027
+    const foto = fotoPrevia(lista[0].fecha) || { ranking: rankingDelDia(lista[0].fecha) };
+    if(!(foto.ranking || []).length) return;               // nadie con HCP todavía
     const mejor = Math.min(...lista.map(a => a.delta));
     const ganadores = lista.filter(a => a.delta === mejor);
     lista.forEach(a => {
@@ -5661,8 +5672,10 @@ function _calcHistoricoN1Global(umbral){
     });
   });
   if(!_primeraAct) return null;
+  // Desde 06/12/2026: nunca antes del inicio del club (CARRERA_INICIO, 01/01/2027).
+  const _baseFoto = _primeraAct > CARRERA_INICIO ? _primeraAct : CARRERA_INICIO;
   const FECHA_PRIMERA_FOTO = (() => {
-    const d = new Date(_primeraAct.getFullYear(), _primeraAct.getMonth(), _primeraAct.getDate(), 23, 59, 0);
+    const d = new Date(_baseFoto.getFullYear(), _baseFoto.getMonth(), _baseFoto.getDate(), 23, 59, 0);
     d.setDate(d.getDate() + ((7 - d.getDay()) % 7));   // avanza al domingo
     return d;
   })();
@@ -6008,7 +6021,7 @@ function _htmlPestanasInstrucciones(){
     { t: tabTxt('handicapglobal'), d:
       'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
       + 'Dentro tienes: ' + subTabs.join(' · ') + '. '
-      + 'Arriba, con la foto de cada domingo a las 23:59 (en cuanto ' + UMBRAL_N1 + ' jugadores tienen hándicap): el <b>nº 1 actual</b>, el <b>histórico</b> de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), '
+      + 'Arriba, con la foto de cada domingo a las 23:59 (desde el 01/01/2027): el <b>nº 1 actual</b>, el <b>histórico</b> de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), '
       + '<b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º) y los <b>' + ICONO_LAUREL + ' puntos leyenda</b>. '
       + 'En <b>Versus</b>, además de los duelos, el <b>cara a cara en números</b>: juego, palmarés y récords de toda la trayectoria de cada uno; en verde, el que manda en cada apartado.' },
     { t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
@@ -6025,7 +6038,7 @@ function _htmlPestanasInstrucciones(){
           + '· <b>Si ganas la jornada:</b> +' + Math.round(GOAT_BONUS_GANADOR * 100) + ' % sobre todo lo que has sumado ese día.<br>'
           + '· Si empatas con alguien, ninguno suma por el otro.<br>'
           + '<i>Ejemplo: le ganas al nº 1 por 2 golpes → ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' + ' + Math.round(GOAT_POR_GOLPE * 200) + ' % = ' + (GOAT_RIVAL_MAX * (1 + 2 * GOAT_POR_GOLPE)).toFixed(3).replace('.', ',') + ' puntos.</i><br>'
-          + 'Empieza a contar cuando ' + UMBRAL_N1 + ' jugadores tienen hándicap.<br>'
+          + 'Empieza a contar el 01/01/2027. Si aún no hay foto de domingo, vale el hándicap de cada uno ese mismo día.<br>'
           + '<b>3. Iron Race</b>. Cada domingo sumas según tu puesto en el hándicap global:<br>'
           + '· ' + R.map((p, i) => 'nº ' + (i + 1) + ': <b>' + (p / R[0]).toFixed(2).replace('.', ',') + '</b>').join(' · ') + '.<br>'
           + '· Del ' + (R.length + 1) + 'º para abajo, nada.<br>'
@@ -6033,7 +6046,7 @@ function _htmlPestanasInstrucciones(){
           + 'Se ven los 3 primeros en la cabecera del Hándicap G, con dos decimales.'; })() },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
-      + 'Arranca cuando ' + UMBRAL_N1 + ' jugadores tienen hándicap. La temporada es el año natural; la primera, 2027. '
+      + 'Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. '
       + 'Desempate: hándicap → nº de campos distintos en esas ' + VENTANA + ' actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados.' },
     { t: tabTxt('liga'), d:
       'Los ' + SL_DIAS_TXT + ', en campo variable. Puntúa el <b>puesto del día</b>, '
@@ -6803,8 +6816,7 @@ function renderHandicapGlobal(el){
       return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
     };
     const inicioFmt = fechasValidas.length ? fmtF(fechasValidas[0].getTime()) : '—';
-    const _sinFotos = '<div style="font-size:11px;color:#9ca3af;padding:6px 0">Arranca cuando '
-      + UMBRAL_N1 + ' jugadores lleguen a ' + VENTANA + ' actuaciones en HCP Global.</div>';
+    const _sinFotos = '<div style="font-size:11px;color:#9ca3af;padding:6px 0">Arranca el 01/01/2027.</div>';
 
     // Card del nº 1 ACTUAL (HCP más bajo hoy)
     const ordenadosHoy = PLAYERS.map(j => ({ jugador:j, ...calcHandicapGlobal(j) }))
@@ -7022,8 +7034,7 @@ function renderIronRace(el){
        + (_carrera ? ' · ' + _carrera.cierres + ' cierres' : '')
        + '</span></div>';
     if(!_carrera){
-      h += '<div style="font-size:11px;color:#9ca3af">Arranca cuando ' + CARRERA_UMBRAL
-         + ' jugadores lleguen a ' + VENTANA + ' actuaciones en HCP Global.</div>';
+      h += '<div style="font-size:11px;color:#9ca3af">Arranca el 01/01/2027.</div>';
     } else {
       _carrera.tabla.forEach(function(p, i){
         const c = COLORS[p.jugador] || '#eee';
@@ -7063,10 +7074,10 @@ function renderBitacoraGlobal(el){
 
   let h = '<div style="max-width:720px;margin:0 auto;padding:20px 16px">';
   h += '<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:6px">📓 Bitácora · HCP Global</div>';
-  h += `<div style="font-size:14px;color:#374151;margin-bottom:18px">Foto semanal del HCP Global: cada <b>domingo a las 23:59</b>${hist && hist.historialN1.length ? ' (desde el ' + fmtFecha(new Date(hist.historialN1[0].ts)) + ')' : ''} se toma una instantánea y se corona al nº1 de la semana. Solo cuenta si hay <b>≥${UMBRAL} jugadores</b> con n≥${VENTANA} actuaciones globales. Debajo de cada semana, los ${ICONO_LAUREL} puntos leyenda que ha sumado cada jugador esa semana y su acumulado.</div>`;
+  h += `<div style="font-size:14px;color:#374151;margin-bottom:18px">Foto semanal del HCP Global: cada <b>domingo a las 23:59</b>${hist && hist.historialN1.length ? ' (desde el ' + fmtFecha(new Date(hist.historialN1[0].ts)) + ')' : ''} se toma una instantánea y se corona al nº1 de la semana. Solo cuenta desde el <b>01/01/2027</b>, con los jugadores que tienen ${VENTANA} actuaciones globales. Debajo de cada semana, los ${ICONO_LAUREL} puntos leyenda que ha sumado cada jugador esa semana y su acumulado.</div>`;
 
   if(!hist){
-    h += '<div style="padding:24px;background:#fef9c3;border:1px solid #fde68a;border-radius:10px;text-align:center;font-size:13px;color:#854d0e">Aún no se ha alcanzado el umbral de ≥'+UMBRAL+' jugadores con n≥'+VENTANA+'. Sigue jugando.</div>';
+    h += '<div style="padding:24px;background:#fef9c3;border:1px solid #fde68a;border-radius:10px;text-align:center;font-size:13px;color:#854d0e">Arranca el 01/01/2027. Sigue jugando.</div>';
     h += '</div>';
     el.innerHTML = h;
     return;
@@ -7337,7 +7348,7 @@ function renderPrimeGlobal(el){
       <div style="max-width:600px;margin:0 auto;padding:40px 20px;text-align:center">
         <div style="font-size:48px;margin-bottom:16px">⭐</div>
         <div style="font-size:18px;font-weight:600;color:#1a1a1a;margin-bottom:8px">Prime · HCP Global</div>
-        <div style="font-size:13px;color:#6b7280">Se activará cuando ${UMBRAL_N1} jugadores alcancen ${VENTANA} actuaciones.</div>
+        <div style="font-size:13px;color:#6b7280">Se activará el 01/01/2027.</div>
       </div>`;
     return;
   }
@@ -11021,15 +11032,15 @@ function _renderListaTorneos(el, DATOS, cfg){
         "11_Marc":      [3,5,3,3,5,3,3,3,4,3,5,3,3,4,3,4,3,4],
       },
     },
-    // Un entrenamiento por prueba de Interclubs. Se dejan montados y vacíos;
-    // al saber campo y fecha se rellenan, y el hoyo a hoyo va en `hm`.
+    // Un entrenamiento por prueba de Interclubs (2027 · 4ª Divisió G2), con el
+    // campo y la fecha de cada prova; el hoyo a hoyo va en `hm`.
     {
       id: 'ent_2027_j1',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Costa Daurada',
       jornadaInterclubs: 1,
-      fecha: '',
+      fecha: '24/01/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11040,9 +11051,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j2',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'HCP 1',
       jornadaInterclubs: 2,
-      fecha: '',
+      fecha: '13/02/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11053,9 +11064,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j3',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Badalona',
       jornadaInterclubs: 3,
-      fecha: '',
+      fecha: '14/03/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11066,9 +11077,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j4',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Montseny',
       jornadaInterclubs: 4,
-      fecha: '',
+      fecha: '24/04/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11079,9 +11090,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j5',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'El Vallès',
       jornadaInterclubs: 5,
-      fecha: '',
+      fecha: '23/05/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11092,9 +11103,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j6',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Fornells',
       jornadaInterclubs: 6,
-      fecha: '',
+      fecha: '19/06/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11105,9 +11116,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j7',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Can Rafel',
       jornadaInterclubs: 7,
-      fecha: '',
+      fecha: '12/09/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
@@ -11118,9 +11129,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       id: 'ent_2027_j8',
       tipo: 'trial',
       anio: 2027,
-      campo: '',
+      campo: 'Bellpuig',
       jornadaInterclubs: 8,
-      fecha: '',
+      fecha: '25/09/2027',
       salidas: [],
       bajas: [],
       hcpFallbackMedia: [],
