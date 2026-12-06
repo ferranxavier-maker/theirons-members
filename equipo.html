@@ -6653,10 +6653,10 @@ function renderHandicapGlobal(el){
   //    0 = estable (amarillo, recta)
   //   +1 = empeora (naranja, diagonal abajo) │ +2 = empeora fuerte (rojo, abajo)
   const trendIcon = (t) => {
-    const SIZE = 28;
+    const SIZE = 20;
     const stroke = '#1a1a1a', sw = 1.5;
     const wrap = (svgInner, title) =>
-      `<span style="display:inline-flex;align-items:center;margin-left:6px;line-height:1" title="${title}">` +
+      `<span style="display:inline-flex;align-items:center;margin-left:3px;line-height:1" title="${title}">` +
       `<svg width="${SIZE}" height="${SIZE}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">${svgInner}</svg>` +
       `</span>`;
 
@@ -6701,7 +6701,7 @@ function renderHandicapGlobal(el){
 
   let h = '<div style="max-width:600px"><div style="padding:14px 12px 6px"><div style="font-size:13px;color:#374151;margin-bottom:10px;font-weight:600">🏆 Hándicap global</div></div>';
 
-  h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 12px 16px">';
+  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px 16px">';
   ordenados.forEach((d) => {
     const tieneHcp = d.hcp !== null;
     // Casilla "en camino" (01/11/2026): hasta tener VENTANA partidas no hay HCP;
@@ -6773,13 +6773,13 @@ function renderHandicapGlobal(el){
       else if(d.sigma < 5.0) { icon = '🏠'; label = `Casa — algo expuesto (σ ${d.sigma.toFixed(2)})`; }
       else if(d.sigma < 7.0) { icon = '🎪'; label = `Carpa — frágil (σ ${d.sigma.toFixed(2)})`; }
       else                   { icon = '📦'; label = `Caja — errático, en la acera (σ ${d.sigma.toFixed(2)})`; }
-      sigmaBadge = `<span style="font-size:16px;line-height:1;margin-left:4px" title="${label}">${icon}</span>`;
+      sigmaBadge = `<span style="font-size:13px;line-height:1;margin-left:2px" title="${label}">${icon}</span>`;
     }
     h += `
       <div onclick="${d.totalActs > 0 ? `window.__mostrarTarjetasGlobal('${d.jugador}')` : ''}" style="position:relative;background:${bg};border-radius:14px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:108px;opacity:${opacity};border:${border};${d.totalActs > 0 ? 'cursor:pointer;transition:transform 0.1s' : ''}" ${d.totalActs > 0 ? 'onmouseenter="this.style.transform=\'scale(1.02)\'" onmouseleave="this.style.transform=\'scale(1)\'"' : ''}>
         <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#1a1a1a;margin-bottom:6px">${d.jugador}</div>
         <div style="display:flex;align-items:center;justify-content:center">
-          <span style="font-family:'Fraunces',serif;font-size:40px;font-weight:700;color:${valColor};line-height:1;letter-spacing:-0.5px">${fmtHcp(d.hcp)}</span>
+          <span style="font-family:'Fraunces',serif;font-size:30px;font-weight:700;color:${valColor};line-height:1;letter-spacing:-0.5px">${fmtHcp(d.hcp)}</span>
           ${tieneHcp ? trendIcon(d.trend) : ''}
           ${sigmaBadge}
         </div>
