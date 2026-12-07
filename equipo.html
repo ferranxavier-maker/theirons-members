@@ -6064,11 +6064,14 @@ function _htmlPestanasInstrucciones(){
       return 'El premio al jugador con más <b>birdies o mejor</b> de la temporada, sumando ' + l.slice(0,-1).join(', ') + ' y ' + l[l.length-1] + '. '
         + '<b>No cuentan el Interclubs</b> (se juega en equipo) <b>ni el Match Play.</b> Solo suman los hoyos realmente jugados: los que se rellenan por abandono no. '
         + 'Si hay empate, gana quien tenga más <b>hole in ones</b>; si siguen empatados, quien haya hecho birdie en <b>más campos distintos</b>; y si aún persiste, <b>muerte súbita</b>.'; })() },
+    { t: '🦾 Iron Man', d:
+      'Prueba especial de una vez al año: 3 vueltas (54 hoyos) el mismo día. Gana el que más aguanta, el que menos golpes hace en las 3 vueltas. <b>Empate:</b> muerte súbita.' },
     { t: tabTxt('interclubs'), d:
       'La competición por equipos de la Federació, donde THE IRONS representa al club. Se juega a golpes reales con individuales y parejas; no todos los resultados puntúan (el peor individual y la peor pareja se descartan). '
       + 'Solo juegan los jugadores de equipo. La alineación la propone el sistema según hándicap, rendimiento en ese campo, trainings, asistencia y adaptabilidad.' + ctxTxt('ic') },
     { t: tabTxt('ranking'), d:
-      'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap.' + ctxTxt('rkg') },
+      'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
+      + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
     { t: tabTxt('entrenamiento'), d:
       'Vueltas de preparación en el campo de cada prueba de Interclubs. Además de contar para el hándicap, las visitas al campo pesan en la alineación: quien no lo ha entrenado no puede ir de individual.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
@@ -10454,7 +10457,9 @@ function clasificacionRanking(jornadas){
         media = cuentan.reduce((s,j) => s + deltas[j], 0) / cuentan.length;
       }
     }
-    return { jugador: p, deltas, ausente, nAusencias, media, descartadasJornadas };
+    // Desempate (06/12/2026): resultados que cuentan, de mejor a peor, y nº de pruebas jugadas.
+    const cuentanOrd = (media === null) ? [] : jugadasReales.filter(j => !descartadosJugados.has(j)).map(j => deltas[j]).sort((x,y) => x - y);
+    return { jugador: p, deltas, ausente, nAusencias, media, descartadasJornadas, cuentanOrd, nJugadas: jugadasReales.length };
   });
 
   // Orden: primero los que TIENEN media (mejor media arriba); debajo, los SIN media
@@ -10462,7 +10467,16 @@ function clasificacionRanking(jornadas){
   datos.sort((a,b) => {
     const am = a.media !== null, bm = b.media !== null;
     if(am !== bm) return am ? -1 : 1;          // con media antes que sin media
-    if(am && bm) return a.media - b.media;      // ambos con media: mejor primero
+    if(am && bm){
+      // Mejor media primero. Empate (06/12/2026): mejor resultado en una prueba,
+      // luego el segundo mejor y así; si todo es igual, más pruebas jugadas.
+      if(Math.abs(a.media - b.media) > 1e-9) return a.media - b.media;
+      for(let i = 0; i < Math.min(a.cuentanOrd.length, b.cuentanOrd.length); i++){
+        if(a.cuentanOrd[i] !== b.cuentanOrd[i]) return a.cuentanOrd[i] - b.cuentanOrd[i];
+      }
+      if(a.nJugadas !== b.nJugadas) return b.nJugadas - a.nJugadas;
+      return a.jugador.localeCompare(b.jugador);
+    }
     // ambos sin media: más jornadas jugadas primero, luego alfabético
     const aj = jugadasNums.length - a.nAusencias;
     const bj = jugadasNums.length - b.nAusencias;
@@ -10481,7 +10495,8 @@ function _anioJornadaRanking(jor){
 
 // Campeón del Ranking de una temporada del Palmarés: el 1º con media de la
 // clasificación. Solo con la temporada cerrada (`fin`) o las RANKING_JORNADAS
-// jugadas. Empate exacto de media: null y decide Capi.
+// jugadas. Empate de media: lo resuelve el orden de clasificacionRanking (mejor
+// resultado en una prueba, luego el segundo mejor…, luego más pruebas jugadas).
 function _ganadorRanking(fila){
   if(typeof RANKING_DATA === 'undefined') return null;
   const jornadas = RANKING_DATA.filter(jor => _anioJornadaRanking(jor) === fila.anio);
@@ -10489,10 +10504,6 @@ function _ganadorRanking(fila){
   if(!fila.fin && jugadasNums.length < RANKING_JORNADAS) return null;
   const conMedia = datos.filter(d => d.media !== null);
   if(!conMedia.length) return null;
-  if(conMedia[1] && Math.abs(conMedia[0].media - conMedia[1].media) < 1e-9){
-    console.warn('[Ranking] Empate de media en ' + fila.temporada + ': decide Capi.');
-    return null;
-  }
   return conMedia[0].jugador;
 }
 
