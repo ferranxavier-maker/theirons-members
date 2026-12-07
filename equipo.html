@@ -8048,7 +8048,7 @@ function renderMiscelania(el){
 
   // ── 🏜️ La Sequía — jornadas sin ganar ───────────────────────────────
   // Se cuenta en JORNADAS del propio jugador, no en días: solo cuentan las
-  // jornadas válidas (3+ participantes) en las que él estuvo. Sequía actual =
+  // jornadas válidas (MIN_PARTICIPANTES_FUCKER+ participantes) en las que él estuvo. Sequía actual =
   // jornadas suyas desde la última corona. Récord = la racha más larga sin
   // ganar, incluida la que esté en curso. Sin corona no hay sequía: fuera.
   const _fCorta = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`;
@@ -8075,7 +8075,7 @@ function renderMiscelania(el){
     +'<span style="font-weight:400;font-size:10px;color:#aaa">· jornadas desde la última vez que ganó</span>'
     +'</div>';
   h += '<div style="font-size:10px;color:#aaa;margin-bottom:8px">'
-    +'Cuentan sólo las jornadas suyas de 3+ participantes · sólo entran los que han ganado alguna</div>';
+    +'Cuentan sólo las jornadas suyas de '+MIN_PARTICIPANTES_FUCKER+'+ participantes · sólo entran los que han ganado alguna</div>';
 
   sequiaData.forEach((p,i) => {
     const actualColor = p.actual>0 ? '#b45309' : '#ccc';
@@ -8362,7 +8362,7 @@ function renderMiscelania(el){
   // Progresión = media de las 10 jornadas de cada ventana móvil, deslizando
   // de 1 en 1 desde la ventana más antigua hasta la última.
   // Todo dinámico desde _recopilarActuacionesGlobal — nada hardcoded.
-  const MIN_PART_PROG = 3;          // jornadas con menos participantes se descartan
+  const MIN_PART_PROG = MIN_PARTICIPANTES_FUCKER;   // jornadas con menos participantes se descartan (07/12/2026: antes 3 fijo)
 
   const gruposProg = {};
   PLAYERS.forEach(j => {
@@ -8676,9 +8676,9 @@ function _recHoleInOne(jugador){
 // 🍆 El Fucker — campeonatos de jornada (más victorias).
 // Jornada = misma fecha + mismo contexto + mismo campo.
 // Campeón = mejor total real (delta vs par), sin ajustes de campo/contexto.
-// Sólo cuentan las jornadas con 3 participantes o más. Los empates en
+// Sólo cuentan las jornadas con MIN_PARTICIPANTES_FUCKER participantes o más. Los empates en
 // cabeza suman una corona a cada empatado. Abandonos fuera.
-const MIN_PARTICIPANTES_FUCKER = 3;
+const MIN_PARTICIPANTES_FUCKER = 4;   // 07/12/2026: antes 3. Fuente única también para la Progresión y La Sequía
 // Clave de día dd/mm/aaaa para agrupar jornadas (El Fucker y la Progresión de Miscelánea).
 const _fKey = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
 function _calcFucker(){
@@ -8771,6 +8771,7 @@ const OLIMPO_FOTOS = [
 ];
 // Cálculo de las tarjetas de El Olimpo (todas menos Special One), sin pintar nada.
 function _olimpoItems(){
+  let N_RECORDS = 0;   // nº de récords que cuenta Recordman
   // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
   // Puntos leyenda: calcGoat(). Títulos: Palmarés.
   // Victorias: las coronas de El Fucker. Birdies: todos los contextos.
@@ -8846,8 +8847,9 @@ function _olimpoItems(){
         if(top > 0) vals.filter(x => x.v === top).forEach(x => { _nRec[x.j] = (_nRec[x.j] || 0) + 1; });
       });
       _items.push(['Recordman', _max(j => _nRec[j])]);
+      N_RECORDS = RECORDS_RECORDMAN.length;
     }
-    return { items:_items, max:_max };
+    return { items:_items, max:_max, nRecords:N_RECORDS };
   }
 }
 // Fecha (AAAA-MM-DD) de la última actuación registrada.
@@ -8881,7 +8883,7 @@ function _htmlOlimpo(){
   // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
   let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
   {
-    const { items:_items, max:_max } = _olimpoItems();
+    const { items:_items, max:_max, nRecords:_nRecords } = _olimpoItems();
     const N_OLIMPO = _items.length;   // tarjetas que cuenta el Special One (todas menos él)
     const _so = _specialOne(_items);
     _items.push(['Special One', _max(j => _so[j] && _so[j].n)]);
@@ -8899,25 +8901,25 @@ function _htmlOlimpo(){
       'Más títulos':  { cab: 'Más títulos del Palmarés, de cualquier competición.' },
       'Semanas nº1':  { cab: 'Más semanas como nº 1 del HCP Global (foto de cada domingo).' },
       'Birdieman':    { cab: 'Más birdies de la historia, en todos los contextos.' },
-      'Recordman':    { cab: 'El que encabeza más récords (lista en la Guía). Empate en cabeza = cuenta para todos.' },
+      'Recordman':    { cab: 'El que encabeza más récords, de los ' + _nRecords + ' (lista en la Guía).' },
       'Underman': {
-        cab: 'Más rondas bajo par. Pulsa un jugador para ver cada una.',
+        cab: 'Más rondas bajo par.',
         filas: j => _recBajoPar(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
           .map(a => '<b style="color:#15803d">' + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
       },
       'Immaculate': {
-        cab: 'Más tarjetas sin ningún hoyo por encima del par. Pulsa un jugador para ver cada una.',
+        cab: 'Más tarjetas sin ningún hoyo por encima del par.',
         filas: j => _recInmaculadas(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
           .map(a => '<b style="color:#15803d">' + (a.delta > 0 ? '+' : '') + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
       },
       'Special One': {
-        cab: 'Más tarjetas de El Olimpo encabezadas a la vez (de ' + N_OLIMPO + '). Empate en una tarjeta = cuenta para todos. Pulsa un jugador para ver cuándo y cuáles.',
+        cab: 'Más tarjetas de El Olimpo encabezadas a la vez (de ' + N_OLIMPO + '). Empate en una tarjeta = cuenta para todos.',
         filas: j => { const b = _so[j]; if(!b) return null;
           const p = b.fecha.split('-');
           return [b.n + ' de ' + N_OLIMPO + ' · ' + p[2] + '/' + p[1] + '/' + p[0].slice(2), '<span style="color:#9ca3af">' + b.tarjetas.join(' · ') + '</span>']; }
       },
       'Más victorias': {
-        cab: 'Más jornadas ganadas, en cualquier competición. Pulsa un jugador para ver cada una.<br>' + _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
+        cab: 'Más jornadas ganadas, en cualquier competición.<br>' + _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
         filas: j => {
           const js = _fk.jornadasJugador[j] || [], g = js.filter(x => x.gano);
           return ['<span style="color:#9ca3af">' + g.length + ' de ' + js.length + ' jornadas jugadas (' + (js.length ? Math.round(g.length / js.length * 100) : 0) + ' %)</span>']
