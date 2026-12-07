@@ -1463,6 +1463,10 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
     <div class="tab-row tab-row-2">
       <div class="tab" data-tab="palmares" onclick="showTab('palmares',event)">🏆 Palmarés</div>
       <div class="tab" data-tab="recordsglobal" onclick="showTab('recordsglobal',event)">📈 Records</div>
+      <div class="tab" data-tab="versus" onclick="showTab('versus',event)">⚡ Versus</div>
+      <div class="tab" data-tab="primeglobal" onclick="showTab('primeglobal',event)">⭐ Prime</div>
+      <div class="tab" data-tab="miscelania" onclick="showTab('miscelania',event)">🗃️ Miscelánea</div>
+      <div class="tab" data-tab="bitacoraglobal" onclick="showTab('bitacoraglobal',event)">📓 Bitácora</div>
       <div class="tab" data-tab="equipo" onclick="showTab('equipo',event)">👥 Equipo</div>
       <div class="tab" data-tab="campos" onclick="showTab('campos',event)">🗺️ Campos</div>
       <div class="tab" data-tab="instrucciones" onclick="showTab('instrucciones',event)">📖 Guía</div>
@@ -1475,10 +1479,6 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
   <div class="subtab" data-tab="tablaglobal" onclick="showTab('tablaglobal',event)">📋 Tabla</div>
   <div class="subtab" data-tab="rendimientoglobal" onclick="showTab('rendimientoglobal',event)">📊 Rendimiento</div>
   <div class="subtab" data-tab="statsglobal" onclick="showTab('statsglobal',event)">📊 Stats</div>
-  <div class="subtab" data-tab="versus" onclick="showTab('versus',event)">⚡ Versus</div>
-  <div class="subtab" data-tab="primeglobal" onclick="showTab('primeglobal',event)">⭐ Prime</div>
-  <div class="subtab" data-tab="miscelania" onclick="showTab('miscelania',event)">🗃️ Miscelánea</div>
-  <div class="subtab" data-tab="bitacoraglobal" onclick="showTab('bitacoraglobal',event)">📓 Bitácora</div>
 </div>
 <div id="tab-handicapglobal" class="content"></div>
 <div id="tab-ironrace" class="content" style="display:none"></div>
@@ -1907,7 +1907,7 @@ const ABANDONOS_GLOBAL = [];
 // ═══════════════════════════════════════════════════════════════════════
 
 
-const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','versus','miscelania','rendimientoglobal','statsglobal','primeglobal','bitacoraglobal'];
+const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','rendimientoglobal','statsglobal'];
 
 function showTab(t,ev){
   // Ocultar todos los content
@@ -6049,16 +6049,16 @@ function _htmlPestanasInstrucciones(){
       + 'Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. '
       + 'Desempate: hándicap → nº de campos distintos en esas ' + VENTANA + ' actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados.' },
     { t: tabTxt('liga'), d:
-      'Los ' + SL_DIAS_TXT + ', en campo variable. Puntúa el <b>puesto del día</b>, '
+      SL_JORNADAS + ' jornadas, los ' + SL_DIAS_TXT + ', en campo variable. Puntúa el <b>puesto del día</b>, '
       + SL_PUNTOS.join('-') + ' del 1º al ' + SL_PUNTOS.length + 'º y ' + SL_PUNTOS_RESTO + ' punto a todos los demás. Se suman todas las jornadas, sin descartes. '
       + 'En un empate se reparten los puntos de los puestos ocupados. La temporada es el año natural (enero a diciembre). Mínimo 4 jugadores; con menos, la jornada se suspende.' + ctxTxt('sl') },
     { t: tabTxt('tour'), d:
-      'Torneo oficial del club: ' + ((typeof CAL_MENSUALES !== 'undefined' && CAL_MENSUALES.find(e => e.src === 'sptr')) ? CAL_MENSUALES.find(e => e.src === 'sptr').n : 10) + ' pruebas en otros tantos campos distintos. Puntúa el <b>puesto del día</b> con el mismo baremo que la Liga ('
-      + SL_PUNTOS.join('-') + ' y ' + SL_PUNTOS_RESTO + ' punto a todos los demás) y gana quien más suma. En un empate se reparten los puntos de los puestos ocupados. Mínimo 4 jugadores; con menos, la jornada se suspende.' + ctxTxt('sptr') },
+      'Torneo oficial del club: ' + ((typeof CAL_MENSUALES !== 'undefined' && CAL_MENSUALES.find(e => e.src === 'sptr')) ? CAL_MENSUALES.find(e => e.src === 'sptr').n : 10) + ' pruebas en fin de semana, en otros tantos campos distintos. Puntúa el <b>puesto del día</b> con el mismo baremo que la Liga ('
+      + SL_PUNTOS.join('-') + ' y ' + SL_PUNTOS_RESTO + ' punto a todos los demás) y gana quien más suma. <b>' + SERIES_DESCARTES + ' descartes</b>: a cada uno le cuentan sus mejores jornadas menos ' + SERIES_DESCARTES + ' (no venir cuenta como 0). En un empate se reparten los puntos de los puestos ocupados. Mínimo 4 jugadores; con menos, la jornada se suspende.' + ctxTxt('sptr') },
     { t: tabTxt('matchplay'), d:
       'Cuadro de eliminatorias entre los mejores del club (8, 16 o 32). Duelos uno contra uno, hoyo a hoyo: gana el hoyo quien hace menos golpes y gana el partido quien se lleva más hoyos. Quien pierde, fuera; solo queda uno.' },
     { t: tabTxt('copa'), d:
-      'El torneo individual del año, nuestro Augusta particular. Todos salen el mismo día, a golpes (stroke play) y un único ganador. Si hay empate, desempate a muerte súbita.' + ctxTxt('copa') },
+      'El torneo individual del año, nuestro Augusta particular. Viernes, sábado y domingo seguidos, una vez al año, a golpes (stroke play): gana quien menos golpes hace. Si hay empate, desempate a muerte súbita.' + ctxTxt('copa') },
     { t: ICONO_BOLA_ORO + ' ' + tabTxt('bolaoro'), d: (function(){
       const l = BOLA_CONTEXTOS.map(k => CTX_INFO[k].label);
       return 'El premio al jugador con más <b>birdies o mejor</b> de la temporada, sumando ' + l.slice(0,-1).join(', ') + ' y ' + l[l.length-1] + '. '
@@ -9508,11 +9508,13 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
   // [etiqueta, clave, formato, mejor: 'alto' | 'bajo' | null, barra]
   // Sin barra donde el reparto no dice nada (medias, hándicap, vuelta con signo).
   const BLOQUES = [
-    ['⛳', 'Juego', [
-      ['Partidos', 'partidos', n0, null, true],
+    ['📉', 'Hándicap', [
       ['Mejor hándicap', 'hcp', sg, 'bajo', false],
       ['Semanas con mejor hándicap', 'semanas', n0, 'alto', true],
       ['Media de hándicap', 'mediaHcp', sg, 'bajo', false],
+    ]],
+    ['⛳', 'Juego', [
+      ['Partidos', 'partidos', n0, null, true],
       ['Media de golpes', 'media', f1, 'bajo', false],
       ['% Birdie', 'pBir', p1, 'alto', true],
       ['% Par', 'pPar', p1, 'alto', true],
@@ -10660,6 +10662,9 @@ function renderRanking(el){
 // ═════════════════════════════════════════════════════════════════
 const SL_PUNTOS       = [10, 8, 6, 4, 3, 2];   // 1º a 6º
 const SL_PUNTOS_RESTO  = 1;                    // 7º y siguientes
+// Iron Series: 2 descartes. Cuentan las (pruebas − 2) mejores jornadas de cada
+// jugador; las ausencias valen 0, así que también se pueden descartar (07/12/2026).
+const SERIES_DESCARTES = 2;
 
 // Puntos que corresponden a una posición (1-indexada).
 function puntosSL(pos){
@@ -10697,7 +10702,8 @@ function renderTour(el){
   const nT = cal ? cal.n : null;
   _renderClasifPuntos(el, 'sptr', {
     titulo:'Series', filtro:'Series',
-    sub: n => (nT ? nT + ' pruebas en ' + nT + ' campos distintos · ' : '') + n + ' disputada' + (n===1?'':'s') });
+    sub: n => (nT ? nT + ' pruebas en fin de semana, en ' + nT + ' campos distintos · ' + SERIES_DESCARTES + ' descartes · ' : '') + n + ' disputada' + (n===1?'':'s'),
+    nota: nT ? ' <b>' + SERIES_DESCARTES + ' descartes</b>: a cada uno le cuentan sus ' + (nT - SERIES_DESCARTES) + ' mejores jornadas (no venir cuenta como 0, así que también se descarta).' : '' });
 }
 function _renderClasifPuntos(el, src, cfg){
   const { jornadas, tabla } = _clasificacionPuntos(src);
@@ -10714,7 +10720,7 @@ function _renderClasifPuntos(el, src, cfg){
   h += '<div style="font-size:11px;color:#9ca3af;margin-bottom:14px">Puntos por jornada: '
      + SL_PUNTOS.map((p,i) => '<b>' + (i+1) + 'º</b> ' + p).join(' · ')
      + ' · <b>' + (SL_PUNTOS.length+1) + 'º y siguientes</b> ' + SL_PUNTOS_RESTO
-     + '. Empate = posición compartida y se reparten los puntos de los puestos ocupados. Los resultados hoyo a hoyo, en la Tabla del Global filtrando por ' + cfg.filtro + '.</div>';
+     + '. Empate = posición compartida y se reparten los puntos de los puestos ocupados.' + (cfg.nota || '') + ' Los resultados hoyo a hoyo, en la Tabla del Global filtrando por ' + cfg.filtro + '.</div>';
 
   if(!jornadas.length){
     h += '<div style="font-size:12.5px;color:#9ca3af;background:#fafafa;border:1px solid #f0f0f0;border-radius:10px;padding:18px">'
@@ -10814,6 +10820,18 @@ function _clasificacionPuntos(src){
     g.sumaDelta += f.delta;
     if(g.mejor === null || f.delta < g.mejor) g.mejor = f.delta;
   }));
+  // Series: solo cuentan las (pruebas − SERIES_DESCARTES) mejores jornadas de cada uno.
+  if(src === 'sptr'){
+    const calS = (typeof CAL_MENSUALES !== 'undefined') ? CAL_MENSUALES.find(e => e.src === 'sptr') : null;
+    const cuentan = Math.max(0, (calS ? calS.n : 10) - SERIES_DESCARTES);
+    Object.values(general).forEach(g => {
+      const pts = [];
+      jornadas.forEach(jr => jr.filas.forEach(f => { if(f.jugador === g.jugador) pts.push(f.puntos); }));
+      pts.sort((a,b) => b - a);
+      g.puntosBrutos = g.puntos;
+      g.puntos = Math.round(pts.slice(0, cuentan).reduce((t,x) => t + x, 0) * 100) / 100;
+    });
+  }
   const tabla = Object.values(general)
     .map(g => ({ ...g, media: g.jugadas ? g.sumaDelta / g.jugadas : null }))
     .sort((a,b) => b.puntos - a.puntos || a.media - b.media || a.mejor - b.mejor);
