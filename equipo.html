@@ -6145,17 +6145,18 @@ function _htmlPestanasInstrucciones(){
     { t: tabTxt('recordsglobal'), d:
       // 07/12/2026: El Olimpo de los dioses y la lista completa de récords.
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
-      + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Más veces bajo par y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
-      + 'Tarjetas: Más puntos leyenda · Más majors · Más títulos · Más semanas nº 1 · Más victorias · Birdieman · Más veces bajo par · <b>Recordman</b>.<br>'
-      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br><br>'
+      + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
+      + 'Tarjetas (10): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate · <b>Recordman</b> · <b>Special One</b>.<br>'
+      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br>'
+      + '<b>Special One</b>: el jugador que ha llegado a encabezar más tarjetas de El Olimpo a la vez (de las otras 9). Se hace una foto de El Olimpo con cada jornada nueva; queda su mejor marca y la fecha en que la consiguió. Pulsando el jugador se ven la fecha y las tarjetas.<br><br>'
       + '<b>Los ' + 19 + ' récords</b>:<br>'
       + '1. Puntos leyenda (pestaña Global)<br>'
       + '2. Majors (Palmarés)<br>'
       + '3. Títulos (Palmarés)<br>'
       + '4. Semanas nº 1 del HCP Global<br>'
       + '5. Semanas seguidas nº 1 (el número entre paréntesis de Semanas como nº 1, en Global)<br>'
-      + '6. Los Inmaculados: más tarjetas sin ningún hoyo por encima del par<br>'
-      + '7. Más veces bajo par: más rondas bajo par<br>'
+      + '6. Immaculate: más tarjetas sin ningún hoyo por encima del par<br>'
+      + '7. Underman: más rondas bajo par<br>'
       + '8. Más victorias: más jornadas ganadas (empate en cabeza = victoria para cada uno)<br>'
       + '9. Racha sin doble dígito<br>'
       + '10. Racha Doblete<br>'
@@ -8757,12 +8758,20 @@ function _partidosJugados(jugador){
 
 // 🏛 El Olimpo de los dioses (arriba de Records): quién tiene más puntos
 // leyenda, títulos, semanas nº 1, victorias y birdies; al pulsar, los 5 primeros.
-function _htmlOlimpo(){
-  // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
-  let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
+// ═══ SPECIAL ONE (07/12/2026) ═══════════════════════════════════════════
+// Foto de El Olimpo: quién encabeza cada una de las otras tarjetas en una fecha.
+// PROCEDIMIENTO (cada jornada, junto con los récords): tras insertar la jornada,
+// ejecutar olimpoFotoHoy() con Node sobre el HTML real y añadir aquí la línea que
+// devuelve. Nunca se borra ni se recalcula una foto antigua. La foto de hoy
+// también se calcula en vivo, así que la tarjeta nunca va por detrás.
+const OLIMPO_FOTOS = [
+  { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] } },   // foto inicial (07/12/2026)
+];
+// Cálculo de las tarjetas de El Olimpo (todas menos Special One), sin pintar nada.
+function _olimpoItems(){
   // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
   // Puntos leyenda: calcGoat(). Títulos: Palmarés.
-  // Victorias: las coronas de El Fucker (Records). Birdies: todos los contextos.
+  // Victorias: las coronas de El Fucker. Birdies: todos los contextos.
   {
     const _tit = (typeof titulosData === 'function') ? titulosData() : {};
     // Semanas como nº 1 del HCP Global (fotos de domingo; empate en cabeza = nº 1 para todos)
@@ -8790,13 +8799,15 @@ function _htmlOlimpo(){
     const _items = [
       ['Más majors',    _max(j => MAJORS.reduce((t, id) => t + ((_tit[j] || {})[id] || 0), 0))],   // 07/12/2026: mismos majors que la ficha
       ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
-      ['Más semanas nº 1', _max(j => _semNum1[j])],
+      ['Semanas nº1',   _max(j => _semNum1[j])],   // 07/12/2026: antes «Más semanas nº 1»
       ['Más victorias', _max(j => _vict[j])],
       ['Birdieman',     _max(j => _bir[j])],   // 07/12/2026: antes «Más birdies»
-      ['Más veces bajo par', _max(j => _recBajoPar(j).length)],   // 07/12/2026: mismas rondas que Han batido el campo
+      ['Underman', _max(j => _recBajoPar(j).length)],   // 07/12/2026: mismas rondas que Han batido el campo
+      ['Immaculate', _max(j => _recInmaculadas(j).length)],   // 07/12/2026: antes Los Inmaculados de Records
     ];
     const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
-    _items.unshift(['Más puntos leyenda', _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
+    _items.unshift(['Soy Leyenda',   // 07/12/2026: antes «Más puntos leyenda»
+                     _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
     // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
     // 19 récords. Empate en cabeza = el récord cuenta para todos los empatados.
     {
@@ -8811,8 +8822,8 @@ function _htmlOlimpo(){
         ['Títulos',                        j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0)],
         ['Semanas nº 1',                   j => _semNum1[j]],
         ['Semanas seguidas nº 1',          j => _consecN1[j]],
-        ['Los Inmaculados',                j => _recInmaculadas(j).length],
-        ['Más veces bajo par',             j => _recBajoPar(j).length],
+        ['Immaculate',           j => _recInmaculadas(j).length],
+        ['Underman',             j => _recBajoPar(j).length],
         ['Más victorias',                  j => _vict[j]],
         ['Racha sin doble dígito',         j => _best(rachaSinDobleDigito(j))],
         ['Racha Doblete',                  j => _best(rachaDoblete(j))],
@@ -8834,17 +8845,65 @@ function _htmlOlimpo(){
       });
       _items.push(['Recordman', _max(j => _nRec[j])]);
     }
+    return { items:_items, max:_max };
+  }
+}
+// Fecha (AAAA-MM-DD) de la última actuación registrada.
+function _olimpoUltimaFecha(){
+  let m = null;
+  _recopilarActuacionesGlobal().forEach(a => { if(a.fecha instanceof Date && (!m || a.fecha > m)) m = a.fecha; });
+  if(!m) return null;
+  return m.getFullYear() + '-' + String(m.getMonth()+1).padStart(2,'0') + '-' + String(m.getDate()).padStart(2,'0');
+}
+// Foto de El Olimpo a día de hoy (fecha = última actuación). Es la línea que se añade a OLIMPO_FOTOS.
+function olimpoFotoHoy(items){
+  const it = items || _olimpoItems().items;
+  const lideres = {};
+  it.forEach(([lbl, r]) => { if(r.quien.length) lideres[lbl] = r.quien.slice(); });
+  return { fecha:_olimpoUltimaFecha(), lideres };
+}
+// Mejor marca de cada jugador: más tarjetas encabezadas a la vez (primera fecha en que lo logró).
+function _specialOne(items){
+  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(items)]).filter(f => f.fecha)
+    .sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const best = {};
+  fotos.forEach(f => {
+    const tarj = {};
+    Object.entries(f.lideres).forEach(([lbl, js]) => js.forEach(j => { (tarj[j] = tarj[j] || []).push(lbl); }));
+    Object.entries(tarj).forEach(([j, ls]) => { if(!best[j] || ls.length > best[j].n) best[j] = { n:ls.length, fecha:f.fecha, tarjetas:ls }; });
+  });
+  return best;
+}
+
+function _htmlOlimpo(){
+  // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
+  let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
+  {
+    const { items:_items, max:_max } = _olimpoItems();
+    const N_OLIMPO = _items.length;   // tarjetas que cuenta el Special One (todas menos él)
+    const _so = _specialOne(_items);
+    _items.push(['Special One', _max(j => _so[j] && _so[j].n)]);
     h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
-    // 07/12/2026: 4 por fila (8 tarjetas = 4 y 4); en móvil, 2 por fila.
+    // 07/12/2026: 5 por fila (10 tarjetas = 5 y 5); en móvil, 2 por fila.
     h += '<style>@media (max-width:520px){.olimpo-grid{grid-template-columns:repeat(2,1fr) !important}}</style>';
-    h += '<div class="olimpo-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px">';
+    h += '<div class="olimpo-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px">';
     // 07/12/2026: desplegable por jugador en la ventana del top 5 (antes eran
     // los bloques Han batido el campo y El Fucker de Records).
     const _fk = _calcFucker();
     const _det = {
-      'Más veces bajo par': {
+      'Underman': {
         filas: j => _recBajoPar(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
           .map(a => '<b style="color:#15803d">' + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
+      },
+      'Immaculate': {
+        filas: j => _recInmaculadas(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
+          .map(a => '<b style="color:#15803d">' + (a.delta > 0 ? '+' : '') + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
+      },
+      'Special One': {
+        cab: 'Más tarjetas de El Olimpo encabezadas a la vez (de ' + N_OLIMPO + '). Empate en una tarjeta = cuenta para todos.',
+        filas: j => { const b = _so[j]; if(!b) return null;
+          const p = b.fecha.split('-');
+          return [b.n + ' de ' + N_OLIMPO + ' · ' + p[2] + '/' + p[1] + '/' + p[0].slice(2), '<span style="color:#9ca3af">' + b.tarjetas.join(' · ') + '</span>']; }
       },
       'Más victorias': {
         cab: _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
@@ -8971,47 +9030,10 @@ function renderRecordsGlobal(el){
   const data = PLAYERS.map(rachaSinDobleDigito).filter(Boolean)
     .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
 
-  // Color de cada resultado (lo usan Los Inmaculados).
-  const scoreColor = v => v<0?{bg:'#dcfce7',col:'#15803d'}:v===0?{bg:'#f3f4f6',col:'#555'}:v<=5?{bg:'#fff7ed',col:'#c2410c'}:{bg:'#fee2e2',col:'#991b1b'};
-  // ── Los Inmaculados ──────────────────────────────────────────────────
-  // Tarjeta completa (18 hoyos) sin ningún hoyo por encima del par: todo par
-  // o mejor. Mismos filtros que Más veces bajo par (El Olimpo).
-  const inmaculadoMap = {};
-  PLAYERS.forEach(jugador => {
-    _recInmaculadas(jugador)
-      .forEach(a => { (inmaculadoMap[jugador] = inmaculadoMap[jugador] || []).push({ delta:a.delta, fecha:a.fecha, campo:a.campo||'—', ctx:CTX_LABEL[a.src]||a.src }); });
-  });
-  const inmaculadoData = Object.entries(inmaculadoMap)
-    .map(([jugador, rondas]) => ({ jugador, rondas }))
-    .sort((a,b) => b.rondas.length - a.rondas.length || Math.min(...a.rondas.map(r=>r.delta)) - Math.min(...b.rondas.map(r=>r.delta)));
 
   let h = '<div class="ent-wrap" style="max-width:630px">';
   h += _htmlOlimpo();
 
-  // Sección 0 — Los Inmaculados (encima de Han batido el campo)
-  h += '<div style="margin-bottom:18px">';
-  h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:15px;line-height:1">🙏</span> Los Inmaculados <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· tarjeta entera a par o mejor · todos los campos salvo '+CAMPOS_EXCLUIDOS_RECORDS.join(', ')+' · pincha un resultado</span></div>';
-  if(!inmaculadoData.length){
-    h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha firmado aún una tarjeta inmaculada.</div>';
-  } else {
-    inmaculadoData.forEach((p,i) => {
-      const chips = [...p.rondas].sort((a,b)=>a.delta-b.delta).map(r=>{
-        const c=scoreColor(r.delta);
-        const info = fFecha(r.fecha)+' · '+r.campo+' · '+r.ctx;
-        return '<span class="bchip" data-info="'+info+'" onclick="_batidoToggle(this)" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:5px;background:'+c.bg+';color:'+c.col+';font-size:11px;font-weight:500;border:1px solid '+c.col+'33;cursor:pointer">'+r.delta+'</span>';
-      }).join(' ');
-      h += '<div class="bwrap" style="margin-bottom:4px">';
-      h += '<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
-        +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
-        +'<div style="font-weight:500;font-size:12px;min-width:80px">'+p.jugador+'</div>'
-        +'<div style="font-weight:700;font-size:13px;color:#0f766e;min-width:20px">'+p.rondas.length+'</div>'
-        +'<div style="display:flex;gap:4px;flex-wrap:wrap">'+chips+'</div>'
-        +'</div>';
-      h += '<div class="bdet" style="display:none;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div>';
-      h += '</div>';
-    });
-  }
-  h += '</div>'; // cierra sección Los Inmaculados
 
   // Sección 2 — Racha sin doble dígito (debajo)
   h += '<div style="margin-bottom:18px">';
