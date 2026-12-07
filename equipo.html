@@ -5415,26 +5415,23 @@ return acts;
 // y la leyenda visual de Oxidación: si se tocan aquí, cambian en ambos sitios.
 const DIAS_GRACIA_OXIDACION = 14;   // 29/10/2026: antes 12
 
-// Meses (1-12) en que el club no juega nada, cualquier año (julio y agosto).
-// Fuente única: la usan el Calendario (días rayados) y el HCP, que CONGELA
-// esos meses: no cuentan como días sin jugar (oxidación) ni para medir lo que
-// abarca la ventana (ventana estirada).
+// Meses (1-12) del parón en el Calendario (días rayados). Solo los usa el Calendario.
 const MESES_PARADOS = [7, 8];
-// Días entre dos fechas sin contar los días de MESES_PARADOS.
-function _diasSinParon(desde, hasta){
+// 07/12/2026: la oxidación y la ventana estirada ya NO se congelan nunca (antes
+// se saltaban julio y agosto): si un jugador no juega, su HCP lo nota.
+// Días naturales entre dos fechas.
+function _diasEntre(desde, hasta){
   const a = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate());
   const b = new Date(hasta.getFullYear(), hasta.getMonth(), hasta.getDate());
-  let dias = Math.round((b - a) / 86400000);
-  if(dias <= 0) return 0;
-  for(let y = a.getFullYear(); y <= b.getFullYear(); y++){
-    MESES_PARADOS.forEach(m => {
-      const ini = Math.max(+new Date(y, m-1, 1), +a);
-      const fin = Math.min(+new Date(y, m, 1), +b);
-      if(fin > ini) dias -= Math.round((fin - ini) / 86400000);
-    });
-  }
-  return Math.max(0, dias);
+  return Math.max(0, Math.round((b - a) / 86400000));
 }
+// 07/12/2026: parón de agosto. Del día 1 del mes hasta la víspera de PARON_FIN.dia
+// no hay foto de domingo: se congela TODO lo que sale de ella (Iron Race, semanas
+// nº 1/2/3 y seguidas, Top 3, puntos leyenda de la Iron Race, Bitácora, Prime).
+// La foto vuelve el domingo de PARON_FIN (29/08, Series en Vallromanes).
+// Fuente única: el Calendario la usa como CAL_PARON_FIN.
+const PARON_FIN = { mes:8, dia:29 };
+function _enParonFotos(f){ return f.getMonth() + 1 === PARON_FIN.mes && f.getDate() < PARON_FIN.dia; }
 const TASA_OXIDACION_DIA = 0.05;
 
 // Segunda capa: penalización por VENTANA ESTIRADA en el tiempo. Si las VENTANA
@@ -5762,6 +5759,7 @@ function _calcHistoricoN1Global(umbral){
   const numUnoMap = {};
 
   fechasUnicas.forEach(fc => {
+    if(_enParonFotos(fc)) return;   // 07/12/2026: domingos de agosto antes del 29, sin foto (todo congelado)
     const ranking = PLAYERS.map(j => ({ jugador:j, ...calcHandicapGlobal(j, fc) }))
       .filter(d => d.n >= VENTANA && d.hcp !== null)
       .sort((a,b) => a.hcp - b.hcp);
@@ -5976,7 +5974,7 @@ function calcHandicapGlobal(jugador, fechaCorte, forzarMediaParcial, alphaWeight
   let daysOff = 0, penalAdd = 0;
   const masReciente = actsFiltradas[0].fecha; // actsFiltradas ya está ordenado desc
   const hoy = (fechaCorte instanceof Date) ? fechaCorte : new Date();
-  daysOff = _diasSinParon(masReciente, hoy);   // julio y agosto congelados
+  daysOff = _diasEntre(masReciente, hoy);   // 07/12/2026: sin congelar nada
   if(daysOff > DIAS_GRACIA_OXIDACION && hcp !== null){
     const diasPenalizados = daysOff - DIAS_GRACIA_OXIDACION;
     penalAdd = diasPenalizados * TASA_OXIDACION_DIA;
@@ -5994,7 +5992,7 @@ function calcHandicapGlobal(jugador, fechaCorte, forzarMediaParcial, alphaWeight
   //   por cada día por encima. Tope global del HCP: +18.
   let diasVentana = 0, penalDispersion = 0;
   if(used.length >= 2 && hcp !== null){
-    diasVentana = _diasSinParon(used[used.length-1].fecha, used[0].fecha);   // sin julio ni agosto
+    diasVentana = _diasEntre(used[used.length-1].fecha, used[0].fecha);   // 07/12/2026: sin congelar nada
     // El umbral escala con la ventana: UMBRAL_DISPERSION_DIAS para 10
     // actuaciones, el doble para 20 y el triple para 30. Si no, una ventana más larga se penalizaría solo por
     // ser más larga y los tres HCP no serían comparables.
@@ -6112,7 +6110,8 @@ function _htmlPestanasInstrucciones(){
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
       + 'Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. '
-      + 'Desempate: hándicap → nº de campos distintos en esas ' + VENTANA + ' actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados.' },
+      + 'Desempate: hándicap → nº de campos distintos en esas ' + VENTANA + ' actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados. '
+      + '<b>Parón de agosto:</b> del 1 al ' + (PARON_FIN.dia - 1) + ' de agosto no hay foto de domingo y todo queda congelado (Iron Race, semanas nº 1, 2 y 3, semanas seguidas nº 1, puntos leyenda y Bitácora). Vuelve el domingo ' + PARON_FIN.dia + ' de agosto.' },
     { t: tabTxt('liga'), d:
       SL_JORNADAS + ' jornadas, los ' + SL_DIAS_TXT + ', en campo variable. Puntúa el <b>puesto del día</b>, '
       + SL_PUNTOS.join('-') + ' del 1º al ' + SL_PUNTOS.length + 'º y ' + SL_PUNTOS_RESTO + ' punto a todos los demás. Se suman todas las jornadas, sin descartes. '
@@ -6147,7 +6146,7 @@ function _htmlPestanasInstrucciones(){
       // 07/12/2026: El Olimpo de los dioses y la lista completa de récords.
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros. '
-      + 'Tarjetas: Más puntos leyenda · Más majors · Más títulos · Más semanas nº 1 · Más victorias · Más birdies · Más veces bajo par · <b>Recordman</b>.<br>'
+      + 'Tarjetas: Más puntos leyenda · Más majors · Más títulos · Más semanas nº 1 · Más victorias · Birdieman · Más veces bajo par · <b>Recordman</b>.<br>'
       + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br><br>'
       + '<b>Los ' + 19 + ' récords</b>:<br>'
       + '1. Puntos leyenda (pestaña Global)<br>'
@@ -6442,7 +6441,7 @@ const CAL_MESES_PARADOS = MESES_PARADOS;
 // Meses que el calendario pinta rayados: julio no, porque al final se juega (06/12/2026).
 const CAL_MESES_RAYADOS = CAL_MESES_PARADOS.filter(m => m !== 7);
 // Fin de las vacaciones en el calendario: desde este día de agosto ya no se pinta rayado.
-const CAL_PARON_FIN = { mes:8, dia:29 };
+const CAL_PARON_FIN = PARON_FIN;   // fuente única: PARON_FIN (también congela las fotos de domingo)
 // Días sueltos del parón que se pintan normales (sin rayado).
 const CAL_SIN_RAYADO = ['2027-07-01', '2027-07-02', '2027-07-03', '2027-07-04', '2027-07-14', '2027-07-18'];   // julio y agosto (fuente única arriba)
 const CAL_RAYADO = 'repeating-linear-gradient(135deg,#eef0f3 0 5px,#fafafa 5px 10px)';
@@ -6672,12 +6671,8 @@ function renderInstrucciones(el){
   h += '</tbody></table>';
   h += '</div>';
 
-  // Texto del parón: nombres de MESES_PARADOS (julio y agosto).
-  function _txtParon(){
-    const nom = MESES_PARADOS.map(m => new Date(2000, m-1, 1).toLocaleDateString('es-ES',{month:'long'}));
-    const lista = nom.length > 1 ? nom.slice(0,-1).join(', ') + ' y ' + nom[nom.length-1] : nom[0];
-    return 'Los días de <b>' + lista + '</b> no cuentan: el parón queda congelado.';
-  }
+  // 07/12/2026: la oxidación y la ventana estirada corren todo el año, sin parón.
+  function _txtParon(){ return 'Corre todo el año: ningún mes se congela.'; }
   // ─── Sección 2: Oxidación por inactividad ───
   h += '<div style="margin-top:14px;padding-top:12px;border-top:1px dashed #d1d5db">';
   h += '<div style="font-weight:600;color:#1a1a1a;margin-bottom:6px">🛢️ Oxidación por inactividad</div>';
@@ -8797,7 +8792,7 @@ function _htmlOlimpo(){
       ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
       ['Más semanas nº 1', _max(j => _semNum1[j])],
       ['Más victorias', _max(j => _vict[j])],
-      ['Más birdies',   _max(j => _bir[j])],
+      ['Birdieman',     _max(j => _bir[j])],   // 07/12/2026: antes «Más birdies»
       ['Más veces bajo par', _max(j => _recBajoPar(j).length)],   // 07/12/2026: mismas rondas que Han batido el campo
     ];
     const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
