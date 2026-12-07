@@ -1636,7 +1636,7 @@ function renderHonors(el){
   let h = '<div style="max-width:700px;margin:0 auto">';
   h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'
      + '<span style="font-size:22px;line-height:1">' + ICONO_HONOR + '</span>'
-     + '<span style="font-size:17px;font-weight:700;color:#1a1a1a">Honor Coins</span></div>';
+     + '<span style="font-size:17px;font-weight:700;color:#1a1a1a">Historial de ganancias</span></div>';
   h += '<div style="font-size:11px;color:#9ca3af;margin-bottom:14px">Lo que se ha ganado y perdido en cada apuesta. El saldo de cada uno está en su ficha (Equipo).</div>';
   if(!HONORS_APUESTAS.length){
     h += '<div style="font-size:12.5px;color:#9ca3af;background:#fafafa;border:1px solid #f0f0f0;border-radius:10px;padding:18px">'
@@ -6144,7 +6144,32 @@ function _htmlPestanasInstrucciones(){
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
     { t: tabTxt('recordsglobal'), d:
-      'Los récords de toda la historia del club: El Olimpo de los dioses (quién tiene más puntos leyenda, títulos, semanas nº 1, victorias y birdies), Los Inmaculados, Han batido el campo, El Fucker (más victorias), las Rachas, los Birdies y los Hole in one. Pulsa un bloque para desplegarlo.' },
+      // 07/12/2026: El Olimpo de los dioses y la lista completa de récords.
+      'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
+      + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros. '
+      + 'Tarjetas: Más puntos leyenda · Más majors · Más títulos · Más semanas nº 1 · Más victorias · Más birdies · Más veces bajo par · <b>Recordman</b>.<br>'
+      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br><br>'
+      + '<b>Los ' + 19 + ' récords</b>:<br>'
+      + '1. Puntos leyenda (pestaña Global)<br>'
+      + '2. Majors (Palmarés)<br>'
+      + '3. Títulos (Palmarés)<br>'
+      + '4. Semanas nº 1 del HCP Global<br>'
+      + '5. Semanas seguidas nº 1 (el número entre paréntesis de Semanas como nº 1, en Global)<br>'
+      + '6. Los Inmaculados: más tarjetas sin ningún hoyo por encima del par<br>'
+      + '7. Han batido el campo: más rondas bajo par<br>'
+      + '8. El Fucker: más victorias<br>'
+      + '9. Racha sin doble dígito<br>'
+      + '10. Racha Doblete<br>'
+      + '11. Racha Hat Trick<br>'
+      + '12. Racha sin doble bogey<br>'
+      + '13. Racha de victorias: jornadas seguidas ganadas<br>'
+      + '14. Birdies histórico: todos los birdies de la historia<br>'
+      + '15. Más birdies en un partido<br>'
+      + '16. Birdies consecutivos: en un mismo partido<br>'
+      + '17. Partidos seguidos haciendo birdie<br>'
+      + '18. Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos<br>'
+      + '19. Hole in one: más hoyos en uno<br><br>'
+      + 'Abajo del todo están los Abandonos (💩), que no son un récord.' },
     { t: tabTxt('equipo'), d:
       'La plantilla del club: los jugadores de equipo (los que pueden jugar Interclubs) y los socios. Pulsando un apodo se abre su ficha: hándicap de '
       + fichaV.join(', ') + ' vueltas, semanas como nº 1, nº 2 y nº 3 del hándicap global, títulos y distribución de golpes.' },
@@ -8768,13 +8793,52 @@ function _htmlOlimpo(){
       return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5 };
     };
     const _items = [
+      ['Más majors',    _max(j => MAJORS.reduce((t, id) => t + ((_tit[j] || {})[id] || 0), 0))],   // 07/12/2026: mismos majors que la ficha
       ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
       ['Más semanas nº 1', _max(j => _semNum1[j])],
       ['Más victorias', _max(j => _vict[j])],
       ['Más birdies',   _max(j => _bir[j])],
+      ['Más veces bajo par', _max(j => _recBajoPar(j).length)],   // 07/12/2026: mismas rondas que Han batido el campo
     ];
     const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
     _items.unshift(['Más puntos leyenda', _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
+    // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
+    // 19 récords. Empate en cabeza = el récord cuenta para todos los empatados.
+    {
+      const _n1 = ((typeof _calcHistoricoN1Global === 'function' ? _calcHistoricoN1Global(UMBRAL_N1) : null) || {}).numUnoCalc || [];
+      const _consecN1 = {}; _n1.forEach(p => { _consecN1[p.jugador] = p.maxConsec; });
+      const { jornadasJugador: _jj } = _calcFucker();
+      const _rachaVict = j => { let best = 0, run = 0; (_jj[j] || []).forEach(x => { run = x.gano ? run + 1 : 0; if(run > best) best = run; }); return best; };
+      const _best = r => (r && r.best) || 0;
+      const RECORDS_RECORDMAN = [
+        ['Puntos leyenda',                 j => _goatTot[j]],
+        ['Majors',                         j => MAJORS.reduce((t, id) => t + ((_tit[j] || {})[id] || 0), 0)],
+        ['Títulos',                        j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0)],
+        ['Semanas nº 1',                   j => _semNum1[j]],
+        ['Semanas seguidas nº 1',          j => _consecN1[j]],
+        ['Los Inmaculados',                j => _recInmaculadas(j).length],
+        ['Han batido el campo',            j => _recBajoPar(j).length],
+        ['El Fucker',                      j => _vict[j]],
+        ['Racha sin doble dígito',         j => _best(rachaSinDobleDigito(j))],
+        ['Racha Doblete',                  j => _best(rachaDoblete(j))],
+        ['Racha Hat Trick',                j => _best(rachaHatTrick(j))],
+        ['Racha sin doble bogey',          j => _best(rachaSinDobleBogey(j))],
+        ['Racha de victorias',             _rachaVict],
+        ['Birdies histórico',              j => _bir[j]],
+        ['Más birdies en un partido',      j => _best(_recMasBirdies(j))],
+        ['Birdies consecutivos',           j => _best(rachaBirdiesConsec(j))],
+        ['Partidos seguidos haciendo birdie', j => _best(rachaPartidosBirdie(j))],
+        ['Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos', j => _best(_recVentanaBirdies(j))],
+        ['Hole in one',                    j => _recHoleInOne(j).length],
+      ];
+      const _nRec = {};
+      RECORDS_RECORDMAN.forEach(([, fn]) => {
+        const vals = PLAYERS.map(j => ({ j, v: fn(j) || 0 }));
+        const top = Math.max(0, ...vals.map(x => x.v));
+        if(top > 0) vals.filter(x => x.v === top).forEach(x => { _nRec[x.j] = (_nRec[x.j] || 0) + 1; });
+      });
+      _items.push(['Recordman', _max(j => _nRec[j])]);
+    }
     h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
     h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px">';
     _items.forEach(([lbl, r, fmt], k) => {
@@ -8792,8 +8856,8 @@ function _htmlOlimpo(){
             : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
          + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
          + '</div></div>';
-      h += '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'flex\'" style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px;cursor:pointer">'
-         + '<div style="font-size:10px;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
+      h += '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'flex\'" style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:center">'
+         + '<div style="font-size:10px;line-height:1.25;min-height:2.5em;text-align:center;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
          + (r.quien.length
             ? '<div style="font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.2">' + r.quien.join(' · ') + '</div>'
               + '<div style="font-size:12px;color:#6b7280;margin-top:2px">' + f(r.v) + '</div>'
@@ -9108,6 +9172,32 @@ function renderRecordsGlobal(el){
       +'</div>'
       +'<div class="bdet" style="display:none;white-space:pre-line;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div>'
       +'</div>';
+  }
+  // 🐦 Birdies histórico (07/12/2026): todos los birdies de cada jugador en toda
+  // la historia, todos los contextos. Mismo cálculo que «Más birdies» de El Olimpo.
+  {
+    const _birT = {};
+    _recopilarActuacionesGlobal().forEach(a => {
+      if(!(a.fecha instanceof Date)) return;
+      if(typeof a.bir === 'number') _birT[a.jugador] = (_birT[a.jugador] || 0) + a.bir;
+    });
+    const birHistData = Object.entries(_birT).filter(([, n]) => n > 0)
+      .map(([jugador, best]) => ({ jugador, best }))
+      .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
+    h += '<div style="margin-bottom:18px">';
+    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🐦</span> Birdies histórico <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los contextos</span></div>';
+    if(!birHistData.length){
+      h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha hecho birdie todavía.</div>';
+    } else {
+      birHistData.forEach((p,i) => {
+        h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee;margin-bottom:4px">'
+          +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
+          +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
+          +'<div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+p.best+'</div>'
+          +'</div>';
+      });
+    }
+    h += '</div>'; // cierra sección Birdies histórico
   }
   // Birdie = hoyo ≤2. Mejor ronda (más birdies) de cada jugador, desde 01/01/2026.
   const masBirdiesData = PLAYERS.map(_recMasBirdies).sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
