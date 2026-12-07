@@ -8840,7 +8840,9 @@ function _htmlOlimpo(){
       _items.push(['Recordman', _max(j => _nRec[j])]);
     }
     h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
-    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px">';
+    // 07/12/2026: 4 por fila (8 tarjetas = 4 y 4); en móvil, 2 por fila.
+    h += '<style>@media (max-width:520px){.olimpo-grid{grid-template-columns:repeat(2,1fr) !important}}</style>';
+    h += '<div class="olimpo-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px">';
     _items.forEach(([lbl, r, fmt], k) => {
       const f = v => fmt ? fmt(v) : v;
       const idPop = 'olimpo-popup-' + k;
