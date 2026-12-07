@@ -8893,22 +8893,31 @@ function _htmlOlimpo(){
     // los bloques Han batido el campo y El Fucker de Records).
     const _fk = _calcFucker();
     const _det = {
+      // 07/12/2026: `cab` = breve descripción que sale arriba al pulsar la tarjeta.
+      'Soy Leyenda':  { cab: 'Más puntos leyenda de la historia: títulos, jornadas ganadas e Iron Race.' },
+      'Más majors':   { cab: 'Más majors ganados: Iron Race, Liga, Series y Copa.' },
+      'Más títulos':  { cab: 'Más títulos del Palmarés, de cualquier competición.' },
+      'Semanas nº1':  { cab: 'Más semanas como nº 1 del HCP Global (foto de cada domingo).' },
+      'Birdieman':    { cab: 'Más birdies de la historia, en todos los contextos.' },
+      'Recordman':    { cab: 'El que encabeza más récords (lista en la Guía). Empate en cabeza = cuenta para todos.' },
       'Underman': {
+        cab: 'Más rondas bajo par. Pulsa un jugador para ver cada una.',
         filas: j => _recBajoPar(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
           .map(a => '<b style="color:#15803d">' + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
       },
       'Immaculate': {
+        cab: 'Más tarjetas sin ningún hoyo por encima del par. Pulsa un jugador para ver cada una.',
         filas: j => _recInmaculadas(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
           .map(a => '<b style="color:#15803d">' + (a.delta > 0 ? '+' : '') + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
       },
       'Special One': {
-        cab: 'Más tarjetas de El Olimpo encabezadas a la vez (de ' + N_OLIMPO + '). Empate en una tarjeta = cuenta para todos.',
+        cab: 'Más tarjetas de El Olimpo encabezadas a la vez (de ' + N_OLIMPO + '). Empate en una tarjeta = cuenta para todos. Pulsa un jugador para ver cuándo y cuáles.',
         filas: j => { const b = _so[j]; if(!b) return null;
           const p = b.fecha.split('-');
           return [b.n + ' de ' + N_OLIMPO + ' · ' + p[2] + '/' + p[1] + '/' + p[0].slice(2), '<span style="color:#9ca3af">' + b.tarjetas.join(' · ') + '</span>']; }
       },
       'Más victorias': {
-        cab: _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
+        cab: 'Más jornadas ganadas, en cualquier competición. Pulsa un jugador para ver cada una.<br>' + _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
         filas: j => {
           const js = _fk.jornadasJugador[j] || [], g = js.filter(x => x.gano);
           return ['<span style="color:#9ca3af">' + g.length + ' de ' + js.length + ' jornadas jugadas (' + (js.length ? Math.round(g.length / js.length * 100) : 0) + ' %)</span>']
@@ -8924,10 +8933,10 @@ function _htmlOlimpo(){
       h += '<div id="' + idPop + '" onclick="this.style.display=\'none\'" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">'
          + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
          + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
-         + (D && D.cab && r.top5.length ? '<div style="font-size:10px;color:#9ca3af;margin:-6px 0 10px">' + D.cab + '</div>' : '')
+         + (D && D.cab ? '<div style="font-size:11px;color:#6b7280;line-height:1.45;margin:-6px 0 10px">' + D.cab + '</div>' : '')
          + (r.top5.length
             ? r.top5.map(x => {
-                const det = D ? D.filas(x.j) : null;   // al pulsar el jugador, se despliega el detalle
+                const det = D && D.filas ? D.filas(x.j) : null;   // al pulsar el jugador, se despliega el detalle
                 return '<div' + (det ? ' onclick="var n=this.nextElementSibling;n.style.display=(n.style.display===\'none\'?\'block\':\'none\')"' : '')
                 + ' style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px' + (det ? ';cursor:pointer' : '') + '">'
                 + '<div style="width:22px;font-weight:700;color:#8A6A4E">' + x.pos + 'º</div>'
