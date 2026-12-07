@@ -6145,7 +6145,7 @@ function _htmlPestanasInstrucciones(){
     { t: tabTxt('recordsglobal'), d:
       // 07/12/2026: El Olimpo de los dioses y la lista completa de récords.
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
-      + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros. '
+      + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Más veces bajo par y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
       + 'Tarjetas: Más puntos leyenda · Más majors · Más títulos · Más semanas nº 1 · Más victorias · Birdieman · Más veces bajo par · <b>Recordman</b>.<br>'
       + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br><br>'
       + '<b>Los ' + 19 + ' récords</b>:<br>'
@@ -6155,8 +6155,8 @@ function _htmlPestanasInstrucciones(){
       + '4. Semanas nº 1 del HCP Global<br>'
       + '5. Semanas seguidas nº 1 (el número entre paréntesis de Semanas como nº 1, en Global)<br>'
       + '6. Los Inmaculados: más tarjetas sin ningún hoyo por encima del par<br>'
-      + '7. Han batido el campo: más rondas bajo par<br>'
-      + '8. El Fucker: más victorias<br>'
+      + '7. Más veces bajo par: más rondas bajo par<br>'
+      + '8. Más victorias: más jornadas ganadas (empate en cabeza = victoria para cada uno)<br>'
       + '9. Racha sin doble dígito<br>'
       + '10. Racha Doblete<br>'
       + '11. Racha Hat Trick<br>'
@@ -8701,7 +8701,7 @@ function _calcFucker(){
     arr.forEach(a => {
       const gano = (a.delta === best);
       if(gano) coronas[a.jugador] = (coronas[a.jugador] || 0) + 1;
-      if(jornadasJugador[a.jugador]) jornadasJugador[a.jugador].push({ fecha:a.fecha, gano });
+      if(jornadasJugador[a.jugador]) jornadasJugador[a.jugador].push({ fecha:a.fecha, gano, campo:a.campo||'—', ctx:CTX_LABEL[a.src]||a.src });
     });
   });
   PLAYERS.forEach(j => jornadasJugador[j].sort((a,b) => a.fecha - b.fecha));
@@ -8812,8 +8812,8 @@ function _htmlOlimpo(){
         ['Semanas nº 1',                   j => _semNum1[j]],
         ['Semanas seguidas nº 1',          j => _consecN1[j]],
         ['Los Inmaculados',                j => _recInmaculadas(j).length],
-        ['Han batido el campo',            j => _recBajoPar(j).length],
-        ['El Fucker',                      j => _vict[j]],
+        ['Más veces bajo par',             j => _recBajoPar(j).length],
+        ['Más victorias',                  j => _vict[j]],
         ['Racha sin doble dígito',         j => _best(rachaSinDobleDigito(j))],
         ['Racha Doblete',                  j => _best(rachaDoblete(j))],
         ['Racha Hat Trick',                j => _best(rachaHatTrick(j))],
@@ -8838,18 +8838,42 @@ function _htmlOlimpo(){
     // 07/12/2026: 4 por fila (8 tarjetas = 4 y 4); en móvil, 2 por fila.
     h += '<style>@media (max-width:520px){.olimpo-grid{grid-template-columns:repeat(2,1fr) !important}}</style>';
     h += '<div class="olimpo-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px">';
+    // 07/12/2026: desplegable por jugador en la ventana del top 5 (antes eran
+    // los bloques Han batido el campo y El Fucker de Records).
+    const _fk = _calcFucker();
+    const _det = {
+      'Más veces bajo par': {
+        filas: j => _recBajoPar(j).slice().sort((a,b) => a.delta - b.delta || b.fecha - a.fecha)
+          .map(a => '<b style="color:#15803d">' + a.delta + '</b> · ' + fFecha(a.fecha) + ' · ' + (a.campo || '—') + ' · ' + (CTX_LABEL[a.src] || a.src))
+      },
+      'Más victorias': {
+        cab: _fk.jornadasValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_FUCKER + ' participantes (' + _fk.jornadasDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
+        filas: j => {
+          const js = _fk.jornadasJugador[j] || [], g = js.filter(x => x.gano);
+          return ['<span style="color:#9ca3af">' + g.length + ' de ' + js.length + ' jornadas jugadas (' + (js.length ? Math.round(g.length / js.length * 100) : 0) + ' %)</span>']
+            .concat(g.slice().sort((a,b) => b.fecha - a.fecha).map(x => fFecha(x.fecha) + ' · ' + x.campo + ' · ' + x.ctx));
+        }
+      },
+    };
     _items.forEach(([lbl, r, fmt], k) => {
       const f = v => fmt ? fmt(v) : v;
+      const D = _det[lbl];
       const idPop = 'olimpo-popup-' + k;
       // Popup con los 5 primeros
       h += '<div id="' + idPop + '" onclick="this.style.display=\'none\'" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">'
-         + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
+         + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
          + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
+         + (D && D.cab && r.top5.length ? '<div style="font-size:10px;color:#9ca3af;margin:-6px 0 10px">' + D.cab + '</div>' : '')
          + (r.top5.length
-            ? r.top5.map(x => '<div style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px">'
+            ? r.top5.map(x => {
+                const det = D ? D.filas(x.j) : null;   // al pulsar el jugador, se despliega el detalle
+                return '<div' + (det ? ' onclick="var n=this.nextElementSibling;n.style.display=(n.style.display===\'none\'?\'block\':\'none\')"' : '')
+                + ' style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px' + (det ? ';cursor:pointer' : '') + '">'
                 + '<div style="width:22px;font-weight:700;color:#8A6A4E">' + x.pos + 'º</div>'
-                + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + '</div>'
-                + '<div style="font-family:monospace;font-weight:600;color:#374151">' + f(x.v) + '</div></div>').join('')
+                + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + (det ? ' <span style="font-size:10px;color:#9ca3af">▾</span>' : '') + '</div>'
+                + '<div style="font-family:monospace;font-weight:600;color:#374151">' + f(x.v) + '</div></div>'
+                + (det ? '<div style="display:none;font-size:11px;color:#4b5563;line-height:1.7;padding:2px 4px 8px 36px">' + det.join('<br>') + '</div>' : '');
+              }).join('')
             : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
          + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
          + '</div></div>';
@@ -8947,28 +8971,17 @@ function renderRecordsGlobal(el){
   const data = PLAYERS.map(rachaSinDobleDigito).filter(Boolean)
     .sort((a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador));
 
-  // ── Han batido el campo ──────────────────────────────────────────────
-  // Cuenta cada ronda BAJO PAR (delta < 0) en TODOS los campos y TODOS los
-  // contextos, desde 01/01/2026, salvo CAMPOS_EXCLUIDOS_RECORDS.
+  // Color de cada resultado (lo usan Los Inmaculados).
   const scoreColor = v => v<0?{bg:'#dcfce7',col:'#15803d'}:v===0?{bg:'#f3f4f6',col:'#555'}:v<=5?{bg:'#fff7ed',col:'#c2410c'}:{bg:'#fee2e2',col:'#991b1b'};
-  const batidoMap = {};
-  PLAYERS.forEach(jugador => {
-    _recBajoPar(jugador)
-      .forEach(a => { (batidoMap[jugador] = batidoMap[jugador] || []).push({ delta:a.delta, fecha:a.fecha, campo:a.campo||'—', ctx:CTX_LABEL[a.src]||a.src }); });
-  });
   // ── Los Inmaculados ──────────────────────────────────────────────────
   // Tarjeta completa (18 hoyos) sin ningún hoyo por encima del par: todo par
-  // o mejor. Mismos filtros que Han batido el campo.
+  // o mejor. Mismos filtros que Más veces bajo par (El Olimpo).
   const inmaculadoMap = {};
   PLAYERS.forEach(jugador => {
     _recInmaculadas(jugador)
       .forEach(a => { (inmaculadoMap[jugador] = inmaculadoMap[jugador] || []).push({ delta:a.delta, fecha:a.fecha, campo:a.campo||'—', ctx:CTX_LABEL[a.src]||a.src }); });
   });
   const inmaculadoData = Object.entries(inmaculadoMap)
-    .map(([jugador, rondas]) => ({ jugador, rondas }))
-    .sort((a,b) => b.rondas.length - a.rondas.length || Math.min(...a.rondas.map(r=>r.delta)) - Math.min(...b.rondas.map(r=>r.delta)));
-
-  const batidoData = Object.entries(batidoMap)
     .map(([jugador, rondas]) => ({ jugador, rondas }))
     .sort((a,b) => b.rondas.length - a.rondas.length || Math.min(...a.rondas.map(r=>r.delta)) - Math.min(...b.rondas.map(r=>r.delta)));
 
@@ -8999,34 +9012,6 @@ function renderRecordsGlobal(el){
     });
   }
   h += '</div>'; // cierra sección Los Inmaculados
-
-  // Sección 1 — Han batido el campo (arriba)
-  h += '<div style="margin-bottom:18px">';
-  h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:15px;line-height:1">🗡️</span> Han batido el campo <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· todos los campos salvo '+CAMPOS_EXCLUIDOS_RECORDS.join(', ')+' · pincha un resultado</span></div>';
-  if(!batidoData.length){
-    h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha batido aún ningún campo.</div>';
-  } else {
-    batidoData.forEach((p,i) => {
-      const chips = [...p.rondas].sort((a,b)=>a.delta-b.delta).map(r=>{
-        const c=scoreColor(r.delta);
-        const info = fFecha(r.fecha)+' · '+r.campo+' · '+r.ctx;
-        return '<span class="bchip" data-info="'+info+'" onclick="_batidoToggle(this)" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:5px;background:'+c.bg+';color:'+c.col+';font-size:11px;font-weight:500;border:1px solid '+c.col+'33;cursor:pointer">'+r.delta+'</span>';
-      }).join(' ');
-      h += '<div class="bwrap" style="margin-bottom:4px">';
-      h += '<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
-        +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
-        +'<div style="font-weight:500;font-size:12px;min-width:80px">'+p.jugador+'</div>'
-        +'<div style="font-weight:700;font-size:13px;color:#0f766e;min-width:20px">'+p.rondas.length+'</div>'
-        +'<div style="display:flex;gap:4px;flex-wrap:wrap">'+chips+'</div>'
-        +'</div>';
-      h += '<div class="bdet" style="display:none;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div>';
-      h += '</div>';
-    });
-  }
-  h += '</div>'; // cierra sección Han batido el campo
-
-  // El Fucker (más victorias), debajo de Han batido el campo
-  h += _htmlFucker();
 
   // Sección 2 — Racha sin doble dígito (debajo)
   h += '<div style="margin-bottom:18px">';
@@ -9126,7 +9111,7 @@ function renderRecordsGlobal(el){
       return best ? { jugador:j, best, actual, desde, hasta } : null;
     }).filter(Boolean).sort((a,b) => b.best - a.best || b.actual - a.actual || a.jugador.localeCompare(b.jugador));
     h += '<div style="margin-bottom:18px">';
-    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🏆🔥</span> Racha de victorias <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· jornadas seguidas ganadas · las de El Fucker · por fecha</span></div>';
+    h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🏆🔥</span> Racha de victorias <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· jornadas seguidas ganadas · las de Más victorias · por fecha</span></div>';
     if(!victData.length){
       h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha ganado aún una jornada.</div>';
     } else {
