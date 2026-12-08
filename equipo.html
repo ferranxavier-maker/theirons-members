@@ -3527,6 +3527,20 @@ function renderFichaJugador(el, apodo){
     if(yo){ const pos = _posEnFoto(rk, yo); _semPos[pos] = (_semPos[pos] || 0) + 1; }
   });
   [1, 2, 3].forEach(pos => h += dato('Semanas nº ' + pos, _semPos[pos] || 0));
+  // 08/12/2026: récords que encabeza hoy · máximo que llegó a encabezar a la vez
+  // (al pulsar el máximo, la fecha en que lo logró).
+  if(typeof _recordsJugador === 'function'){
+    const _rj = _recordsJugador(apodo);
+    let _mx = 'máx. ' + _rj.max;
+    if(_rj.max > 0 && _rj.fecha){
+      const _p = _rj.fecha.split('-'), _fx = _mx + ' (' + _p[2] + '/' + _p[1] + '/' + _p[0] + ')';
+      _mx = '<span onclick="this.dataset.on=this.dataset.on?\'\':\'1\';'
+        + 'this.textContent=this.dataset.on?this.dataset.f:this.dataset.m"'
+        + ' data-f="' + _fx + '" data-m="' + _mx + '" title="Fecha en que lo logró"'
+        + ' style="cursor:pointer;border-bottom:1px dotted #cbd5e1">' + _mx + '</span>';
+    }
+    h += dato('Récords', _rj.actual + ' · ' + _mx);
+  }
   h += '</div></div>';
 
   // Prime: el mejor HCP Global que ha llegado a tener en un cierre de domingo.
@@ -6147,7 +6161,7 @@ function _htmlPestanasInstrucciones(){
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
       + 'Tarjetas (10): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate · <b>Recordman</b> · <b>Special One</b>.<br>'
-      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados.<br>'
+      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados. En la ficha de cada jugador, <b>Récords</b>: los que encabeza hoy · el máximo que llegó a encabezar a la vez (pulsando, la fecha).<br>'
       + '<b>Special One</b>: el jugador que ha llegado a encabezar más tarjetas de El Olimpo a la vez (de las otras 9). Se hace una foto de El Olimpo con cada jornada nueva; queda su mejor marca y la fecha en que la consiguió. Pulsando el jugador se ven la fecha y las tarjetas.<br><br>'
       + '<b>Los ' + 19 + ' récords</b>:<br>'
       + '1. Puntos leyenda (pestaña Global)<br>'
@@ -8767,11 +8781,12 @@ function _partidosJugados(jugador){
 // devuelve. Nunca se borra ni se recalcula una foto antigua. La foto de hoy
 // también se calcula en vivo, así que la tarjeta nunca va por detrás.
 const OLIMPO_FOTOS = [
-  { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] } },   // foto inicial (07/12/2026)
+  { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] }, records:{ 'Albert':1, 'Cabra':2, 'Capi':6, 'Finestres':7, 'Marc':1, 'Soteras':1, 'Sucio':4 } },   // foto inicial (07/12/2026; records añadidos 08/12/2026)
 ];
 // Cálculo de las tarjetas de El Olimpo (todas menos Special One), sin pintar nada.
 function _olimpoItems(){
   let N_RECORDS = 0;   // nº de récords que cuenta Recordman
+  let N_REC = {};      // récords que encabeza cada jugador (08/12/2026, ficha)
   // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
   // Puntos leyenda: calcGoat(). Títulos: Palmarés.
   // Victorias: las coronas de El Fucker. Birdies: todos los contextos.
@@ -8848,8 +8863,9 @@ function _olimpoItems(){
       });
       _items.push(['Recordman', _max(j => _nRec[j])]);
       N_RECORDS = RECORDS_RECORDMAN.length;
+      N_REC = _nRec;
     }
-    return { items:_items, max:_max, nRecords:N_RECORDS };
+    return { items:_items, max:_max, nRecords:N_RECORDS, nRec:N_REC };
   }
 }
 // Fecha (AAAA-MM-DD) de la última actuación registrada.
@@ -8860,15 +8876,29 @@ function _olimpoUltimaFecha(){
   return m.getFullYear() + '-' + String(m.getMonth()+1).padStart(2,'0') + '-' + String(m.getDate()).padStart(2,'0');
 }
 // Foto de El Olimpo a día de hoy (fecha = última actuación). Es la línea que se añade a OLIMPO_FOTOS.
-function olimpoFotoHoy(items){
-  const it = items || _olimpoItems().items;
+// 08/12/2026: lleva también `records` = cuántos récords encabeza cada jugador (ficha).
+function olimpoFotoHoy(items, nRec){
+  let it = items, nr = nRec;
+  if(!it || !nr){ const o = _olimpoItems(); it = it || o.items; nr = nr || o.nRec; }
   const lideres = {};
   it.forEach(([lbl, r]) => { if(r.quien.length) lideres[lbl] = r.quien.slice(); });
-  return { fecha:_olimpoUltimaFecha(), lideres };
+  const records = {};
+  Object.keys(nr).sort().forEach(j => { if(nr[j] > 0) records[j] = nr[j]; });
+  return { fecha:_olimpoUltimaFecha(), lideres, records };
+}
+// Récords de un jugador (ficha, 08/12/2026): los que encabeza hoy y el máximo que
+// llegó a encabezar a la vez (fotos de OLIMPO_FOTOS + la de hoy; primera fecha en que lo logró).
+function _recordsJugador(j){
+  const o = _olimpoItems();
+  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(o.items, o.nRec)])
+    .filter(f => f.fecha && f.records).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  let max = 0, fecha = null;
+  fotos.forEach(f => { const n = f.records[j] || 0; if(n > max){ max = n; fecha = f.fecha; } });
+  return { actual: o.nRec[j] || 0, max, fecha, total: o.nRecords };
 }
 // Mejor marca de cada jugador: más tarjetas encabezadas a la vez (primera fecha en que lo logró).
-function _specialOne(items){
-  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(items)]).filter(f => f.fecha)
+function _specialOne(items, nRec){
+  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(items, nRec)]).filter(f => f.fecha)
     .sort((a,b) => a.fecha.localeCompare(b.fecha));
   const best = {};
   fotos.forEach(f => {
@@ -8883,9 +8913,9 @@ function _htmlOlimpo(){
   // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
   let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
   {
-    const { items:_items, max:_max, nRecords:_nRecords } = _olimpoItems();
+    const { items:_items, max:_max, nRecords:_nRecords, nRec:_nRecJ } = _olimpoItems();
     const N_OLIMPO = _items.length;   // tarjetas que cuenta el Special One (todas menos él)
-    const _so = _specialOne(_items);
+    const _so = _specialOne(_items, _nRecJ);
     _items.push(['Special One', _max(j => _so[j] && _so[j].n)]);
     h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
     // 07/12/2026: 5 por fila (10 tarjetas = 5 y 5); en móvil, 2 por fila.
