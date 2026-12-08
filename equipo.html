@@ -3527,20 +3527,8 @@ function renderFichaJugador(el, apodo){
     if(yo){ const pos = _posEnFoto(rk, yo); _semPos[pos] = (_semPos[pos] || 0) + 1; }
   });
   [1, 2, 3].forEach(pos => h += dato('Semanas nº ' + pos, _semPos[pos] || 0));
-  // 08/12/2026: récords que encabeza hoy · máximo que llegó a encabezar a la vez
-  // (al pulsar el máximo, la fecha en que lo logró).
-  if(typeof _recordsJugador === 'function'){
-    const _rj = _recordsJugador(apodo);
-    let _mx = 'máx. ' + _rj.max;
-    if(_rj.max > 0 && _rj.fecha){
-      const _p = _rj.fecha.split('-'), _fx = _mx + ' (' + _p[2] + '/' + _p[1] + '/' + _p[0] + ')';
-      _mx = '<span onclick="this.dataset.on=this.dataset.on?\'\':\'1\';'
-        + 'this.textContent=this.dataset.on?this.dataset.f:this.dataset.m"'
-        + ' data-f="' + _fx + '" data-m="' + _mx + '" title="Fecha en que lo logró"'
-        + ' style="cursor:pointer;border-bottom:1px dotted #cbd5e1">' + _mx + '</span>';
-    }
-    h += dato('Récords', _rj.actual + ' · ' + _mx);
-  }
+  // 08/12/2026: récords que encabeza hoy (lo de cada récord, en Miscelánea → Longevidad récords).
+  if(typeof _recordsJugador === 'function') h += dato('Récords', _recordsJugador(apodo));
   h += '</div></div>';
 
   // Prime: el mejor HCP Global que ha llegado a tener en un cierre de domingo.
@@ -6161,7 +6149,7 @@ function _htmlPestanasInstrucciones(){
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
       + 'Tarjetas (10): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate · <b>Recordman</b> · <b>Special One</b>.<br>'
-      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados. En la ficha de cada jugador, <b>Récords</b>: los que encabeza hoy · el máximo que llegó a encabezar a la vez (pulsando, la fecha).<br>'
+      + '<b>Recordman</b>: el jugador que encabeza más récords de la lista de abajo. Si hay empate en cabeza de un récord, cuenta para todos los empatados. En la ficha de cada jugador, <b>Récords</b>: los que encabeza hoy. Los reinados de cada récord (quién lo ha tenido y cuántos días) están en Miscelánea → Longevidad récords.<br>'
       + '<b>Special One</b>: el jugador que ha llegado a encabezar más tarjetas de El Olimpo a la vez (de las otras 9). Se hace una foto de El Olimpo con cada jornada nueva; queda su mejor marca y la fecha en que la consiguió. Pulsando el jugador se ven la fecha y las tarjetas.<br><br>'
       + '<b>Los ' + 19 + ' récords</b>:<br>'
       + '1. Puntos leyenda (pestaña Global)<br>'
@@ -8488,6 +8476,38 @@ function renderMiscelania(el){
   });
   h += '</div>';
 
+  // ── ⏳ Longevidad récords (08/12/2026) ───────────────────────────────
+  // Por cada récord, quién lo ha tenido y cuántos días, de más a menos.
+  const _long = _longevidadRecords();
+  h += '<div style="margin-top:26px;border-top:1px solid #eee;padding-top:16px">';
+  h += '<div style="display:flex;align-items:baseline;gap:7px;margin-bottom:4px">'
+    +'<span style="font-size:16px;line-height:1">⏳</span>'
+    +'<span style="font-weight:700;font-size:14px">Longevidad récords</span>'
+    +'<span style="font-weight:400;font-size:10px;color:#aaa">· reinados de cada récord</span>'
+    +'</div>';
+  h += '<div style="font-size:10px;color:#aaa;margin-bottom:10px">'
+    +'Los ' + _long.length + ' récords de Records · un reinado por cada vez que cambian los dueños del récord (si lo iguala otro, empieza uno nuevo desde cero; si los mismos mejoran la marca, sigue) · entre paréntesis, la marca · de más a menos días</div>';
+  const _fmtMarca = v => Number.isInteger(v) ? String(v) : v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  _long.forEach(r => {
+    h += '<div style="margin-bottom:12px;border:1px solid #eee;border-radius:8px;padding:8px 10px;background:#fff">';
+    h += '<div style="font-weight:700;font-size:12px;color:#8A6A4E;margin-bottom:4px">' + r.lbl + '</div>';
+    if(!r.lista.length){
+      h += '<div style="font-size:11px;color:#aaa;font-style:italic">Nadie todavía.</div>';
+    } else {
+      r.lista.forEach(x => {
+        const marca = x.v0 === x.v ? _fmtMarca(x.v) : _fmtMarca(x.v0) + '→' + _fmtMarca(x.v);
+        h += '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #f5f5f5">'
+          +'<div style="flex:1;font-size:12px;font-weight:'+(x.ahora?700:500)+'">'+x.j.join(' · ')
+          +' <span style="font-weight:400;font-size:10px;color:#9ca3af">('+marca+')</span>'
+          +(x.ahora ? ' <span style="font-size:9px;font-weight:600;color:#15803d;background:#dcfce7;padding:1px 6px;border-radius:6px;margin-left:4px">AHORA</span>' : '')+'</div>'
+          +'<div style="font-weight:700;font-size:14px;color:#1a1a1a;white-space:nowrap">'+x.n+' <span style="font-weight:400;font-size:10px;color:#aaa">'+(x.n===1?'día':'días')+'</span></div>'
+          +'</div>';
+      });
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
   h += '</div>';
   el.innerHTML = h;
 }
@@ -8778,15 +8798,30 @@ function _partidosJugados(jugador){
 // Foto de El Olimpo: quién encabeza cada una de las otras tarjetas en una fecha.
 // PROCEDIMIENTO (cada jornada, junto con los récords): tras insertar la jornada,
 // ejecutar olimpoFotoHoy() con Node sobre el HTML real y añadir aquí la línea que
-// devuelve. Nunca se borra ni se recalcula una foto antigua. La foto de hoy
+// devuelve (lideres = tarjetas de El Olimpo; recs = marca y quién encabeza cada uno de
+// los récords, para Longevidad récords). Nunca se borra ni se recalcula una foto antigua. La foto de hoy
 // también se calcula en vivo, así que la tarjeta nunca va por detrás.
 const OLIMPO_FOTOS = [
-  { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] }, records:{ 'Albert':1, 'Cabra':2, 'Capi':6, 'Finestres':7, 'Marc':1, 'Soteras':1, 'Sucio':4 } },   // foto inicial (07/12/2026; records añadidos 08/12/2026)
+  // 08/12/2026: fotos reconstruidas (solo `recs`) con el código real del HTML en cada fecha de jornada, para Longevidad récords.
+  { fecha:'2026-10-22', recs:{ 'Más victorias':{ v:1, j:['Cabra'] }, 'Racha sin doble dígito':{ v:1, j:['Sucio','Cabra','David'] }, 'Racha Doblete':{ v:1, j:['Sucio','Cabra','David'] }, 'Racha Hat Trick':{ v:1, j:['Sucio','Cabra'] }, 'Racha sin doble bogey':{ v:1, j:['Sucio','Cabra'] }, 'Racha de victorias':{ v:1, j:['Cabra'] }, 'Birdies histórico':{ v:3, j:['David'] }, 'Más birdies en un partido':{ v:3, j:['David'] }, 'Birdies consecutivos':{ v:1, j:['Capi','Sucio','Cabra','David'] }, 'Partidos seguidos haciendo birdie':{ v:1, j:['Capi','Sucio','Cabra','David'] } } },
+  { fecha:'2026-10-28', recs:{ 'Más victorias':{ v:1, j:['Bofa','Finestres','Cabra'] }, 'Racha sin doble dígito':{ v:1, j:['Capi','Sucio','Bofa','Finestres','Cabra','David','Manolo','Kike'] }, 'Racha Doblete':{ v:1, j:['Capi','Sucio','Bofa','Finestres','Cabra','David','Manolo','Kike'] }, 'Racha Hat Trick':{ v:1, j:['Sucio','Bofa','Cabra'] }, 'Racha sin doble bogey':{ v:1, j:['Sucio','Bofa','Cabra'] }, 'Racha de victorias':{ v:1, j:['Bofa','Finestres','Cabra'] }, 'Birdies histórico':{ v:6, j:['Capi'] }, 'Más birdies en un partido':{ v:4, j:['Capi'] }, 'Birdies consecutivos':{ v:2, j:['Capi'] }, 'Partidos seguidos haciendo birdie':{ v:2, j:['Capi'] } } },
+  { fecha:'2026-11-05', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:2, j:['Finestres'] }, 'Racha sin doble dígito':{ v:2, j:['Capi','Sucio','Bofa','Finestres','Manolo'] }, 'Racha Doblete':{ v:2, j:['Capi','Sucio','Bofa','Finestres','Manolo'] }, 'Racha Hat Trick':{ v:2, j:['Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Sucio'] }, 'Racha de victorias':{ v:2, j:['Finestres'] }, 'Birdies histórico':{ v:8, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:3, j:['Capi'] } } },
+  { fecha:'2026-11-08', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:2, j:['Finestres'] }, 'Racha sin doble dígito':{ v:3, j:['Capi','Sucio'] }, 'Racha Doblete':{ v:3, j:['Capi','Sucio'] }, 'Racha Hat Trick':{ v:2, j:['Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Sucio'] }, 'Racha de victorias':{ v:2, j:['Finestres'] }, 'Birdies histórico':{ v:11, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:4, j:['Capi'] } } },
+  { fecha:'2026-11-11', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:2, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio'] }, 'Racha Doblete':{ v:4, j:['Sucio'] }, 'Racha Hat Trick':{ v:2, j:['Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Sucio'] }, 'Racha de victorias':{ v:2, j:['Finestres'] }, 'Birdies histórico':{ v:12, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:5, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-11-15', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:2, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio'] }, 'Racha Doblete':{ v:4, j:['Sucio'] }, 'Racha Hat Trick':{ v:2, j:['Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Sucio'] }, 'Racha de victorias':{ v:2, j:['Finestres'] }, 'Birdies histórico':{ v:16, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:6, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-11-19', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:2, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Sucio'] }, 'Racha de victorias':{ v:2, j:['Finestres'] }, 'Birdies histórico':{ v:17, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:7, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-11-25', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:19, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:8, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-11-28', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:21, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres'] }, 'Partidos seguidos haciendo birdie':{ v:9, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-12-03', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:21, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:9, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+  { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] },
+    recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto inicial (07/12/2026; recs añadidos 08/12/2026)
 ];
 // Cálculo de las tarjetas de El Olimpo (todas menos Special One), sin pintar nada.
 function _olimpoItems(){
   let N_RECORDS = 0;   // nº de récords que cuenta Recordman
   let N_REC = {};      // récords que encabeza cada jugador (08/12/2026, ficha)
+  let REC_LIDERES = {}; // quién encabeza cada récord (08/12/2026, Longevidad récords)
+  let REC_VALORES = {}; // marca de cada jugador en cada récord (08/12/2026, Versus)
   // ── El Olimpo de los dioses: los máximos de toda la historia ─────────
   // Puntos leyenda: calcGoat(). Títulos: Palmarés.
   // Victorias: las coronas de El Fucker. Birdies: todos los contextos.
@@ -8856,16 +8891,18 @@ function _olimpoItems(){
         ['Hole in one',                    j => _recHoleInOne(j).length],
       ];
       const _nRec = {};
-      RECORDS_RECORDMAN.forEach(([, fn]) => {
+      RECORDS_RECORDMAN.forEach(([_lblR, fn]) => {
         const vals = PLAYERS.map(j => ({ j, v: fn(j) || 0 }));
         const top = Math.max(0, ...vals.map(x => x.v));
         if(top > 0) vals.filter(x => x.v === top).forEach(x => { _nRec[x.j] = (_nRec[x.j] || 0) + 1; });
+        REC_LIDERES[_lblR] = top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [];
+        REC_VALORES[_lblR] = Object.fromEntries(vals.map(x => [x.j, x.v]));
       });
       _items.push(['Recordman', _max(j => _nRec[j])]);
       N_RECORDS = RECORDS_RECORDMAN.length;
       N_REC = _nRec;
     }
-    return { items:_items, max:_max, nRecords:N_RECORDS, nRec:N_REC };
+    return { items:_items, max:_max, nRecords:N_RECORDS, nRec:N_REC, recLideres:REC_LIDERES, recValores:REC_VALORES };
   }
 }
 // Fecha (AAAA-MM-DD) de la última actuación registrada.
@@ -8876,29 +8913,57 @@ function _olimpoUltimaFecha(){
   return m.getFullYear() + '-' + String(m.getMonth()+1).padStart(2,'0') + '-' + String(m.getDate()).padStart(2,'0');
 }
 // Foto de El Olimpo a día de hoy (fecha = última actuación). Es la línea que se añade a OLIMPO_FOTOS.
-// 08/12/2026: lleva también `records` = cuántos récords encabeza cada jugador (ficha).
-function olimpoFotoHoy(items, nRec){
-  let it = items, nr = nRec;
-  if(!it || !nr){ const o = _olimpoItems(); it = it || o.items; nr = nr || o.nRec; }
+// 08/12/2026: lleva también `recs` = marca (v) y quién encabeza (j) cada récord (Longevidad récords).
+function olimpoFotoHoy(items, o){
+  const ol = (items && o) ? o : _olimpoItems();
+  const it = items || ol.items;
   const lideres = {};
   it.forEach(([lbl, r]) => { if(r.quien.length) lideres[lbl] = r.quien.slice(); });
-  const records = {};
-  Object.keys(nr).sort().forEach(j => { if(nr[j] > 0) records[j] = nr[j]; });
-  return { fecha:_olimpoUltimaFecha(), lideres, records };
+  const recs = {};
+  Object.entries(ol.recLideres).forEach(([lbl, js]) => { if(js.length) recs[lbl] = { v: ol.recValores[lbl][js[0]], j: js.slice() }; });
+  return { fecha:_olimpoUltimaFecha(), lideres, recs };
 }
-// Récords de un jugador (ficha, 08/12/2026): los que encabeza hoy y el máximo que
-// llegó a encabezar a la vez (fotos de OLIMPO_FOTOS + la de hoy; primera fecha en que lo logró).
+// Récords que encabeza hoy un jugador (ficha, 08/12/2026).
 function _recordsJugador(j){
+  return _olimpoItems().nRec[j] || 0;
+}
+// ⏳ Longevidad récords (Miscelánea, 08/12/2026): reinados de cada récord absoluto.
+// Un reinado = los mismos dueños del récord seguidos. Si los mismos mejoran su marca, el
+// reinado sigue; si alguien lo iguala o lo bate, se cierra y empieza otro desde cero.
+// Días de una foto (OLIMPO_FOTOS + la de hoy en vivo) a la foto en que cambian los dueños;
+// el reinado actual cuenta hasta hoy. Se guardan todos, ordenados por días.
+function _longevidadRecords(){
   const o = _olimpoItems();
-  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(o.items, o.nRec)])
-    .filter(f => f.fecha && f.records).sort((a,b) => a.fecha.localeCompare(b.fecha));
-  let max = 0, fecha = null;
-  fotos.forEach(f => { const n = f.records[j] || 0; if(n > max){ max = n; fecha = f.fecha; } });
-  return { actual: o.nRec[j] || 0, max, fecha, total: o.nRecords };
+  const porFecha = {};
+  OLIMPO_FOTOS.forEach(f => { if(f.fecha && f.recs) porFecha[f.fecha] = f.recs; });
+  const fHoy = olimpoFotoHoy(o.items, o);
+  if(fHoy.fecha) porFecha[fHoy.fecha] = fHoy.recs;   // la de hoy manda
+  const fechas = Object.keys(porFecha).sort();
+  const h = new Date();
+  const hoyK = h.getFullYear() + '-' + String(h.getMonth()+1).padStart(2,'0') + '-' + String(h.getDate()).padStart(2,'0');
+  const utc = k => { const p = k.split('-'); return Date.UTC(+p[0], +p[1]-1, +p[2]); };
+  return Object.keys(o.recLideres).map(lbl => {
+    const reinados = [];
+    let cur = null;
+    fechas.forEach(f => {
+      const r = porFecha[f][lbl];
+      const key = r ? r.j.slice().sort().join('|') : null;
+      if(cur && cur.key === key){ cur.v = r.v; return; }   // mismos dueños: sigue el reinado
+      if(cur) cur.fin = f;
+      cur = r ? { key, j: r.j.slice().sort((a,b) => a.localeCompare(b)), v0: r.v, v: r.v, ini: f, fin: null } : null;
+      if(cur) reinados.push(cur);
+    });
+    reinados.forEach(x => {
+      x.ahora = x.fin === null;
+      x.n = Math.max(0, Math.round((utc(x.ahora ? hoyK : x.fin) - utc(x.ini)) / 864e5));
+    });
+    reinados.sort((a,b) => b.n - a.n || (b.ini < a.ini ? -1 : 1));
+    return { lbl, lista: reinados };
+  });
 }
 // Mejor marca de cada jugador: más tarjetas encabezadas a la vez (primera fecha en que lo logró).
-function _specialOne(items, nRec){
-  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(items, nRec)]).filter(f => f.fecha)
+function _specialOne(items, o){
+  const fotos = OLIMPO_FOTOS.concat([olimpoFotoHoy(items, o)]).filter(f => f.fecha && f.lideres)
     .sort((a,b) => a.fecha.localeCompare(b.fecha));
   const best = {};
   fotos.forEach(f => {
@@ -8913,9 +8978,10 @@ function _htmlOlimpo(){
   // Recuadro dorado (#C9A887, el dorado del club), línea de 3 px
   let h = '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
   {
-    const { items:_items, max:_max, nRecords:_nRecords, nRec:_nRecJ } = _olimpoItems();
+    const _ol = _olimpoItems();
+    const { items:_items, max:_max, nRecords:_nRecords } = _ol;
     const N_OLIMPO = _items.length;   // tarjetas que cuenta el Special One (todas menos él)
-    const _so = _specialOne(_items, _nRecJ);
+    const _so = _specialOne(_items, _ol);
     _items.push(['Special One', _max(j => _so[j] && _so[j].n)]);
     h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia</span></div>';
     // 07/12/2026: 5 por fila (10 tarjetas = 5 y 5); en móvil, 2 por fila.
@@ -9702,11 +9768,24 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
     sumA += ra.hcp; sumB += rb.hcp; nAB++;
   });
   A.mediaHcp = nAB ? sumA/nAB : null; B.mediaHcp = nAB ? sumB/nAB : null;
+  // 08/12/2026: récords que faltaban, con los mismos valores que Records y Recordman.
+  const _rv = _olimpoItems().recValores;
+  const _vr = (lbl, j) => (_rv[lbl] || {})[j] || 0;
+  [[A, jA], [B, jB]].forEach(([X, j]) => {
+    X.leyenda   = _vr('Puntos leyenda', j);
+    X.majors    = _vr('Majors', j);
+    X.sem1      = _vr('Semanas nº 1', j);
+    X.sem1Seg   = _vr('Semanas seguidas nº 1', j);
+    X.victorias = _vr('Más victorias', j);
+    X.rachaVict = _vr('Racha de victorias', j);
+    X.birHist   = _vr('Birdies histórico', j);
+  });
   const sg = v => v===null ? '—' : (Math.abs(v) < 0.05 ? 'PAR' : (v>0?'+':'−') + Math.abs(v).toFixed(1));
   const sgI = v => v===null ? '—' : (v===0 ? 'PAR' : (v>0?'+':'')+v);
   const p1 = v => v===null ? '—' : v.toFixed(1)+'%';
   const f1 = v => v===null ? '—' : v.toFixed(1);
   const n0 = v => v===null ? '—' : String(v);
+  const f2 = v => v===null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
   // [etiqueta, clave, formato, mejor: 'alto' | 'bajo' | null, barra]
   // Sin barra donde el reparto no dice nada (medias, hándicap, vuelta con signo).
   const BLOQUES = [
@@ -9725,15 +9804,22 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
     ]],
     ['🏆', 'Palmarés', [
       ['Títulos', 'titulos', n0, 'alto', true],
+      ['Majors', 'majors', n0, 'alto', true],
     ]],
     ['🎖️', 'Récords', [
+      ['Puntos leyenda', 'leyenda', f2, 'alto', true],
+      ['Semanas nº 1', 'sem1', n0, 'alto', true],
+      ['Semanas seguidas nº 1', 'sem1Seg', n0, 'alto', true],
       ['Tarjetas inmaculadas', 'inmac', n0, 'alto', true],
       ['Vueltas bajo par', 'bajoPar', n0, 'alto', true],
       ['Mejor vuelta', 'mejor', sgI, 'bajo', false],
+      ['Más victorias', 'victorias', n0, 'alto', true],
       ['Racha sin doble dígito', 'sinDD', n0, 'alto', true],
       ['Racha Doblete', 'doblete', n0, 'alto', true],
       ['Racha Hat Trick', 'hat', n0, 'alto', true],
       ['Racha sin doble bogey', 'sinDbl', n0, 'alto', true],
+      ['Racha de victorias', 'rachaVict', n0, 'alto', true],
+      ['Birdies histórico', 'birHist', n0, 'alto', true],
       ['Más birdies en un partido', 'maxBir', n0, 'alto', true],
       ['Birdies consecutivos', 'consec', n0, 'alto', true],
       ['Partidos seguidos haciendo birdie', 'partBir', n0, 'alto', true],
