@@ -3533,7 +3533,22 @@ function renderFichaJugador(el, apodo){
   });
   [1, 2, 3].forEach(pos => h += dato('Semanas nº ' + pos, _semPos[pos] || 0));
   // 08/12/2026: récords que encabeza hoy (lo de cada récord, en Miscelánea → Reinados).
-  if(typeof _recordsJugador === 'function') h += dato('Récords', _recordsJugador(apodo));
+  // 08/12/2026: al pulsar Récords se despliegan los récords que encabeza (con su marca).
+  if(typeof _recordsJugador === 'function'){
+    const _ol = _olimpoItems();
+    const _mios = Object.entries(_ol.recLideres).filter(([, js]) => js.includes(apodo));
+    const _fmtM = v => Number.isInteger(v) ? String(v) : v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
+    const _nR = _mios.length;
+    h += '<div' + (_nR ? ' onclick="var n=this.nextElementSibling;n.style.display=n.style.display===\'none\'?\'block\':\'none\'" style="cursor:pointer"' : '') + '>'
+      + dato('Récords', _nR + (_nR ? ' <span style="font-size:10px;color:#9ca3af">▾</span>' : '')) + '</div>';
+    if(_nR){
+      h += '<div style="display:none;padding:2px 0 6px">'
+        + _mios.map(([lbl, js]) => '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:2px 0;color:#374151">'
+          + '<span>' + lbl + (js.length > 1 ? ' <span style="color:#9ca3af">(empatado)</span>' : '') + '</span>'
+          + '<span style="font-weight:600;color:#1a1a1a">' + _fmtM(_ol.recValores[lbl][apodo]) + '</span></div>').join('')
+        + '</div>';
+    }
+  }
   h += '</div></div>';
 
   // Prime: el mejor HCP Global que ha llegado a tener en un cierre de domingo.
