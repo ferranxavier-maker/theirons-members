@@ -6154,12 +6154,26 @@ function _htmlPestanasInstrucciones(){
       'Prueba especial de una vez al año: 3 vueltas (54 hoyos) el mismo día. Gana el que más aguanta, el que menos golpes hace en las 3 vueltas. <b>Empate:</b> muerte súbita.' },
     { t: tabTxt('interclubs'), d:
       'La competición por equipos de la Federació, donde THE IRONS representa al club. Se juega a golpes reales con individuales y parejas; no todos los resultados puntúan (el peor individual y la peor pareja se descartan). '
-      + 'Solo juegan los jugadores de equipo. La alineación la propone el sistema según hándicap, rendimiento en ese campo, trainings, asistencia y adaptabilidad.' + ctxTxt('ic') },
+      + '<br><br><b>Alineación</b> (solo jugadores de equipo)<br>'
+      + '<b>1. Quién entra</b><br>'
+      + '· Primero, los que han ido a los trials.<br>'
+      + '· Si no llegan a 8, se completa con el resto.<br>'
+      + '<b>2. Nota (100)</b><br>'
+      + '· Previas por ir: <b>' + PESO_PREVIAS_ASIST + '</b> (0 trials = 0 · 1 = ' + String(PESO_PREVIAS_ASIST / TOPE_TRIALS).replace('.', ',') + ' · ' + TOPE_TRIALS + ' = ' + PESO_PREVIAS_ASIST + ')<br>'
+      + '· Previas, cómo jugaste: <b>' + PESO_PREVIAS_JUEGO + '</b><br>'
+      + '· Hándicap: <b>' + PESO_HCP_GLOBAL + '</b><br>'
+      + '· Compromiso (' + COMPROMISO_SEMANAS + ' semanas): <b>' + PESO_COMPROMISO + '</b><br>'
+      + '<b>3. Puestos</b><br>'
+      + '· Indis 1-3 · Pareja fuerte · 4º indi · Pareja débil.<br>'
+      + '· Sin trials no se puede ir de individual.' + ctxTxt('ic') },
     { t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
       + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
     { t: tabTxt('entrenamiento'), d:
-      'Vueltas de preparación en el campo de cada prueba de Interclubs. Además de contar para el hándicap, las visitas al campo pesan en la alineación: quien no lo ha entrenado no puede ir de individual.' + ctxTxt('ent') },
+      'Vueltas de preparación en el campo de cada prueba de Interclubs (los trials).<br>'
+      + '· Cuentan para el hándicap.<br>'
+      + '· Son las previas de la alineación: quien va entra antes que quien no va.<br>'
+      + '· Sin trials no se puede ir de individual.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos.' },
     { t: tabTxt('palmares'), d:
@@ -10597,6 +10611,16 @@ function apodoDesdeNombreIC(name){
 // Declarado a scope GLOBAL para que calcHandicapGlobal pueda mezclar las jornadas
 // de entrenamiento con las de RAW e IC al calcular el hándicap.
 const ENTRENAMIENTOS_DATA = [];
+// Convocatoria Interclubs: semanas que mira el factor Compromiso del Score Titular.
+const COMPROMISO_SEMANAS = 8;
+// Pesos del Score Titular (Capa 1), suman 100. Previas por ir = trials ÷ TOPE_TRIALS.
+const PESO_HCP_GLOBAL    = 30;
+const PESO_PREVIAS_ASIST = 25;
+const PESO_PREVIAS_JUEGO = 30;
+const PESO_COMPROMISO    = 15;
+const PESO_ADAPTABILIDAD = 0;
+const TOPE_TRIALS        = 2;
+
 
 // ═══════════════════════════════════════════════════════════════════════
 // RANKING — pendiente de alimentar por Capi
@@ -11275,11 +11299,10 @@ function _renderListaTorneos(el, DATOS, cfg){
   // Fórmula unificada: TODOS los jugadores compiten en el mismo ranking,
   // con o sin datos del campo. Los sin datos pierden los 40 pts del campo
   // (avg + visitas) y compiten solo por los 60 pts globales.
-  const PESO_HCP_GLOBAL    = 35;
-  const PESO_ASIST_6SEM    = 10;
-  const PESO_AVG_CAMPO     = 25;
-  const PESO_VISITAS       = 20;
-  const PESO_ADAPTABILIDAD = 10;
+  // 10/12/2026 (Capi): HCP 30 + Previas 55 (25 por ir + 30 por cómo jugó)
+  // + Compromiso 15 (Adaptabilidad 0, fuera de la nota). Previas por ir: trials ÷ TOPE_TRIALS
+  // (1 trial = la mitad, 2 = todo, 0 = nada).
+  // (constantes PESO_* y TOPE_TRIALS: globales, junto a COMPROMISO_SEMANAS)
   // Total Capa 1: 100 pts
 
   // Lista de entrenamientos. Se empuja al global ENTRENAMIENTOS_DATA para que
@@ -11731,7 +11754,7 @@ function _renderListaTorneos(el, DATOS, cfg){
   // (ENT + IC + Ranking) en los últimos 42 días.
   function calcAsist6Sem(jugador){
     const hoy = new Date();
-    const hace6sem = new Date(hoy.getTime() - 42 * 24 * 60 * 60 * 1000);
+    const hace6sem = new Date(hoy.getTime() - COMPROMISO_SEMANAS * 7 * 24 * 60 * 60 * 1000);
     let count = 0;
     // Entrenamientos
     if(typeof ENTRENAMIENTOS_DATA !== 'undefined'){
@@ -12022,7 +12045,7 @@ function _renderListaTorneos(el, DATOS, cfg){
     //    resultados siguen contando en el resto de la pestaña.
     const _convocables = ENT_JUGADORES.filter(j => fichadoIC(j));
     const crudos = _convocables.map(j => _calcDatosCrudos(entreno, j));
-    const tope = calcTopeVisitas(entreno, _convocables);
+    const tope = TOPE_TRIALS;
 
     // 2) Capa 1: Score Titular (unificado, 100 pts)
     //    35 hcp_global + 10 asist_6sem + 25 avg_campo + 20 visitas + 10 adaptabilidad
@@ -12037,16 +12060,17 @@ function _renderListaTorneos(el, DATOS, cfg){
       const sHcp = _normEquipo(hcps, c.hcpGlobal, true);   // menor delta = mejor
       const sAsist = _normEquipo(asists, c.asist6, false); // más actividad = mejor
       const sAvg = c.avgCampoRegresado !== null ? _normEquipo(avgs, c.avgCampoRegresado, true) : 0;
-      const sVis = tope > 0 ? Math.min(c.visitas, tope) / tope * 100 : 0;
+      const sVis = Math.min(c.visitas, TOPE_TRIALS) / TOPE_TRIALS * 100;
       const sAdapt = calcAdaptabilidadScore(c.camposDistintos);
       // Score Titular (Capa 1)
       const pHcp = sHcp * PESO_HCP_GLOBAL / 100;
-      const pAsi = sAsist * PESO_ASIST_6SEM / 100;
-      const pAvg = sAvg * PESO_AVG_CAMPO / 100;
-      const pVis = sVis * PESO_VISITAS / 100;
+      const pAsi = sAsist * PESO_COMPROMISO / 100;
+      const pAvg = sAvg * PESO_PREVIAS_JUEGO / 100;
+      const pVis = sVis * PESO_PREVIAS_ASIST / 100;
       const pAdapt = sAdapt * PESO_ADAPTABILIDAD / 100;
       const scoreTitularCrudo = pHcp + pAsi + pAvg + pVis + pAdapt;
-      const scoreTitular = Math.round(scoreTitularCrudo * compromiso.factor * 10) / 10;
+      // Sin lastre de compromiso: el compromiso ya suma como factor (10/12/2026).
+      const scoreTitular = Math.round(scoreTitularCrudo * 10) / 10;
 
       // Capa 2: Sub-scores rol
       //   subIndi = 50% sHcp + 50% sFloor + bonus_consistencia (±2.5 pts)
@@ -12116,9 +12140,9 @@ function _renderListaTorneos(el, DATOS, cfg){
           pAdapt:  Math.round(pAdapt * 10) / 10,
           puntos: [
             { key:'hcp_global',    peso:PESO_HCP_GLOBAL,    score100:Math.round(sHcp*10)/10,   puntos:Math.round(pHcp*10)/10 },
-            { key:'asist6',        peso:PESO_ASIST_6SEM,    score100:Math.round(sAsist*10)/10, puntos:Math.round(pAsi*10)/10 },
-            { key:'avg',           peso:PESO_AVG_CAMPO,     score100:Math.round(sAvg*10)/10,   puntos:Math.round(pAvg*10)/10 },
-            { key:'visitas',       peso:PESO_VISITAS,       score100:Math.round(sVis*10)/10,   puntos:Math.round(pVis*10)/10 },
+            { key:'visitas',       peso:PESO_PREVIAS_ASIST, score100:Math.round(sVis*10)/10,   puntos:Math.round(pVis*10)/10 },
+            { key:'avg',           peso:PESO_PREVIAS_JUEGO, score100:Math.round(sAvg*10)/10,   puntos:Math.round(pAvg*10)/10 },
+            { key:'asist6',        peso:PESO_COMPROMISO,    score100:Math.round(sAsist*10)/10, puntos:Math.round(pAsi*10)/10 },
             { key:'adaptabilidad', peso:PESO_ADAPTABILIDAD, score100:Math.round(sAdapt*10)/10, puntos:Math.round(pAdapt*10)/10 },
           ],
         },
@@ -12130,7 +12154,12 @@ function _renderListaTorneos(el, DATOS, cfg){
     const elegibles = datosJugadores.filter(p => !p.esBaja && !p.compromiso.banquilloAuto);
 
     // 4) Ordenar por scoreTitular → top 8 = titulares
-    const ordTitulares = [...elegibles].sort((a,b) => b.scoreTitular - a.scoreTitular);
+    // 10/12/2026 (Capi): primero los que han ido a algún trial; si no llegan a 8,
+    // se completa con los que no han ido. Dentro de cada grupo, por scoreTitular.
+    const ordTitulares = [
+      ...elegibles.filter(p => !p.sinDatosCampo).sort((a,b) => b.scoreTitular - a.scoreTitular),
+      ...elegibles.filter(p =>  p.sinDatosCampo).sort((a,b) => b.scoreTitular - a.scoreTitular),
+    ];
     const titulares = ordTitulares.slice(0, 8);
 
     // ════════════════════════════════════════════════════════════════════════
@@ -12277,7 +12306,7 @@ function _renderListaTorneos(el, DATOS, cfg){
       if(p.sinDatosCampo){
         const hcpStr = (b.hcpGlobal === null || b.hcpGlobal === undefined) ? '—' : fmtSign(b.hcpGlobal);
         const sigmaStr = (p.compromiso && p.compromiso.partidas !== undefined)
-          ? `📅 ${b.asist6 || 0} en 6 sem` : `📅 ${b.asist6 || 0} en 6 sem`;
+          ? `📅 ${b.asist6 || 0} en ${COMPROMISO_SEMANAS} sem` : `📅 ${b.asist6 || 0} en ${COMPROMISO_SEMANAS} sem`;
         const popData = JSON.stringify({
           tipo: 'normal',
           jugador: p.jugador,
@@ -12833,9 +12862,9 @@ function _renderListaTorneos(el, DATOS, cfg){
   // Renderiza una mini-tabla con el desglose de puntos aportados por cada señal
   // a un score (INDI o PAREJA). `puntos` es la lista [{key, peso, score100, puntos}].
   const SIGNAL_LABELS = {
-    avg:'🎯 Avg-campo', asist:'⏱️ Asistencia', floor:'🛡️ Floor',
+    avg:'🎯 Previas (juego)', asist:'⏱️ Asistencia', floor:'🛡️ Floor',
     bir:'🐦 Birdies/ronda', hcp_global:'🌐 HCP exponencial', hist:'🏆 Hist IC',
-    asist6:'📅 Asist 6 sem', visitas:'⏱️ Visitas',
+    asist6:'📅 Compromiso ' + COMPROMISO_SEMANAS + ' sem', visitas:'🎯 Previas (asistencia)',
   };
   function renderPuntosBreakdown(titulo, puntos, scoreTotal){
     if(!Array.isArray(puntos) || puntos.length === 0) return '';
@@ -12889,10 +12918,10 @@ function _renderListaTorneos(el, DATOS, cfg){
       <div style="margin-top:6px;padding-top:5px;border-top:1px solid #ece6c8">
         <div style="font-weight:600;color:#9a3412;font-size:11px;margin-bottom:3px">📊 Datos del jugador</div>
         <div class="pop-row"><span class="pop-label">🌐 HCP exponencial</span><span class="pop-value">${data.hcpGlobal}</span></div>
-        <div class="pop-row"><span class="pop-label">📅 Asist 6 sem</span><span class="pop-value">${data.asist6} partidos</span></div>
+        <div class="pop-row"><span class="pop-label">📅 Compromiso ${COMPROMISO_SEMANAS} sem</span><span class="pop-value">${data.asist6} partidos</span></div>
         ${!sinDatos ? `
-        <div class="pop-row"><span class="pop-label">🎯 Avg campo</span><span class="pop-value">${data.avgDeltaCrudo}</span></div>
-        <div class="pop-row" style="font-size:10px;color:#888"><span class="pop-label">↳ HCP regresivo (avg + HCP exp)</span><span class="pop-value">${data.avgDelta}</span></div>
+        <div class="pop-row"><span class="pop-label">🎯 Previas</span><span class="pop-value">${data.avgDeltaCrudo}</span></div>
+        <div class="pop-row" style="font-size:10px;color:#888"><span class="pop-label">↳ HCP regresivo (previas + HCP exp)</span><span class="pop-value">${data.avgDelta}</span></div>
         <div class="pop-row"><span class="pop-label">⏱️ Visitas</span><span class="pop-value">${visStr}</span></div>
         <div class="pop-row"><span class="pop-label">🛡️ Floor campo</span><span class="pop-value">${data.floorDelta}</span></div>
         <div class="pop-row"><span class="pop-label">🐦 Birdies/ronda campo</span><span class="pop-value">${data.birdiesRonda}</span></div>` : ''}
