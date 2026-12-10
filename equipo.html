@@ -6205,7 +6205,7 @@ function _htmlPestanasInstrucciones(){
       + '· Trials por ir: <b>' + PESO_PREVIAS_ASIST + '</b> (0 trials = 0 · 1 = ' + String(PESO_PREVIAS_ASIST / TOPE_TRIALS).replace('.', ',') + ' · ' + TOPE_TRIALS + ' = ' + PESO_PREVIAS_ASIST + ')<br>'
       + '· Trials, cómo jugaste: <b>' + PESO_PREVIAS_JUEGO + '</b><br>'
       + '· HCP exponencial: <b>' + PESO_HCP_GLOBAL + '</b><br>'
-      + '· Compromiso (' + COMPROMISO_SEMANAS + ' semanas): <b>' + PESO_COMPROMISO + '</b><br>'
+      + '· Compromiso: <b>' + PESO_COMPROMISO + '</b>, en función de tu asistencia de las ' + COMPROMISO_SEMANAS + ' últimas semanas<br>'
       + '<b>3. Puestos</b><br>'
       + '· Indis 1-3 · Pareja fuerte · 4º indi · Pareja débil.<br>'
       + '· Sin trials no se puede ir de individual.' + ctxTxt('ic') },
@@ -6223,10 +6223,12 @@ function _htmlPestanasInstrucciones(){
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
       + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
     { t: tabTxt('entrenamiento'), d:
-      'Vueltas de preparación en el campo de cada prueba de Interclubs (los trials).<br>'
-      + '· Cuentan para el hándicap.<br>'
+      'Dos tipos de entrenamiento. Los dos cuentan para el hándicap y para el Compromiso de la alineación.<br><br>'
+      + '<b>Trials</b>: ' + TOPE_TRIALS + ' en el campo de cada prueba de Interclubs, en las semanas de antes y el mismo día de la semana que la prueba.<br>'
       + '· Son la base de la alineación: quien va entra antes que quien no va.<br>'
-      + '· Sin trials no se puede ir de individual.' + ctxTxt('ent') },
+      + '· Sin trials no se puede ir de individual.<br><br>'
+      + '<b>Entrenamientos libres</b>: en cualquier campo, sin selección.<br>'
+      + '· No cuentan como trials para la alineación.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos.' },
     { t: tabTxt('palmares'), d:
@@ -6449,7 +6451,7 @@ function _calFechasMensual(e){
 // Citas sueltas en una fecha concreta. `txt` (opcional) = rótulo corto bajo el icono.
 // Sin `src` (no es una competición) se indica el `icon` directamente.
 const CAL_PUNTUALES = [
-  // Pretemporada 2026: entrenos libres y Ranking de parejas programados.
+  // Pretemporada 2026: entrenamientos libres y Ranking de parejas programados.
   // Lo ya jugado de esa competición ese día tapa lo programado.
   { fecha:'2026-10-28', src:'ent', txt:'ROC 3' },
   { fecha:'2026-11-01', src:'rkg', txt:'Parejas · Teià' },
@@ -11810,44 +11812,55 @@ function _renderListaTorneos(el, DATOS, cfg){
   //                   (combinado = 50% campo + 50% global)
   //   · Top 4 sub-INDI → Indis. De los 4 restantes → Parejas.
 
-  // Asistencia 6 semanas: nº de partidos jugados en cualquier contexto
-  // (ENT + IC + Ranking) en los últimos 42 días.
-  function calcAsist6Sem(jugador){
+  // Partidas de un jugador entre `desde` y hoy en TODAS las competiciones:
+  // lo que recoge _recopilarActuacionesGlobal (Liga, Series, Copa, Ranking,
+  // Training e Interclubs individual) más las parejas de Interclubs. Lo usa el
+  // Compromiso: mide con qué frecuencia viene a jugar cada uno.
+  function partidasDesde(jugador, desde){
     const hoy = new Date();
-    const hace6sem = new Date(hoy.getTime() - COMPROMISO_SEMANAS * 7 * 24 * 60 * 60 * 1000);
-    let count = 0;
-    // Entrenamientos
-    if(typeof ENTRENAMIENTOS_DATA !== 'undefined'){
-      ENTRENAMIENTOS_DATA.forEach(ent => ent.jornadas.forEach(jr => {
-        if(!ent.hm[`${jr.j}_${jugador}`]) return;
-        const [d,mo,y] = jr.fecha.split('/');
-        if(new Date(+y, +mo-1, +d) >= hace6sem) count++;
+    let n = (_recopilarActuacionesGlobal(jugador) || []).filter(a => a.fecha >= desde && a.fecha <= hoy).length;
+    if(typeof IC_DATA !== 'undefined'){
+      Object.values(IC_DATA).forEach(yd => (yd.pruebas || []).forEach(p => {
+        if(!p.fecha || p.total === null) return;
+        const [d,mo,y] = p.fecha.split('/');
+        const f = new Date(+y, +mo-1, +d);
+        if(f < desde || f > hoy) return;
+        [p.par1, p.par2].filter(Boolean).forEach(pr => {
+          if([pr[0], pr[1]].some(x => apodoDesdeNombreIC(x) === jugador)) n++;
+        });
       }));
     }
-    // IC
+    return n;
+  }
+
+  // Días distintos con partida entre `desde` y hoy, en cualquier competición
+  // (Interclubs con parejas incluido). Con jugador: los días que jugó él; sin
+  // jugador: los días en que jugó el club (jornadas posibles).
+  function diasJugadosDesde(jugador, desde){
+    const hoy = new Date();
+    const dias = new Set();
+    const key = f => f.getFullYear() + '-' + (f.getMonth() + 1) + '-' + f.getDate();
+    (_recopilarActuacionesGlobal(jugador || undefined) || []).forEach(a => {
+      if(a.fecha >= desde && a.fecha <= hoy) dias.add(key(a.fecha));
+    });
     if(typeof IC_DATA !== 'undefined'){
-      Object.values(IC_DATA).forEach(yd => {
-        if(!yd.pruebas) return;
-        yd.pruebas.forEach(p => {
-          if(!p.fecha || p.total === null) return;
-          const [d,mo,y] = p.fecha.split('/');
-          if(new Date(+y, +mo-1, +d) < hace6sem) return;
-          const indis = [];
-          if(p.ind1) indis.push({n:p.ind1[0]}, {n:p.ind1[2]});
-          if(p.ind2) indis.push({n:p.ind2[0]}, {n:p.ind2[2]});
-          if(indis.some(x => apodoDesdeNombreIC(x.n) === jugador)) count++;
-        });
-      });
+      Object.values(IC_DATA).forEach(yd => (yd.pruebas || []).forEach(p => {
+        if(!p.fecha || p.total === null) return;
+        const [d,mo,y] = p.fecha.split('/');
+        const f = new Date(+y, +mo-1, +d);
+        if(f < desde || f > hoy) return;
+        const juega = !jugador || [p.par1, p.par2].filter(Boolean)
+          .some(pr => [pr[0], pr[1]].some(x => apodoDesdeNombreIC(x) === jugador));
+        if(juega) dias.add(key(f));
+      }));
     }
-    // Ranking
-    if(typeof RANKING_DATA !== 'undefined'){
-      RANKING_DATA.forEach(r => {
-        if(!r.fecha || !(r.hm && r.hm[jugador])) return;
-        const [d,mo,y] = r.fecha.split('/');
-        if(new Date(+y, +mo-1, +d) >= hace6sem) count++;
-      });
-    }
-    return count;
+    return dias.size;
+  }
+  const compromisoDesde = () => new Date(Date.now() - COMPROMISO_SEMANAS * 7 * 24 * 60 * 60 * 1000);
+
+  // Compromiso: días que ha jugado en las COMPROMISO_SEMANAS últimas semanas.
+  function calcAsist6Sem(jugador){
+    return diasJugadosDesde(jugador, compromisoDesde());
   }
 
   // Visitas del jugador a este campo del entreno.
@@ -12041,18 +12054,8 @@ function _renderListaTorneos(el, DATOS, cfg){
     const partidasPorJugador = {};
     ENT_JUGADORES.forEach(j => partidasPorJugador[j] = 0);
 
-    // Entrenamientos (todos los bloques)
-    if(typeof ENTRENAMIENTOS_DATA !== 'undefined' && Array.isArray(ENTRENAMIENTOS_DATA)){
-      ENTRENAMIENTOS_DATA.forEach(ent => {
-        ent.jornadas.forEach(jr => {
-          const f = _parseFecha(jr.fecha);
-          if(!f || f < desde || f > hoy) return;
-          ENT_JUGADORES.forEach(jug => {
-            if(ent.hm[`${jr.j}_${jug}`] !== undefined) partidasPorJugador[jug]++;
-          });
-        });
-      });
-    }
+    // Todas las competiciones, no solo entrenamientos.
+    ENT_JUGADORES.forEach(jug => { partidasPorJugador[jug] = partidasDesde(jug, desde); });
     const totales = Object.values(partidasPorJugador);
     const media = totales.reduce((s,v) => s+v, 0) / totales.length;
     return { partidasPorJugador, media };
@@ -12111,6 +12114,7 @@ function _renderListaTorneos(el, DATOS, cfg){
     //    35 hcp_global + 10 asist_6sem + 25 avg_campo + 20 visitas + 10 adaptabilidad
     const hcps = crudos.map(c => c.hcpGlobal);
     const asists = crudos.map(c => c.asist6);
+    const jornadasPosibles = diasJugadosDesde(null, compromisoDesde());
     const avgs = crudos.map(c => c.avgCampoRegresado);
 
     const datosJugadores = crudos.map(c => {
@@ -12118,7 +12122,9 @@ function _renderListaTorneos(el, DATOS, cfg){
       const esBaja = bajasSet.has(c.jugador);
       // Normalización (relativa al equipo)
       const sHcp = _normEquipo(hcps, c.hcpGlobal, true);   // menor delta = mejor
-      const sAsist = _normEquipo(asists, c.asist6, false); // más actividad = mejor
+      // Compromiso (10/12/2026, Capi): proporcional a la asistencia. Jugar todas las
+      // jornadas del club en las COMPROMISO_SEMANAS últimas semanas = 100; ninguna = 0.
+      const sAsist = jornadasPosibles > 0 ? 100 * Math.min(c.asist6, jornadasPosibles) / jornadasPosibles : 0;
       const sAvg = c.avgCampoRegresado !== null ? _normEquipo(avgs, c.avgCampoRegresado, true) : 0;
       const sVis = Math.min(c.visitas, TOPE_TRIALS) / TOPE_TRIALS * 100;
       const sAdapt = calcAdaptabilidadScore(c.camposDistintos);
@@ -12763,7 +12769,7 @@ function _renderListaTorneos(el, DATOS, cfg){
   const esLibre = (e) => e && e.tipo === 'libre';
   const ENT_TIPOS = [
     { id:'trial', label:'Trials', grupo:'🎯 Trials',               vacio:'Aún no hay trials.' },
-    { id:'libre', label:'Libres', grupo:'🏋️ Trainings libres', vacio:'Aún no hay trainings libres.' },
+    { id:'libre', label:'Entrenamientos libres', grupo:'🏋️ Entrenamientos libres', vacio:'Aún no hay entrenamientos libres.' },
   ];
   // Desde la temporada en que arranca el club (CARRERA_INICIO, 2027), cada
   // temporada lleva siempre dos desplegables: Trials y Entrenamientos libres,
@@ -12978,7 +12984,7 @@ function _renderListaTorneos(el, DATOS, cfg){
       <div style="margin-top:6px;padding-top:5px;border-top:1px solid #ece6c8">
         <div style="font-weight:600;color:#9a3412;font-size:11px;margin-bottom:3px">📊 Datos del jugador</div>
         <div class="pop-row"><span class="pop-label">🌐 HCP exponencial</span><span class="pop-value">${data.hcpGlobal}</span></div>
-        <div class="pop-row"><span class="pop-label">📅 Compromiso ${COMPROMISO_SEMANAS} sem</span><span class="pop-value">${data.asist6} partidos</span></div>
+        <div class="pop-row"><span class="pop-label">📅 Compromiso ${COMPROMISO_SEMANAS} sem</span><span class="pop-value">${data.asist6} jornadas</span></div>
         ${!sinDatos ? `
         <div class="pop-row"><span class="pop-label">🎯 Trials</span><span class="pop-value">${data.avgDeltaCrudo}</span></div>
         <div class="pop-row" style="font-size:10px;color:#888"><span class="pop-label">↳ HCP regresivo (trials + HCP exp)</span><span class="pop-value">${data.avgDelta}</span></div>
