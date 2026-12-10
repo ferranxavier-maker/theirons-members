@@ -6148,7 +6148,7 @@ function _htmlPestanasInstrucciones(){
       'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
       + 'Dentro tienes: ' + subTabs.join(' · ') + '. '
       + 'Arriba, con la foto de cada domingo a las 23:59 (desde el 01/01/2027): el <b>nº 1 actual</b>, el <b>histórico</b> de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), '
-      + '<b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º) y los <b>' + ICONO_LAUREL + ' puntos leyenda</b>. '
+      + 'y las <b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º). '
       + 'En <b>Versus</b>, además de los duelos, el <b>cara a cara en números</b>: juego, palmarés y récords de toda la trayectoria de cada uno; en verde, el que manda en cada apartado.' },
     { t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
         const pts = id => String(Math.round(_goatPuntosTitulo(id) * 100) / 100).replace('.', ',');
@@ -6171,7 +6171,7 @@ function _htmlPestanasInstrucciones(){
           + '<i>Son los puntos de la Iron Race de esa semana divididos entre ' + R[0] + ', así que ser nº 1 vale 1 punto.</i><br>'
           + '<b>4. Partidos</b> ⛳ · <b>' + String(GOAT_POR_PARTIDO).replace('.', ',') + '</b> por cada partido jugado, de cualquier competición; en ' + GOAT_PARTIDO_DOBLE.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k).join(' e ') + ' (cada vuelta) vale el doble, <b>' + String(GOAT_POR_PARTIDO * 2).replace('.', ',') + '</b>.<br>'
           + '<b>5. Birdies</b> 🐦 · <b>' + String(GOAT_POR_BIRDIE).replace('.', ',') + '</b> por cada birdie y <b>' + String(GOAT_POR_HIO).replace('.', ',') + '</b> por cada hole in one, en cualquier competición menos Interclubs.<br>'
-          + 'Se ven los 3 primeros en la cabecera del Hándicap G, con dos decimales.'; })() },
+          + 'Se ven en Records → El Olimpo → Soy Leyenda: pulsando la tarjeta salen todos los jugadores con sus puntos, y pulsando cada jugador, de dónde salen.'; })() },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
       + 'Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. '
@@ -6240,7 +6240,7 @@ function _htmlPestanasInstrucciones(){
       + 'Tarjetas (8): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate.<br>'
       + 'En la ficha de cada jugador, <b>Récords</b>: cuántos récords de la lista de abajo encabeza hoy (empate en cabeza = cuenta para todos los empatados). Los reinados de cada récord (quién lo ha tenido y cuántos días) están en Miscelánea → Reinados.<br>'
       + '<br><b>Los ' + 19 + ' récords</b>:<br>'
-      + '1. Puntos leyenda (pestaña Global)<br>'
+      + '1. Puntos leyenda (El Olimpo → Soy Leyenda)<br>'
       + '2. Majors (Palmarés)<br>'
       + '3. Títulos (Palmarés)<br>'
       + '4. Semanas nº 1 del HCP Global<br>'
@@ -7148,42 +7148,8 @@ function renderHandicapGlobal(el){
     }
     h += '</div>';
 
-    // PUNTOS LEYENDA: los 3 primeros (y los empatados con el 3º)
-    {
-      const _goat = calcGoat();
-      const _gVis = _goat.filter((p,i) => i < 3 || Math.abs(p.total - _goat[2].total) < 1e-9);
-      const f2 = v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
-      h += `<div style="margin:0 12px 14px"><div style="font-weight:500;color:#555;margin:8px 0 6px;font-size:12px"><span style="color:#1e3a8a">${ICONO_LAUREL} PUNTOS LEYENDA</span></div>`;
-      if(!_gVis.length){
-        h += `<div style="font-size:11px;color:#9ca3af;padding:6px 0">Aún nadie tiene puntos leyenda.</div>`;
-      } else {
-        h += `<div style="display:flex;align-items:center;gap:8px;padding:2px 10px 4px;font-size:10px;color:#9ca3af;font-weight:600">
-          <div style="width:22px;flex-shrink:0"></div>
-          <div style="flex:1"></div>
-          <div style="width:52px;text-align:center" title="Trofeos">🏆</div>
-          <div style="width:52px;text-align:center" title="Jornadas">⚔️</div>
-          <div style="width:52px;text-align:center" title="Iron Race">🏁</div>
-          <div style="width:52px;text-align:center" title="Partidos jugados">⛳</div>
-          <div style="width:52px;text-align:center" title="Birdies y hole in ones">🐦</div>
-          <div style="width:58px;text-align:right">PUNTOS</div>
-        </div>`;
-        _gVis.forEach((p, i) => {
-          const c = COLORS[p.jugador] || '#eee';
-          const dim = (v) => v > 0 ? '#374151' : '#d1d5db';
-          h += `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;margin-bottom:3px;border:1px solid #e5e7eb;font-size:12px">
-            <div style="width:22px;height:22px;border-radius:5px;background:${c};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#333;flex-shrink:0">${p.jugador.slice(0,3)}</div>
-            <div style="flex:1;font-weight:500">${i === 0 ? ICONO_LAUREL + ' ' : ''}${p.jugador}</div>
-            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.trofeos)}">${f2(p.trofeos)}</div>
-            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.jornadas)}">${f2(p.jornadas)}</div>
-            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.race)}">${f2(p.race)}</div>
-            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.partidos)}">${f2(p.partidos)}</div>
-            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.birdies)}">${f2(p.birdies)}</div>
-            <div style="width:58px;text-align:right;font-weight:700;color:#8A6A4E">${f2(p.total)}</div>
-          </div>`;
-        });
-      }
-      h += '</div>';
-    }
+    // 10/12/2026 (Capi): los puntos leyenda ya no van aquí; están en Records →
+    // El Olimpo → Soy Leyenda (al pulsar, todos los jugadores).
 
     // Popup: podio semana a semana
     const _fmtFechaTop3 = (ts) => {
@@ -8965,8 +8931,14 @@ function _olimpoItems(){
       ['Immaculate', _max(j => _recInmaculadas(j).length)],   // 07/12/2026: antes Los Inmaculados de Records
     ];
     const _goatTot = {}; calcGoat().forEach(g => { _goatTot[g.jugador] = g.total; });
+    // 10/12/2026 (Capi): al pulsar Soy Leyenda salen TODOS los jugadores del equipo
+    // con sus puntos (también los que tienen 0), no solo los 5 primeros.
+    const _soyLeyenda = _max(j => _goatTot[j]);
+    _soyLeyenda.top5 = PLAYERS.map(j => ({ j, v: _goatTot[j] || 0 }))
+      .sort((a,b) => b.v - a.v || a.j.localeCompare(b.j))
+      .map((x, _, arr) => ({ ...x, pos: 1 + arr.filter(o => o.v > x.v).length }));
     _items.unshift(['Soy Leyenda',   // 07/12/2026: antes «Más puntos leyenda»
-                     _max(j => _goatTot[j]), v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
+                     _soyLeyenda, v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
     // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
     // 19 récords. Empate en cabeza = el récord cuenta para todos los empatados.
     {
@@ -9084,7 +9056,13 @@ function _htmlOlimpo(){
     const _fk = _calcFucker();
     const _det = {
       // 07/12/2026: `cab` = breve descripción que sale arriba al pulsar la tarjeta.
-      'Soy Leyenda':  { cab: 'Más puntos leyenda de toda la historia: la leyenda de THE IRONS GOLF CLUB.' },
+      'Soy Leyenda':  { cab: 'Más puntos leyenda de toda la historia: la leyenda de THE IRONS GOLF CLUB. Pulsa un jugador para ver de dónde salen sus puntos.',
+        filas: j => {
+          const g = calcGoat().find(x => x.jugador === j) || {};
+          const f2 = v => (v || 0).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 });
+          return ['🏆 Trofeos: ' + f2(g.trofeos), '⚔️ Jornadas: ' + f2(g.jornadas), '🏁 Iron Race: ' + f2(g.race),
+                  '⛳ Partidos: ' + f2(g.partidos), '🐦 Birdies: ' + f2(g.birdies)];
+        } },
       'Más majors':   { cab: 'Más majors ganados: Iron Race, Liga, Series y Copa.' },
       'Más títulos':  { cab: 'Más títulos del Palmarés, de cualquier competición.' },
       'Semanas nº1':  { cab: 'Más semanas como nº 1 del HCP Global (foto de cada domingo).' },
