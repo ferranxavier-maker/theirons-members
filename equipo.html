@@ -1533,6 +1533,11 @@ const RECORRIDO_DEF   = 'FCPP';
 
 // Ventana móvil para medias, HCP y clasificaciones de "mejor N".
 const VENTANA    = 10;
+// Peso del HCP exponencial: cada vuelta pesa α veces la siguiente, más reciente.
+// Fuente única para la convocatoria, la σ y el HCP regresivo.
+const ALPHA_HCP_EXP = 0.7;
+// HCP regresivo: el HCP exponencial cuenta como REGRESION_K vueltas imaginarias en el campo.
+const REGRESION_K = 3;
 // Del HCP se descartan, dentro de la ventana, las DESCARTES_HCP mejores y las
 // DESCARTES_HCP peores actuaciones (delta efectivo). Desde el 29/10/2026 = 0:
 // media aritmética de las VENTANA últimas, sin descartes.
@@ -5991,7 +5996,7 @@ function calcHandicapGlobal(jugador, fechaCorte, forzarMediaParcial, alphaWeight
   let sigma = null;
   const minSigma = forzarMediaParcial ? 4 : VENTANA;
   if(used.length >= minSigma){
-    const ALPHA_SIGMA = 0.7;
+    const ALPHA_SIGMA = ALPHA_HCP_EXP;
     let sumW = 0, sumW2 = 0, sumP = 0;
     used.forEach((a, i) => {
       const w = Math.pow(ALPHA_SIGMA, i);
@@ -6197,20 +6202,30 @@ function _htmlPestanasInstrucciones(){
       + '· Primero, los que han ido a los trials.<br>'
       + '· Si no llegan a 8, se completa con el resto.<br>'
       + '<b>2. 100 puntos a repartir</b><br>'
-      + '· Previas por ir: <b>' + PESO_PREVIAS_ASIST + '</b> (0 trials = 0 · 1 = ' + String(PESO_PREVIAS_ASIST / TOPE_TRIALS).replace('.', ',') + ' · ' + TOPE_TRIALS + ' = ' + PESO_PREVIAS_ASIST + ')<br>'
-      + '· Previas, cómo jugaste: <b>' + PESO_PREVIAS_JUEGO + '</b><br>'
-      + '· Hándicap: <b>' + PESO_HCP_GLOBAL + '</b><br>'
+      + '· Trials por ir: <b>' + PESO_PREVIAS_ASIST + '</b> (0 trials = 0 · 1 = ' + String(PESO_PREVIAS_ASIST / TOPE_TRIALS).replace('.', ',') + ' · ' + TOPE_TRIALS + ' = ' + PESO_PREVIAS_ASIST + ')<br>'
+      + '· Trials, cómo jugaste: <b>' + PESO_PREVIAS_JUEGO + '</b><br>'
+      + '· HCP exponencial: <b>' + PESO_HCP_GLOBAL + '</b><br>'
       + '· Compromiso (' + COMPROMISO_SEMANAS + ' semanas): <b>' + PESO_COMPROMISO + '</b><br>'
       + '<b>3. Puestos</b><br>'
       + '· Indis 1-3 · Pareja fuerte · 4º indi · Pareja débil.<br>'
       + '· Sin trials no se puede ir de individual.' + ctxTxt('ic') },
+    { t: 'Los hándicaps', d:
+      'La app trabaja con tres hándicaps.<br><br>'
+      + '<b>1. Hándicap global</b> (el de la tabla). Media normal de tus ' + VENTANA + ' últimas vueltas, con los ajustes de campo y de contexto, la oxidación y el premio de adaptabilidad. Es el oficial: el de la tabla, la Iron Race y las semanas nº 1.<br><br>'
+      + '<b>2. HCP exponencial</b>. Las mismas ' + VENTANA + ' vueltas y los mismos ajustes, pero <b>no es una media normal</b>: cada vuelta pesa un ' + Math.round((1 - ALPHA_HCP_EXP) * 100) + ' % menos que la siguiente, más reciente (la última pesa 1; la anterior, ' + String(ALPHA_HCP_EXP).replace('.', ',') + '; la de antes, ' + String(Math.round(ALPHA_HCP_EXP * ALPHA_HCP_EXP * 100) / 100).replace('.', ',') + '…). '
+      + 'Así, la vuelta más reciente pesa unas <b>' + Math.round(1 / Math.pow(ALPHA_HCP_EXP, VENTANA - 1)) + ' veces más</b> que la más antigua. Refleja cómo estás jugando ahora, no hace dos meses. '
+      + 'Se usa en la alineación de Interclubs (HCP exponencial, <b>' + PESO_HCP_GLOBAL + '</b> puntos) y para calcular el regresivo. No sale en la tabla.<br><br>'
+      + '<b>3. HCP regresivo</b>. Tu media en los trials de esa prueba, corregida hacia tu HCP exponencial cuando has jugado pocas: '
+      + '(trials jugados × media en trials + ' + REGRESION_K + ' × HCP exponencial) ÷ (trials jugados + ' + REGRESION_K + '). '
+      + 'Es como si el HCP exponencial contara como <b>' + REGRESION_K + ' vueltas imaginarias</b> en ese campo: con menos de ' + REGRESION_K + ' trials pesa más el exponencial; con muchas, manda lo que hiciste en el campo. Así un trial de suerte o de desastre no decide solo. '
+      + 'Se usa en «Trials, cómo jugaste» (<b>' + PESO_PREVIAS_JUEGO + '</b> puntos) y para elegir los 3 indis. Si no tienes HCP exponencial, cuenta tu media en los trials tal cual.' },
     { t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
       + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
     { t: tabTxt('entrenamiento'), d:
       'Vueltas de preparación en el campo de cada prueba de Interclubs (los trials).<br>'
       + '· Cuentan para el hándicap.<br>'
-      + '· Son las previas de la alineación: quien va entra antes que quien no va.<br>'
+      + '· Son la base de la alineación: quien va entra antes que quien no va.<br>'
       + '· Sin trials no se puede ir de individual.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos.' },
@@ -6645,7 +6660,7 @@ function renderInstrucciones(el){
   h += '<div>🎪 <b>Carpa</b> · σ 5–7 · frágil, se mueve con el viento</div>';
   h += '<div>📦 <b>Caja</b> · σ ≥ 7 · muy irregular, cualquier ráfaga la tumba</div>';
   h += '</div>';
-  h += '<div style="font-size:10px;color:#888;margin-top:6px;line-height:1.4">σ = desviación típica del resultado efectivo (con ajustes de campo y contexto) sobre las ' + VENTANA + ' últimas, ponderada α=0.7: lo reciente pesa mucho más. Sólo se calcula con n≥' + VENTANA + ' partidas. Aparece en la esquina superior izquierda de la card y en 🎰 El Metrónomo (Miscelánea).</div>';
+  h += '<div style="font-size:10px;color:#888;margin-top:6px;line-height:1.4">σ = desviación típica del resultado efectivo (con ajustes de campo y contexto) sobre las ' + VENTANA + ' últimas, ponderada α=' + String(ALPHA_HCP_EXP).replace('.', ',') + ': lo reciente pesa mucho más. Sólo se calcula con n≥' + VENTANA + ' partidas. Aparece en la esquina superior izquierda de la card y en 🎰 El Metrónomo (Miscelánea).</div>';
   h += '</div>';
 
   // Bloque 2 — flechas de tendencia
@@ -8397,7 +8412,7 @@ function renderMiscelania(el){
     +'<span style="font-weight:400;font-size:10px;color:#aaa">· desviación típica · últimas '+VENTANA+' vueltas</span>'
     +'</div>';
   h += '<div style="font-size:10px;color:#aaa;margin-bottom:8px">'
-    +'Sobre el resultado efectivo (con ajustes de campo y contexto) y ponderado α=0.7: lo reciente pesa mucho más · misma σ que el refugio del HCP Global</div>';
+    +'Sobre el resultado efectivo (con ajustes de campo y contexto) y ponderado α=' + String(ALPHA_HCP_EXP).replace('.', ',') + ': lo reciente pesa mucho más · misma σ que el refugio del HCP Global</div>';
 
   dispData.forEach((p,i) => {
     const peor = (i === 0 && !p.pocos);
@@ -10659,7 +10674,7 @@ function apodoDesdeNombreIC(name){
 const ENTRENAMIENTOS_DATA = [];
 // Convocatoria Interclubs: semanas que mira el factor Compromiso del Score Titular.
 const COMPROMISO_SEMANAS = 8;
-// Pesos del Score Titular (Capa 1), suman 100. Previas por ir = trials ÷ TOPE_TRIALS.
+// Pesos del Score Titular (Capa 1), suman 100. Trials por ir = trials ÷ TOPE_TRIALS.
 const PESO_HCP_GLOBAL    = 30;
 const PESO_PREVIAS_ASIST = 25;
 const PESO_PREVIAS_JUEGO = 30;
@@ -11345,8 +11360,8 @@ function _renderListaTorneos(el, DATOS, cfg){
   // Fórmula unificada: TODOS los jugadores compiten en el mismo ranking,
   // con o sin datos del campo. Los sin datos pierden los 40 pts del campo
   // (avg + visitas) y compiten solo por los 60 pts globales.
-  // 10/12/2026 (Capi): HCP 30 + Previas 55 (25 por ir + 30 por cómo jugó)
-  // + Compromiso 15 (Adaptabilidad 0, fuera de la nota). Previas por ir: trials ÷ TOPE_TRIALS
+  // 10/12/2026 (Capi): HCP 30 + Trials 55 (25 por ir + 30 por cómo jugó)
+  // + Compromiso 15 (Adaptabilidad 0, fuera de la nota). Trials por ir: trials ÷ TOPE_TRIALS
   // (1 trial = la mitad, 2 = todo, 0 = nada).
   // (constantes PESO_* y TOPE_TRIALS: globales, junto a COMPROMISO_SEMANAS)
   // Total Capa 1: 100 pts
@@ -11635,8 +11650,7 @@ function _renderListaTorneos(el, DATOS, cfg){
   //
   //    Si el jugador no tiene HCP exponencial calculable, devolvemos el avg-campo
   //    crudo (sin regresión), porque no hay "prior" con el que mezclar.
-  const REGRESION_K = 3;
-  const ALPHA_REGRESION = 0.7;  // mismo α que la convocatoria (HCP exponencial)
+  const ALPHA_REGRESION = ALPHA_HCP_EXP;  // mismo α que la convocatoria (HCP exponencial)
   function calcAvgCampoDelta(entreno, jugador){
     const s = statsJugador(entreno, jugador);
     if(s.delta === null || s.n === 0) return null;
@@ -11970,7 +11984,7 @@ function _renderListaTorneos(el, DATOS, cfg){
     // HCP usado SOLO para convocatoria — ponderado exponencial agresivo (α=0.7):
     // las actuaciones más recientes pesan mucho más que las antiguas. NO afecta al
     // HCP Global público, que sigue siendo media simple.
-    const ALPHA_CONVOCATORIA = 0.7;
+    const ALPHA_CONVOCATORIA = ALPHA_HCP_EXP;
     const usaFallback = Array.isArray(entreno.hcpFallbackMedia) && entreno.hcpFallbackMedia.includes(jugador);
     let hg;
     if(typeof calcHandicapGlobal === 'function'){
@@ -12908,9 +12922,9 @@ function _renderListaTorneos(el, DATOS, cfg){
   // Renderiza una mini-tabla con el desglose de puntos aportados por cada señal
   // a un score (INDI o PAREJA). `puntos` es la lista [{key, peso, score100, puntos}].
   const SIGNAL_LABELS = {
-    avg:'🎯 Previas (juego)', asist:'⏱️ Asistencia', floor:'🛡️ Floor',
+    avg:'🎯 Trials (juego)', asist:'⏱️ Asistencia', floor:'🛡️ Floor',
     bir:'🐦 Birdies/ronda', hcp_global:'🌐 HCP exponencial', hist:'🏆 Hist IC',
-    asist6:'📅 Compromiso ' + COMPROMISO_SEMANAS + ' sem', visitas:'🎯 Previas (asistencia)',
+    asist6:'📅 Compromiso ' + COMPROMISO_SEMANAS + ' sem', visitas:'🎯 Trials (asistencia)',
   };
   function renderPuntosBreakdown(titulo, puntos, scoreTotal){
     if(!Array.isArray(puntos) || puntos.length === 0) return '';
@@ -12966,8 +12980,8 @@ function _renderListaTorneos(el, DATOS, cfg){
         <div class="pop-row"><span class="pop-label">🌐 HCP exponencial</span><span class="pop-value">${data.hcpGlobal}</span></div>
         <div class="pop-row"><span class="pop-label">📅 Compromiso ${COMPROMISO_SEMANAS} sem</span><span class="pop-value">${data.asist6} partidos</span></div>
         ${!sinDatos ? `
-        <div class="pop-row"><span class="pop-label">🎯 Previas</span><span class="pop-value">${data.avgDeltaCrudo}</span></div>
-        <div class="pop-row" style="font-size:10px;color:#888"><span class="pop-label">↳ HCP regresivo (previas + HCP exp)</span><span class="pop-value">${data.avgDelta}</span></div>
+        <div class="pop-row"><span class="pop-label">🎯 Trials</span><span class="pop-value">${data.avgDeltaCrudo}</span></div>
+        <div class="pop-row" style="font-size:10px;color:#888"><span class="pop-label">↳ HCP regresivo (trials + HCP exp)</span><span class="pop-value">${data.avgDelta}</span></div>
         <div class="pop-row"><span class="pop-label">⏱️ Visitas</span><span class="pop-value">${visStr}</span></div>
         <div class="pop-row"><span class="pop-label">🛡️ Floor campo</span><span class="pop-value">${data.floorDelta}</span></div>
         <div class="pop-row"><span class="pop-label">🐦 Birdies/ronda campo</span><span class="pop-value">${data.birdiesRonda}</span></div>` : ''}
