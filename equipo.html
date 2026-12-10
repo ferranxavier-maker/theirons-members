@@ -1537,7 +1537,7 @@ const VENTANA    = 10;
 // Fuente única para la convocatoria, la σ y el HCP regresivo.
 const ALPHA_HCP_EXP = 0.7;
 // HCP regresivo: el HCP exponencial cuenta como REGRESION_K vueltas imaginarias en el campo.
-const REGRESION_K = 3;
+const REGRESION_K = 2;   // 10/12/2026 (Capi): antes 3; con 2 trials, trials y HCP exponencial pesan lo mismo
 // Del HCP se descartan, dentro de la ventana, las DESCARTES_HCP mejores y las
 // DESCARTES_HCP peores actuaciones (delta efectivo). Desde el 29/10/2026 = 0:
 // media aritmética de las VENTANA últimas, sin descartes.
@@ -6217,7 +6217,7 @@ function _htmlPestanasInstrucciones(){
       + 'Se usa en la alineación de Interclubs (HCP exponencial, <b>' + PESO_HCP_GLOBAL + '</b> puntos) y para calcular el regresivo. No sale en la tabla.<br><br>'
       + '<b>3. HCP regresivo</b>. Tu media en los trials de esa prueba, corregida hacia tu HCP exponencial cuando has jugado pocas: '
       + '(trials jugados × media en trials + ' + REGRESION_K + ' × HCP exponencial) ÷ (trials jugados + ' + REGRESION_K + '). '
-      + 'Es como si el HCP exponencial contara como <b>' + REGRESION_K + ' vueltas imaginarias</b> en ese campo: con menos de ' + REGRESION_K + ' trials pesa más el exponencial; con muchas, manda lo que hiciste en el campo. Así un trial de suerte o de desastre no decide solo. '
+      + 'Es como si el HCP exponencial contara como <b>' + REGRESION_K + ' vueltas imaginarias</b> en ese campo: con 1 trial, el trial pesa un ' + Math.round(100 / (1 + REGRESION_K)) + ' %; con ' + TOPE_TRIALS + ', un ' + Math.round(100 * TOPE_TRIALS / (TOPE_TRIALS + REGRESION_K)) + ' %. Así un trial de suerte o de desastre no decide solo. '
       + 'Se usa en «Trials, cómo jugaste» (<b>' + PESO_PREVIAS_JUEGO + '</b> puntos) y para elegir los 3 indis. Si no tienes HCP exponencial, cuenta tu media en los trials tal cual.' },
     { t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
@@ -11621,7 +11621,7 @@ function _renderListaTorneos(el, DATOS, cfg){
 
   // 🎯 HCP regresivo: avg en este campo REGRESADO al HCP exponencial cuando hay poca muestra.
   //    Fórmula: hcp_regresivo = (n × avg_campo + k × hcp_exponencial) / (n + k)
-  //    con k=3 (constante de regresión).
+  //    con k = REGRESION_K (constante global).
   //
   //    Idea: el HCP exponencial cuenta como "k partidos imaginarios" jugados al
   //    nivel reciente del jugador. Con poca muestra (n bajo), tira el HCP
