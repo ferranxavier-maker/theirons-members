@@ -5616,6 +5616,15 @@ const GOAT_RIVAL_MAX     = 0.25;
 const GOAT_BONUS_GANADOR = 0.1;
 const GOAT_POR_GOLPE     = 0.05;
 const GOAT_TOPE_GOLPES   = 10;
+// 10/12/2026 (Capi): cada partido jugado, de cualquier competición (Interclubs
+// incluido, indis y parejas; abandonos también), suma GOAT_POR_PARTIDO.
+// En Copa (cada una de sus vueltas) e Interclubs vale el doble.
+const GOAT_POR_PARTIDO   = 0.2;
+const GOAT_PARTIDO_DOBLE = ['copa', 'ic'];
+// 10/12/2026 (Capi): cada birdie suma GOAT_POR_BIRDIE y cada hole in one GOAT_POR_HIO
+// (en vez del birdie), en cualquier competición menos Interclubs (se juega en equipo).
+const GOAT_POR_BIRDIE    = 0.1;
+const GOAT_POR_HIO       = 0.5;
 function _goatPuntosTitulo(id){
   if(id === 'rkg'){
     const cal = (typeof CAL_MENSUALES !== 'undefined') ? CAL_MENSUALES.find(e => e.src === 'sptr') : null;
@@ -5635,7 +5644,7 @@ function calcGoat(opts){
   opts = opts || {};
   const hasta = opts.hasta != null ? +opts.hasta : null;
   const out = {};
-  const fila = j => out[j] = out[j] || { jugador:j, trofeos:0, jornadas:0, race:0, total:0, titulos:0, victorias:0 };
+  const fila = j => out[j] = out[j] || { jugador:j, trofeos:0, jornadas:0, race:0, partidos:0, birdies:0, total:0, titulos:0, victorias:0 };
 
   // 1) Trofeos
   const titA = (typeof titulosAnios === 'function') ? titulosAnios() : {};
@@ -5699,8 +5708,35 @@ function calcGoat(opts){
     sem.filas.forEach(fr => { fila(fr.jugador).race += fr.pts / CARRERA_PUNTOS[0]; });
   });
 
+  // 4) Partidos jugados: GOAT_POR_PARTIDO por cada uno, desde CARRERA_INICIO.
+  const _dentroP = d => d instanceof Date && d >= CARRERA_INICIO && (hasta === null || +d <= hasta);
+  ((typeof _recopilarActuacionesGlobal === 'function' ? _recopilarActuacionesGlobal() : []) || [])
+    .forEach(a => { if(!(a && a.jugador && _dentroP(a.fecha))) return;
+      const f = fila(a.jugador);
+      f.partidos += GOAT_POR_PARTIDO * (GOAT_PARTIDO_DOBLE.includes(a.src) ? 2 : 1);
+      // 5) Birdies (menos Interclubs)
+      if(a.src !== 'ic') (a.hoyos || []).forEach(v => {
+        if(v === 1) f.birdies += GOAT_POR_HIO;
+        else if(v != null && v <= UMBRAL_BIR) f.birdies += GOAT_POR_BIRDIE;
+      });
+    });
+  // Interclubs · parejas (los indis ya vienen en las actuaciones).
+  if(typeof IC_DATA !== 'undefined' && typeof apodoDesdeNombreIC === 'function'){
+    Object.values(IC_DATA).forEach(yd => (yd.pruebas || []).forEach(p => {
+      if(!p.fecha || !_dentroP(_fechaES(p.fecha))) return;
+      const indis = new Set([p.ind1, p.ind2].filter(Boolean)
+        .flatMap(x => [x[0], x[2]]).map(apodoDesdeNombreIC).filter(Boolean));
+      const deParejas = new Set();
+      [p.par1, p.par2].filter(Boolean).forEach(pr => [pr[0], pr[1]].forEach(n => {
+        const apo = apodoDesdeNombreIC(n);
+        if(apo && !indis.has(apo)) deParejas.add(apo);
+      }));
+      deParejas.forEach(apo => { fila(apo).partidos += GOAT_POR_PARTIDO * (GOAT_PARTIDO_DOBLE.includes('ic') ? 2 : 1); });
+    }));
+  }
+
   return Object.values(out)
-    .map(f => ({ ...f, total: f.trofeos + f.jornadas + f.race }))
+    .map(f => ({ ...f, total: f.trofeos + f.jornadas + f.race + f.partidos + f.birdies }))
     .filter(f => f.total > 0)
     .sort((a,b) => b.total - a.total || b.trofeos - a.trofeos || a.jugador.localeCompare(b.jugador));
 }
@@ -5713,13 +5749,13 @@ function calcGoatSemanas(hist, carrera){
   hist = hist !== undefined ? hist : _calcHistoricoN1Global(UMBRAL_N1);
   carrera = carrera !== undefined ? carrera : ((typeof calcCarrera === 'function') ? calcCarrera('todas') : null);
   const fotos = (hist && hist.historialN1) ? hist.historialN1 : [];
-  const K = ['trofeos', 'jornadas', 'race', 'total'];
+  const K = ['trofeos', 'jornadas', 'race', 'partidos', 'birdies', 'total'];
   let prev = {};
   return fotos.map(row => {
     const ahora = {};
     calcGoat({ hasta:row.ts, hist, carrera }).forEach(g => { ahora[g.jugador] = g; });
     // Todos los del ranking de esa semana, aunque no hayan sumado nada.
-    (row.ranking || []).forEach(r => { if(!ahora[r.jugador]) ahora[r.jugador] = { jugador:r.jugador, trofeos:0, jornadas:0, race:0, total:0 }; });
+    (row.ranking || []).forEach(r => { if(!ahora[r.jugador]) ahora[r.jugador] = { jugador:r.jugador, trofeos:0, jornadas:0, race:0, partidos:0, birdies:0, total:0 }; });
     const filas = Object.values(ahora).map(g => {
       const p = prev[g.jugador] || {};
       const semana = {}; K.forEach(k => { semana[k] = g[k] - (p[k] || 0); });
@@ -6115,7 +6151,7 @@ function _htmlPestanasInstrucciones(){
           .map(x => x.icon + ' ' + x.label + ' <b>' + pts(x.id) + '</b>').join(' · ');
         const ctx = GOAT_SRC_JORNADAS.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k);
         const R = (typeof CARRERA_PUNTOS !== 'undefined') ? CARRERA_PUNTOS : [];
-        return 'Miden quién es el mejor jugador de la historia del club. Se suman tres cosas desde el primer día:<br>'
+        return 'Miden quién es el mejor jugador de la historia del club. Se suman cinco cosas desde el primer día:<br>'
           + '<b>1. Trofeos</b> · ' + tit + '.<br>'
           + '<b>2. Jornadas</b> (' + ctx.slice(0,-1).join(', ') + ' y ' + ctx[ctx.length-1] + '). Cada día sumas puntos por <b>cada jugador al que ganas</b>:<br>'
           + '· <b>A quién ganas:</b> ganar al nº 1 del hándicap vale ' + String(GOAT_RIVAL_MAX).replace('.', ',') + ' puntos; cuanto más abajo esté el rival, menos vale.<br>'
@@ -6128,6 +6164,8 @@ function _htmlPestanasInstrucciones(){
           + '· ' + R.map((p, i) => 'nº ' + (i + 1) + ': <b>' + (p / R[0]).toFixed(2).replace('.', ',') + '</b>').join(' · ') + '.<br>'
           + '· Del ' + (R.length + 1) + 'º para abajo, nada.<br>'
           + '<i>Son los puntos de la Iron Race de esa semana divididos entre ' + R[0] + ', así que ser nº 1 vale 1 punto.</i><br>'
+          + '<b>4. Partidos</b> ⛳ · <b>' + String(GOAT_POR_PARTIDO).replace('.', ',') + '</b> por cada partido jugado, de cualquier competición; en ' + GOAT_PARTIDO_DOBLE.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k).join(' e ') + ' (cada vuelta) vale el doble, <b>' + String(GOAT_POR_PARTIDO * 2).replace('.', ',') + '</b>.<br>'
+          + '<b>5. Birdies</b> 🐦 · <b>' + String(GOAT_POR_BIRDIE).replace('.', ',') + '</b> por cada birdie y <b>' + String(GOAT_POR_HIO).replace('.', ',') + '</b> por cada hole in one, en cualquier competición menos Interclubs.<br>'
           + 'Se ven los 3 primeros en la cabecera del Hándicap G, con dos decimales.'; })() },
     { t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
@@ -7108,6 +7146,8 @@ function renderHandicapGlobal(el){
           <div style="width:52px;text-align:center" title="Trofeos">🏆</div>
           <div style="width:52px;text-align:center" title="Jornadas">⚔️</div>
           <div style="width:52px;text-align:center" title="Iron Race">🏁</div>
+          <div style="width:52px;text-align:center" title="Partidos jugados">⛳</div>
+          <div style="width:52px;text-align:center" title="Birdies y hole in ones">🐦</div>
           <div style="width:58px;text-align:right">PUNTOS</div>
         </div>`;
         _gVis.forEach((p, i) => {
@@ -7119,6 +7159,8 @@ function renderHandicapGlobal(el){
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.trofeos)}">${f2(p.trofeos)}</div>
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.jornadas)}">${f2(p.jornadas)}</div>
             <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.race)}">${f2(p.race)}</div>
+            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.partidos)}">${f2(p.partidos)}</div>
+            <div style="width:52px;text-align:center;font-weight:600;color:${dim(p.birdies)}">${f2(p.birdies)}</div>
             <div style="width:58px;text-align:right;font-weight:700;color:#8A6A4E">${f2(p.total)}</div>
           </div>`;
         });
@@ -7317,6 +7359,8 @@ function renderBitacoraGlobal(el){
          + '<th style="text-align:right;padding:6px" title="Trofeos">🏆</th>'
          + '<th style="text-align:right;padding:6px" title="Jornadas">⚔️</th>'
          + '<th style="text-align:right;padding:6px" title="Iron Race">🏁</th>'
+         + '<th style="text-align:right;padding:6px" title="Partidos jugados">⛳</th>'
+         + '<th style="text-align:right;padding:6px" title="Birdies y hole in ones">🐦</th>'
          + '<th style="text-align:right;padding:6px">Semana</th>'
          + '<th style="text-align:right;padding:6px">Acumulado</th></tr></thead><tbody>';
       gs.forEach((g, i) => {
@@ -7325,6 +7369,8 @@ function renderBitacoraGlobal(el){
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.trofeos) + '">' + f2(g.semana.trofeos) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.jornadas) + '">' + f2(g.semana.jornadas) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.race) + '">' + f2(g.semana.race) + '</td>'
+           + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.partidos) + '">' + f2(g.semana.partidos) + '</td>'
+           + '<td style="text-align:right;padding:5px 6px;font-family:monospace;color:' + dim(g.semana.birdies) + '">' + f2(g.semana.birdies) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;font-weight:600;color:' + dim(g.semana.total) + '">' + f2(g.semana.total) + '</td>'
            + '<td style="text-align:right;padding:5px 6px;font-family:monospace;font-weight:700;color:#8A6A4E">' + f2(g.acum.total) + '</td></tr>';
       });
