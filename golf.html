@@ -1472,6 +1472,7 @@ const REND_CAT_GOLF = [
 ];
 // Columnas extra de Rendimiento (GIR y tripateos); mismos colores que los puntos de la tarjeta
 const REND_EXTRA_GOLF = [
+  {k:'bp',  n:'Bogey+', n_:'nB', col:'#991b1b', bg:'#fef2f2'},   // Bogey + Doble+ (hoyos por encima del par)
   {k:'gir', n:'GIR %', n_:'nG', col:'#16a34a', bg:'#f0fdf4'},
   {k:'tp',  n:'3P %',  n_:'nT', col:'#dc2626', bg:'#fef2f2'},
 ];
@@ -1486,8 +1487,9 @@ function _rendTablaGolf(tbl, F){
   const {datos, hcps, titulo, sub, hcpLbl} = tbl._rend; const sort = tbl._rendSort;
   const filas = _JUGADORES().map(j => { const d = datos[j]; if(!d || !d.tot) return null;
     const pct = d.c.map(x => x/d.tot*100); return {j, pct, c:d.c, ofensivo:pct[0]+pct[1], hcp: typeof hcps[j]==='number' ? hcps[j] : null,
+      bp: pct[3]+pct[4], nB: d.c[3]+d.c[4],
       gir: d.hG ? d.nG/d.hG*100 : null, nG:d.nG, tp: d.nG ? d.nT/d.nG*100 : null, nT:d.nT}; }).filter(Boolean);
-  const val = r => sort.col==='ofensivo' ? r.ofensivo : sort.col==='hcp' ? r.hcp : sort.col==='gir' ? r.gir : sort.col==='tp' ? r.tp : r.pct[sort.col];
+  const val = r => sort.col==='ofensivo' ? r.ofensivo : sort.col==='hcp' ? r.hcp : sort.col==='bp' ? r.bp : sort.col==='gir' ? r.gir : sort.col==='tp' ? r.tp : r.pct[sort.col];
   filas.sort((a,b) => { const va = val(a), vb = val(b); if(va==null && vb==null) return 0; if(va==null) return 1; if(vb==null) return -1;
     if(sort.col==='hcp') return sort.dir==='desc' ? va-vb : vb-va; return sort.dir==='desc' ? vb-va : va-vb; });
   const flecha = k => sort.col!==k ? '' : (sort.dir==='desc' ? ' ▾' : ' ▴');
@@ -1501,8 +1503,8 @@ function _rendTablaGolf(tbl, F){
     + REND_EXTRA_GOLF.map(x => `<td style="padding:5px 6px;text-align:center;font-size:12px;background:${x.bg}">${r[x.k]==null ? '<span style="color:#cbd5e1">—</span>' : `<div style="display:flex;align-items:baseline;justify-content:center;gap:5px"><span style="font-weight:700;color:${x.col}">${r[x.k].toFixed(1)}%</span><span style="font-size:11px;color:#9ca3af;font-weight:400">${r[x.n_]}</span></div>`}</td>`).join('') + '</tr>').join('');
   tbl.innerHTML = `<div style="max-width:640px"><div style="font-weight:600;font-size:13px;color:#1a1a1a;margin-bottom:2px">${titulo}</div><div style="font-size:11px;color:#9ca3af;margin-bottom:12px">${sub}</div>`
     + `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #eee;border-radius:8px;overflow:hidden"><thead>${header}</thead><tbody>${body}</tbody></table></div>`
-    + `<div style="font-size:10px;color:#cbd5e1;margin-top:10px">Sobre el par de cada hoyo: HIO = 1 golpe · Birdie = par − 1 o mejor · Par · Bogey = par + 1 · Doble+ = par + 2 o más · GIR % = greens en regulación sobre hoyos jugados · 3P % = tripateos sobre GIR (solo vueltas con GIR apuntados). Toca una columna para ordenar.</div></div>`;
-  tbl.querySelectorAll('[data-rs]').forEach(t => t.addEventListener('click', () => { const k = ['hcp','gir','tp'].includes(t.dataset.rs) ? t.dataset.rs : +t.dataset.rs;
+    + `<div style="font-size:10px;color:#cbd5e1;margin-top:10px">Sobre el par de cada hoyo: HIO = 1 golpe · Birdie = par − 1 o mejor · Par · Bogey = par + 1 · Doble+ = par + 2 o más · Bogey+ = Bogey + Doble+ (hoyos por encima del par) · GIR % = greens en regulación sobre hoyos jugados · 3P % = tripateos sobre GIR (solo vueltas con GIR apuntados). Toca una columna para ordenar.</div></div>`;
+  tbl.querySelectorAll('[data-rs]').forEach(t => t.addEventListener('click', () => { const k = ['hcp','bp','gir','tp'].includes(t.dataset.rs) ? t.dataset.rs : +t.dataset.rs;
     if(sort.col===k) sort.dir = sort.dir==='desc' ? 'asc' : 'desc'; else { sort.col = k; sort.dir = 'desc'; } _rendTablaGolf(tbl, F); }));
 }
 function renderRendimientoGolf(el, F){
