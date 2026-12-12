@@ -3558,7 +3558,7 @@ function renderFichaJugador(el, apodo){
 
   // Prime: el mejor HCP Global que ha llegado a tener en un cierre de domingo.
   let prime = null, primeTs = null;
-  const _hist = _histFicha;
+  const _hist = (typeof _calcHistoricoN1Global==='function') ? _calcHistoricoN1Global(UMBRAL_N1, true) : null;   // 12/12/2026: Prime desde la primera partida
   if(_hist && _hist.historialN1){
     _hist.historialN1.forEach(row => {
       (row.ranking||[]).forEach(r => {
@@ -5772,8 +5772,10 @@ function calcGoatSemanas(hist, carrera){
   });
 }
 
-function _calcHistoricoN1Global(umbral){
+function _calcHistoricoN1Global(umbral, desdePrimeraPartida){
   const UMBRAL = (typeof umbral === 'number' && umbral > 0) ? umbral : UMBRAL_N1;
+  // desdePrimeraPartida (12/12/2026, Capi): solo Prime. Fotos desde la primera partida,
+  // pretemporada incluida; lo demás (nº 1, Iron Race, Bitácora, puntos leyenda) sigue desde CARRERA_INICIO.
 
   // ── FOTO SEMANAL (Opción A) ────────────────────────────────────────────
   // En vez de coronar en cada fecha de actuación (lo que inflaba el contador
@@ -5798,7 +5800,7 @@ function _calcHistoricoN1Global(umbral){
   });
   if(!_primeraAct) return null;
   // Desde 06/12/2026: nunca antes del inicio del club (CARRERA_INICIO, 01/01/2027).
-  const _baseFoto = _primeraAct > CARRERA_INICIO ? _primeraAct : CARRERA_INICIO;
+  const _baseFoto = (desdePrimeraPartida || _primeraAct > CARRERA_INICIO) ? _primeraAct : CARRERA_INICIO;
   const FECHA_PRIMERA_FOTO = (() => {
     const d = new Date(_baseFoto.getFullYear(), _baseFoto.getMonth(), _baseFoto.getDate(), 23, 59, 0);
     d.setDate(d.getDate() + ((7 - d.getDay()) % 7));   // avanza al domingo
@@ -7548,7 +7550,7 @@ function renderPrimeGlobal(el){
   // ── Prime Global (cierre de domingo) ──
   el._primeSelHtml = selHtml;
   el._primeMontarSel = _montarSelector;
-  const hist = _calcHistoricoN1Global(UMBRAL_N1);
+  const hist = _calcHistoricoN1Global(UMBRAL_N1, true);   // 12/12/2026: Prime desde la primera partida
   if(!hist){
     el.innerHTML = `
       <div style="max-width:600px;margin:0 auto;padding:40px 20px;text-align:center">
