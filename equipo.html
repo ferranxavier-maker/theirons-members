@@ -8914,22 +8914,22 @@ function _olimpoItems(){
     });
     Object.assign(_vict, _calcFucker().coronas);   // Más victorias = coronas de El Fucker
     const SOY_LEYENDA_TOP = 5;
-    const _max = (valorDe, todos) => {   // todos = desplegable con el resto de los que tienen > 0 (Más victorias, 12/12/2026)
+    const _max = valorDe => {   // 12/12/2026: top 5 y desplegable con el resto de los que tienen > 0
       const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
       const top = Math.max(0, ...vals.map(x => x.v));
       // Top 5 (si hay empate con el 5º, entran todos), con puesto compartido.
       const orden = vals.filter(x => x.v > 0).sort((a,b) => b.v - a.v || a.j.localeCompare(b.j));
       const conPos = orden.map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
       const top5 = conPos.filter((x,i) => i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v);
-      // todos: el resto (los que tienen > 0 y no entran en el top 5) va en un desplegable
-      const resto = todos ? conPos.slice(top5.length) : [];
+      // el resto (los que tienen > 0 y no entran en el top 5) va en un desplegable
+      const resto = conPos.slice(top5.length);
       return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5, resto };
     };
     const _items = [
       ['Más majors',    _max(j => MAJORS.reduce((t, id) => t + ((_tit[j] || {})[id] || 0), 0))],   // 07/12/2026: mismos majors que la ficha
       ['Más títulos',   _max(j => Object.values(_tit[j] || {}).reduce((t, n) => t + n, 0))],
       ['Semanas nº1',   _max(j => _semNum1[j])],   // 07/12/2026: antes «Más semanas nº 1»
-      ['Más victorias', _max(j => _vict[j], true)],
+      ['Más victorias', _max(j => _vict[j])],
       ['Birdieman',     _max(j => _bir[j])],   // 07/12/2026: antes «Más birdies»
       ['Underman', _max(j => _recBajoPar(j).length)],   // 07/12/2026: mismas rondas que Han batido el campo
       ['Immaculate', _max(j => _recInmaculadas(j).length)],   // 07/12/2026: antes Los Inmaculados de Records
@@ -8941,6 +8941,7 @@ function _olimpoItems(){
     _soyLeyenda.top5 = PLAYERS.map(j => ({ j, v: _goatTot[j] || 0 }))
       .sort((a,b) => b.v - a.v || a.j.localeCompare(b.j))
       .map((x, _, arr) => ({ ...x, pos: 1 + arr.filter(o => o.v > x.v).length }));
+    _soyLeyenda.resto = [];   // ya salen todos
     _items.unshift(['Soy Leyenda',   // 07/12/2026: antes «Más puntos leyenda»
                      _soyLeyenda, v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
     // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
