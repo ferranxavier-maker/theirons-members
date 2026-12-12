@@ -4199,17 +4199,18 @@ function renderStatsGlobal(el){
       avgPar:(g.reduce((s,a)=>s+(a.par||0),0)/g.length).toFixed(1),
       avgBog:(g.reduce((s,a)=>s+(a.bog||0),0)/g.length).toFixed(1),
       avgDbl:(g.reduce((s,a)=>s+(a.dbl||0),0)/g.length).toFixed(1),
+      avgBp:(g.reduce((s,a)=>s+(a.bog||0)+(a.dbl||0),0)/g.length).toFixed(1),   // Bogey+ = bogeys + dobles o más (12/12/2026)
       best:Math.min(...g.map(a=>a.delta)),
       worst:Math.max(...g.map(a=>a.delta)),
       totalBir:g.reduce((s,a)=>s+(a.bir||0),0)
     };
   });
   const sorted=[...PLAYERS].filter(p=>sd[p]).sort((a,b)=>parseFloat(sd[a].avgTotal)-parseFloat(sd[b].avgTotal));
-  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th></tr></thead><tbody>`;
+  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th></tr></thead><tbody>`;
   sorted.forEach((p,i)=>{
     const d=sd[p];
     const mc=parseFloat(d.avgTotal)<4?'#15803d':parseFloat(d.avgTotal)<7?'#1a1a1a':'#b91c1c';
-    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td style="background:${COLORS[p]||'#eee'};font-weight:500;color:#333">${p}</td><td style="text-align:center">${d.n}</td><td style="text-align:center;font-weight:500;color:${mc}">${parseFloat(d.avgTotal)>=0?'+'+d.avgTotal:d.avgTotal}</td><td style="text-align:center;color:#15803d">${d.best>=0?'+'+d.best:d.best}</td><td style="text-align:center;color:#b91c1c">+${d.worst}</td><td style="text-align:center;color:#854d0e">${d.avgBir}</td><td style="text-align:center;font-weight:500;color:#854d0e">${d.totalBir}</td><td style="text-align:center">${d.avgPar}</td><td style="text-align:center;color:#c2410c">${d.avgBog}</td><td style="text-align:center;color:#991b1b">${d.avgDbl}</td></tr>`;
+    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td style="background:${COLORS[p]||'#eee'};font-weight:500;color:#333">${p}</td><td style="text-align:center">${d.n}</td><td style="text-align:center;font-weight:500;color:${mc}">${parseFloat(d.avgTotal)>=0?'+'+d.avgTotal:d.avgTotal}</td><td style="text-align:center;color:#15803d">${d.best>=0?'+'+d.best:d.best}</td><td style="text-align:center;color:#b91c1c">+${d.worst}</td><td style="text-align:center;color:#854d0e">${d.avgBir}</td><td style="text-align:center;font-weight:500;color:#854d0e">${d.totalBir}</td><td style="text-align:center">${d.avgPar}</td><td style="text-align:center;color:#c2410c">${d.avgBog}</td><td style="text-align:center;color:#991b1b">${d.avgDbl}</td><td style="text-align:center;color:#991b1b;font-weight:600;background:#fef2f2">${d.avgBp}</td></tr>`;
   });
   h+=`</tbody></table></div>`;
 
@@ -10048,14 +10049,16 @@ function _rendDibujarTabla(el){
     {k:'Par',    col:'#374151', bg:'#f9fafb'},
     {k:'Bogey',  col:'#c2410c', bg:'#fff7ed'},
     {k:'Doble+', col:'#b91c1b', bg:'#fef2f2'},
+    {k:'Bogey+', col:'#991b1b', bg:'#fef2f2'},   // 12/12/2026: Bogey + Doble+ (hoyos por encima del par)
   ];
   const hcps = el._rendHcps;
   const filas = REND_JUGADORES.map(j => {
     const d = datos[j];
     if(!d || d.tot===0) return null;
-    const pct = d.c.map(x => x/d.tot*100);
+    const c = d.c.concat([d.c[3] + d.c[4]]);   // la última es Bogey+
+    const pct = c.map(x => x/d.tot*100);
     const hcp = hcps ? (typeof hcps[j] === 'number' ? hcps[j] : null) : null;
-    return { j, tot:d.tot, n:d.n, pct, c:d.c, ofensivo: pct[0]+pct[1], hcp };
+    return { j, tot:d.tot, n:d.n, pct, c, ofensivo: pct[0]+pct[1], hcp };
   }).filter(Boolean);
 
   // Clave de orden: 'ofensivo' (default), 'hcp', o 0..4 (categoría).
@@ -10126,7 +10129,7 @@ function _rendDibujarTabla(el){
           <tbody>${body}</tbody>
         </table>
       </div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más. Toca una columna para ordenar.</div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+. Toca una columna para ordenar.</div>
     </div>`;
 }
 
