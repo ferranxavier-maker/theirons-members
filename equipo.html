@@ -6392,8 +6392,8 @@ const CAL_SEMANALES = [
     // `invertir`: desde la semana del 13/09 el orden pasa a ser miércoles, jueves, miércoles…
     invertir:['2027-09-13'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
-  // `sin`: días sueltos sin esa cita (el 01/01/2027 es festivo; los viernes de Ranking; el 26/11/2027, primer día de la Copa, solo hay Copa).
-  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2027-01-01', '2027-01-08', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-26'] },
+  // `sin`: días sueltos sin esa cita (el 25/12/2026 y el 01/01/2027 son festivos; los viernes de Ranking; el 26/11/2027, primer día de la Copa, solo hay Copa).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2026-12-25', '2027-01-01', '2027-01-08', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-26'] },
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
