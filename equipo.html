@@ -3468,6 +3468,16 @@ function _abrirFicha(apodo){
 // base64 (data:image/jpeg;base64,...) porque el HTML es un único fichero y no
 // hay carpeta de imágenes. Sin foto se pinta un círculo con las iniciales y el
 // color del jugador, así que la ficha funciona ya y las fotos se van añadiendo.
+// Tipos de hoyo de la Distribución de golpes (ficha y popup de Prime). Todos los hoyos son par 3,
+// así que el golpe firmado define el resultado. `col` = color del número; `tono` = color en el gráfico.
+const TIPOS_HOYO_DIST = [
+  { k:'HIO',            test: sc => sc === 1, col:'#b45309', tono:'#b45309' },
+  { k:'Birdies',        test: sc => sc === 2, col:'#15803d', tono:'#22c55e' },
+  { k:'Pares',          test: sc => sc === 3, col:'#1a1a1a', tono:'#cbd5e1' },
+  { k:'Bogeys',         test: sc => sc === 4, col:'#2563eb', tono:'#3b82f6' },
+  { k:'Dobles',         test: sc => sc === 5, col:'#1e3a8a', tono:'#1e3a8a' },
+  { k:'Triple o +',     test: sc => sc >= 6, col:'#dc2626', tono:'#dc2626' },
+];
 function renderFichaJugador(el, apodo){
   const p = EQUIPO.find(x => x.apodo === apodo);
   if(!p){ _fichaAbierta = null; return renderEquipo(el); }
@@ -3731,14 +3741,7 @@ function renderFichaJugador(el, apodo){
   // entrada aqui crea su linea en la ficha sin tocar nada mas.
   // `col` = color del número en la tabla. `tono` = color de su porción en el
   // gráfico, de mejor (oro/verde) a peor (rojo oscuro).
-  const TIPOS_HOYO = [
-    { k:'HIO',            test: sc => sc === 1, col:'#b45309', tono:'#b45309' },
-    { k:'Birdies',        test: sc => sc === 2, col:'#15803d', tono:'#22c55e' },
-    { k:'Pares',          test: sc => sc === 3, col:'#1a1a1a', tono:'#cbd5e1' },
-    { k:'Bogeys',         test: sc => sc === 4, col:'#2563eb', tono:'#3b82f6' },
-    { k:'Dobles',         test: sc => sc === 5, col:'#1e3a8a', tono:'#1e3a8a' },
-    { k:'Triple o +',     test: sc => sc >= 6, col:'#dc2626', tono:'#dc2626' },
-  ];
+  const TIPOS_HOYO = TIPOS_HOYO_DIST;   // 12/12/2026: tabla única (también la usa el popup de Prime)
   const actsOrd = acts.slice().sort((a,b) => b.fecha - a.fecha);
   let actsDist, hcpDist = null;
   if(_fichaDistVentana === 'prime'){
@@ -7494,7 +7497,8 @@ function _primePorCampo(campoKey){
 
 function renderPrimeGlobal(el){
   // Estado del filtro de campo, conservado entre repintados
-  if(el._primeCampo === undefined) el._primeCampo = '';
+  // 12/12/2026 (Capi): fuera el desplegable de campos; Prime es solo el Global
+  el._primeCampo = '';
   const campoKey = el._primeCampo;
 
   const campos = (typeof _camposConMuestra === 'function') ? _camposConMuestra() : [];
@@ -7596,7 +7600,6 @@ function renderPrimeGlobal(el){
   let h = '<div style="max-width:720px;margin:0 auto;padding:20px 12px">';
   h += '<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:6px;padding:0 8px">⭐ Prime · HCP Global</div>';
   h += '<div style="font-size:13px;color:#374151;margin:0 8px 14px">El mejor HCP que cada jugador ha tenido en un cierre de domingo. Click para ver esa ventana de ' + VENTANA + '.</div>';
-  h += el._primeSelHtml;
 
   // Grid de 12 cuadraditos (misma estética que el HCP Global)
   h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 4px">';
@@ -7634,6 +7637,30 @@ function renderPrimeGlobal(el){
     const srcLbl = s => (CTX_INFO[s] ? CTX_INFO[s].lbl : s);
     const fmtH = (v) => (v>=0?'+':'') + v.toFixed(2);
     let html = `<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:10px;padding-right:30px">⭐ Mejor ventana · ${jugador} <span style="font-weight:500;color:#6b7280;font-size:12px">· ${fmtFecha(tsCorte)}</span></div>`;
+    // 12/12/2026 (Capi): qué pasó en esos partidos, hoyo a hoyo (solo hoyos reales; HIO solo si hay)
+    {
+      const acts = (typeof _recopilarActuacionesGlobal === 'function') ? (_recopilarActuacionesGlobal(jugador) || []) : [];
+      const cuenta = TIPOS_HOYO_DIST.map(() => 0);
+      let nH = 0;
+      data.used.forEach(u => {
+        const a = acts.find(y => +y.fecha === +u.fecha && y.src === u.src && y.campo === u.campo && y.delta === u.delta);
+        if(!a || !Array.isArray(a.hoyos)) return;
+        a.hoyos.forEach(sc => {
+          if(sc === null || sc === undefined) return;
+          nH++;
+          TIPOS_HOYO_DIST.forEach((t, i) => { if(t.test(sc)) cuenta[i]++; });
+        });
+      });
+      if(nH){
+        const celdas = TIPOS_HOYO_DIST.map((t, i) => ({ t, n: cuenta[i] })).filter(x => x.t.k !== 'HIO' || x.n > 0);
+        html += '<div style="display:grid;grid-template-columns:repeat(' + celdas.length + ',1fr);gap:6px;margin-bottom:12px">'
+          + celdas.map(x => '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:7px 4px;text-align:center">'
+              + '<div style="font-size:9.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.4px;font-weight:600">' + x.t.k + '</div>'
+              + '<div style="font-size:17px;font-weight:700;color:' + x.t.col + ';line-height:1.3">' + x.n + '</div>'
+              + '<div style="font-size:10.5px;color:#6b7280">' + (x.n / nH * 100).toFixed(1).replace('.', ',') + ' %</div></div>').join('')
+          + '</div>';
+      }
+    }
     html += '<table style="width:100%;border-collapse:collapse;font-size:11.5px">';
     html += '<thead><tr style="background:#f9fafb;color:#6b7280;font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px">';
     html += '<th style="text-align:center;padding:6px 4px;border-bottom:1px solid #e5e7eb;width:24px">#</th>';
@@ -7706,7 +7733,6 @@ function renderPrimeGlobal(el){
 
   h += '</div>';
   el.innerHTML = h;
-  if(el._primeMontarSel) el._primeMontarSel();
 }
 
 // Sub-tab dentro de la pestaña 🏆 Hándicap Global.
