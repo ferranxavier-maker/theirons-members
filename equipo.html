@@ -3444,12 +3444,21 @@ let _fichaAbierta = null;
 // Ventana activa de la tarjeta "Distribución de golpes": un número de vueltas
 // o 'hist' (todas). Se conserva entre renders de la ficha.
 let _fichaDistVentana = VENTANA;
+// 12/12/2026: dentro de 10, 20 o 30, «Actuales» (false) o «⭐ Prime» (true) de esa ventana.
+let _fichaDistPrime = false;
 
 window.__setFichaDist = function(v){
-  const val = (v === 'hist' || v === 'prime') ? v : Math.floor(Number(v));
-  if(val !== 'hist' && val !== 'prime' && !(val > 0)) return;
+  const val = v === 'hist' ? v : Math.floor(Number(v));
+  if(val !== 'hist' && !(val > 0)) return;
   if(_fichaDistVentana === val) return;
   _fichaDistVentana = val;
+  _fichaDistPrime = false;
+  const el = document.getElementById('tab-equipo');
+  if(el && _fichaAbierta) renderFichaJugador(el, _fichaAbierta);
+};
+window.__setFichaDistPrime = function(on){
+  if(_fichaDistPrime === !!on) return;
+  _fichaDistPrime = !!on;
   const el = document.getElementById('tab-equipo');
   if(el && _fichaAbierta) renderFichaJugador(el, _fichaAbierta);
 };
@@ -3582,8 +3591,14 @@ function renderFichaJugador(el, apodo){
 
   // Prime: el mejor HCP Global que ha tenido tras cualquier partido (12/12/2026, Capi).
   let prime = null, primeTs = null;
-  const _pr = (typeof _calcPrimeGlobal === 'function') ? _calcPrimeGlobal()[apodo] : null;
+  const _pr = (typeof _calcPrimeGlobal === 'function') ? _calcPrimeGlobal(VENTANA, apodo)[apodo] : null;
   if(_pr){ prime = _pr.hcp; primeTs = _pr.ts; }
+  // Prime de cada ventana de la ficha (10 = el de arriba; 20 y 30 se calculan una vez)
+  const _primesV = { [VENTANA]: _pr || null };
+  const _primeVent = v => {
+    if(!(v in _primesV)) _primesV[v] = (typeof _calcPrimeGlobal === 'function') ? (_calcPrimeGlobal(v, apodo)[apodo] || null) : null;
+    return _primesV[v];
+  };
   const fFecha = ts => { const d=new Date(ts);
     return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
 
@@ -3609,6 +3624,9 @@ function renderFichaJugador(el, apodo){
     h += linea('Hándicap ' + v, fmtH(hv),
       hv === null ? (faltan > 0 ? 'faltan ' + faltan + ' vueltas' : '') : 'últimas ' + v,
       hv !== null && hv < 0 ? '#15803d' : '#1a1a1a');
+    // 12/12/2026: Prime de esa ventana (el mejor HCP de v vueltas que ha tenido)
+    const pv = _primeVent(v);
+    h += linea('Prime ' + v, pv ? fmtH(pv.hcp) : '—', '', '#15803d');
   });
 
   // Jornadas ganadas: veces que ha firmado el mejor total de una jornada
@@ -3752,12 +3770,13 @@ function renderFichaJugador(el, apodo){
   const TIPOS_HOYO = TIPOS_HOYO_DIST;   // 12/12/2026: tabla única (también la usa el popup de Prime)
   const actsOrd = acts.slice().sort((a,b) => b.fecha - a.fecha);
   let actsDist, hcpDist = null;
-  if(_fichaDistVentana === 'prime'){
-    // Las 10 vueltas que tenía encima de la mesa el día de su mejor HCP.
+  const _pvDist = (typeof _fichaDistVentana === 'number') ? _primeVent(_fichaDistVentana) : null;
+  if(_fichaDistPrime && _pvDist){
+    // Las N vueltas que tenía encima de la mesa el día de su mejor HCP de esa ventana.
     // Se cortan sobre `acts`, que sí llevan el hoyo a hoyo.
-    const corte = primeTs ? new Date(primeTs) : null;
-    actsDist = corte ? actsOrd.filter(a => a.fecha <= corte).slice(0, VENTANA) : [];
-    hcpDist  = prime;
+    const corte = new Date(_pvDist.ts);
+    actsDist = actsOrd.filter(a => a.fecha <= corte).slice(0, _fichaDistVentana);
+    hcpDist  = _pvDist.hcp;
   } else if(_fichaDistVentana === 'hist'){
     actsDist = actsOrd;
   } else {
@@ -3798,8 +3817,20 @@ function renderFichaJugador(el, apodo){
   h += '<div style="display:flex;gap:5px;flex-wrap:wrap;padding-bottom:8px">'
      + VENTANAS_DIST.map(v => btnDist(String(v), String(v))).join('')
      + btnDist('hist', 'Histórico')
-     + btnDist('prime', '⭐', prime === null, prime === null ? 'Sin prime todavía' : 'Las 10 vueltas de su mejor HCP')
      + '</div>';
+  // 12/12/2026: dentro de 10, 20 o 30, Actuales | ⭐ Prime de esa ventana
+  if(typeof _fichaDistVentana === 'number'){
+    const btnP = (on, txt, val, apagado, titulo) => '<button' + (apagado ? ' disabled' : ' onclick="window.__setFichaDistPrime(' + val + ')"')
+      + (titulo ? ' title="' + titulo + '"' : '')
+      + ' style="font:inherit;font-size:11px;font-weight:' + (on ? '700' : '500') + ';padding:3px 9px;border-radius:999px;'
+      + 'cursor:' + (apagado ? 'default' : 'pointer') + ';opacity:' + (apagado ? '0.4' : '1') + ';'
+      + 'border:1px solid ' + (on ? '#15803d' : '#e5e7eb') + ';background:' + (on ? '#dcfce7' : '#fff') + ';color:' + (on ? '#15803d' : '#6b7280') + '">' + txt + '</button>';
+    const sinP = !_pvDist;
+    h += '<div style="display:flex;gap:5px;flex-wrap:wrap;padding-bottom:8px">'
+       + btnP(!(_fichaDistPrime && _pvDist), 'Actuales', 'false')
+       + btnP(!!(_fichaDistPrime && _pvDist), '⭐ Prime', 'true', sinP, sinP ? 'Sin prime de ' + _fichaDistVentana + ' todavía' : 'Las ' + _fichaDistVentana + ' vueltas de su mejor HCP ' + _fichaDistVentana)
+       + '</div>';
+  }
   h += dato('Vueltas', actsDist.length);
   h += dato('Hoyos', nHoyos);
   TIPOS_HOYO.forEach((t, i) => {
@@ -3818,8 +3849,8 @@ function renderFichaJugador(el, apodo){
        + '<span style="font-size:11px;color:#6b7280">HCP</span>'
        + '<span style="font-size:19px;font-weight:700;color:' + (hcpDist < 0 ? '#15803d' : '#1a1a1a') + '">'
        + fmtH(hcpDist) + '</span>'
-       + (_fichaDistVentana === 'prime'
-            ? '<span style="font-size:10.5px;color:#9ca3af">⭐ prime · ' + fFecha(primeTs) + '</span>'
+       + (_fichaDistPrime && _pvDist
+            ? '<span style="font-size:10.5px;color:#9ca3af">⭐ prime ' + _fichaDistVentana + ' · ' + fFecha(_pvDist.ts) + '</span>'
             : '<span style="font-size:10.5px;color:#9ca3af">últimas ' + _fichaDistVentana + '</span>')
        + '</div>';
   }
@@ -7506,13 +7537,15 @@ function _primePorCampo(campoKey){
 // tras cualquier partido, desde su primera partida. No depende de la foto del domingo
 // (esa es para la Iron Race y cerrar la semana). Corte = 23:59 del día de cada partido;
 // a igual HCP se queda la primera vez que lo tuvo.
-function _calcPrimeGlobal(){
+function _calcPrimeGlobal(ventana, soloJugador){
+  // ventana (12/12/2026): 10 por defecto; 20 o 30 = Prime de la ficha sobre esas ventanas
+  const VENT = (typeof ventana === 'number' && ventana > 0) ? ventana : VENTANA;
   const best = {};   // apodo → { hcp, ts }
-  PLAYERS.forEach(j => {
+  (soloJugador ? [soloJugador] : PLAYERS).forEach(j => {
     const acts = (typeof _recopilarActuacionesGlobal === 'function') ? (_recopilarActuacionesGlobal(j) || []) : [];
     const dias = [...new Set(acts.map(a => { const d = new Date(a.fecha); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).getTime(); }))].sort((a,b) => a - b);
     dias.forEach(ts => {
-      const g = calcHandicapGlobal(j, new Date(ts));
+      const g = calcHandicapGlobal(j, new Date(ts), false, null, null, VENT);
       if(g && typeof g.hcp === 'number' && (!best[j] || g.hcp < best[j].hcp)) best[j] = { hcp: g.hcp, ts };
     });
   });

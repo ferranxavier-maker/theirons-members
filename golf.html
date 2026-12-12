@@ -1141,6 +1141,18 @@ const VENTANAS_FICHA = [10, 20];   // + Histórico
 let FICHA = null;                  // apodo abierto (null = lista)
 let FICHA_TIPO = 'c18';            // 'c18' (campos de 18) | 'exec'
 let FICHA_VENT = 'hist';           // nº de vueltas o 'hist'
+let FICHA_PRIME = false;           // 12/12/2026: en la ventana del hándicap, «Actuales» o «⭐ Prime»
+// Prime de la ficha (12/12/2026): el mejor hándicap que ha tenido tras cualquier vuelta (como P&P), con la fecha
+function primeFichaGolf(ap, tipo){
+  const F = fuenteGolf(tipo);
+  let best = null;
+  [...new Set(F.actsDe(ap).map(a => a.fecha))].sort().forEach(iso => {
+    const d = _isoDate(iso), fc = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 0);
+    const r = F.hcpEn(ap, fc);
+    if(r && r.hcp != null && (!best || r.hcp < best.hcp)) best = { hcp: r.hcp, iso, ventana: F.ventana };
+  });
+  return best;
+}
 // Todas las vueltas de un jugador en un mismo formato, ordenadas por fecha.
 function vueltasJugador(ap, tipo){
   if(tipo==='exec') return EXEC_DATOS.vueltas.filter(v=>v.apodo===ap)
@@ -1191,7 +1203,11 @@ function renderFicha(el, ap){
   const j=jugador(ap), e=EST[ap], x=EXEC_DATOS.est[ap];
   const v18=vueltasJugador(ap,'c18'), vEx=vueltasJugador(ap,'exec');
   const todas = FICHA_TIPO==='exec' ? vEx : v18;
-  const vs = FICHA_VENT==='hist' ? todas : todas.slice(-FICHA_VENT);
+  const pr18 = primeFichaGolf(ap,'c18'), prEx = primeFichaGolf(ap,'exec');
+  const prT = FICHA_TIPO==='exec' ? prEx : pr18;
+  const ventHcp = FICHA_TIPO==='exec' ? EXEC.VENTANA : WHS.VENTANA;   // la ventana que forma el hándicap: solo ahí hay Prime
+  const verPrime = FICHA_PRIME && prT && FICHA_VENT===ventHcp;
+  const vs = FICHA_VENT==='hist' ? todas : (verPrime ? todas.filter(v => v.fecha <= prT.iso).slice(-FICHA_VENT) : todas.slice(-FICHA_VENT));
   const foto = j.foto ? `<img src="${j.foto}" alt="" style="width:100%;max-width:200px;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin:0 auto">`
     : `<div style="width:100%;max-width:200px;aspect-ratio:1;border-radius:12px;background:${j.color||'#eee'};display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:56px;font-weight:700;opacity:.6">${ap.slice(0,2).toUpperCase()}</div>`;
   const fila = (k,v) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0f0f0"><span style="font-size:11px;color:#6b7280">${k}</span><span style="font-weight:700">${v}</span></div>`;
@@ -1202,7 +1218,9 @@ function renderFicha(el, ap){
   const nHi = e?e.difs.length:0, nEx = vEx.length;
   h += `<div class="card"><div class="t">Hándicaps</div>`
     + fila('Hándicap (WHS)', e&&e.hi!=null ? fmt1(e.hi) : (nHi<3?`— <span style="font-weight:400;color:#999;font-size:11px">faltan ${3-nHi} vueltas</span>`:'—'))
-    + fila('HCP Executive', x&&x.hcp!=null ? fmtD(x.hcp) : `— <span style="font-weight:400;color:#999;font-size:11px">faltan ${EXEC.VENTANA-nEx} vueltas</span>`);
+    + fila('HCP Executive', x&&x.hcp!=null ? fmtD(x.hcp) : `— <span style="font-weight:400;color:#999;font-size:11px">faltan ${EXEC.VENTANA-nEx} vueltas</span>`)
+    + fila('Prime WHS', pr18 ? `<span style="color:#15803d">${fmt1(pr18.hcp)}</span> <span style="font-weight:400;color:#999;font-size:11px">${fmtFecha(pr18.iso)}</span>` : '—')
+    + fila('Prime Executive', prEx ? `<span style="color:#15803d">${fmtD(prEx.hcp)}</span> <span style="font-weight:400;color:#999;font-size:11px">${fmtFecha(prEx.iso)}</span>` : '—');
   const mejor = l => { if(!l.length) return '—'; const m=Math.min(...l.map(v=>v.bruto)); const b=l.filter(v=>v.bruto===m);
     return `${m} (${fmtD(b[0].dpar)}) <span style="font-weight:400;color:#999;font-size:11px">${b.map(v=>fmtFecha(v.fecha)+(l===v18?' · '+v.donde:'')).join(', ')}</span>`; };
   h += `<div class="t" style="margin-top:12px">Mejor vuelta</div>` + fila('Campos de 18', mejor(v18)) + fila('Executive', mejor(vEx)) + `</div>`;
@@ -1213,6 +1231,8 @@ function renderFicha(el, ap){
     + `<span style="width:10px"></span>`
     + VENTANAS_FICHA.map(n=>btn(FICHA_VENT===n,`data-ve="${n}"`,`Últimas ${n}`, todas.length<n)).join('')
     + btn(FICHA_VENT==='hist','data-ve="hist"','Histórico') + `</div>`;
+  if(FICHA_VENT===ventHcp)   // Actuales | ⭐ Prime de la ventana del hándicap
+    h += `<div class="fila">` + btn(!verPrime,'data-pr="0"','Actuales') + btn(!!verPrime,'data-pr="1"','⭐ Prime',!prT) + `</div>`;
   if(!vs.length) h += vacio(FICHA_TIPO==='exec' ? 'Aún no tiene vueltas en el Executive.' : 'Aún no tiene vueltas en campos de 18.');
   else {
     const cnt = {}; TIPOS_HOYO.forEach(t=>cnt[t.k]=0);
@@ -1231,8 +1251,9 @@ function renderFicha(el, ap){
   }
   el.innerHTML = h;
   el.querySelector('#fiVolver').addEventListener('click',()=>{ FICHA=null; renderEquipo(el); });
-  el.querySelectorAll('[data-ti]').forEach(b=>b.addEventListener('click',()=>{ FICHA_TIPO=b.dataset.ti; FICHA_VENT='hist'; renderFicha(el,ap); }));
-  el.querySelectorAll('[data-ve]').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; FICHA_VENT=b.dataset.ve==='hist'?'hist':+b.dataset.ve; renderFicha(el,ap); }));
+  el.querySelectorAll('[data-ti]').forEach(b=>b.addEventListener('click',()=>{ FICHA_TIPO=b.dataset.ti; FICHA_VENT='hist'; FICHA_PRIME=false; renderFicha(el,ap); }));
+  el.querySelectorAll('[data-ve]').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; FICHA_VENT=b.dataset.ve==='hist'?'hist':+b.dataset.ve; FICHA_PRIME=false; renderFicha(el,ap); }));
+  el.querySelectorAll('[data-pr]').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; FICHA_PRIME=b.dataset.pr==='1'; renderFicha(el,ap); }));
 }
 
 // ============================================================
