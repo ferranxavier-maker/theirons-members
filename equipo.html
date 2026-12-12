@@ -3566,16 +3566,10 @@ function renderFichaJugador(el, apodo){
   }
   h += '</div></div>';
 
-  // Prime: el mejor HCP Global que ha llegado a tener en un cierre de domingo.
+  // Prime: el mejor HCP Global que ha tenido tras cualquier partido (12/12/2026, Capi).
   let prime = null, primeTs = null;
-  const _hist = (typeof _calcHistoricoN1Global==='function') ? _calcHistoricoN1Global(UMBRAL_N1, true) : null;   // 12/12/2026: Prime desde la primera partida
-  if(_hist && _hist.historialN1){
-    _hist.historialN1.forEach(row => {
-      (row.ranking||[]).forEach(r => {
-        if(r.jugador === apodo && (prime === null || r.hcp < prime)){ prime = r.hcp; primeTs = row.ts; }
-      });
-    });
-  }
+  const _pr = (typeof _calcPrimeGlobal === 'function') ? _calcPrimeGlobal()[apodo] : null;
+  if(_pr){ prime = _pr.hcp; primeTs = _pr.ts; }
   const fFecha = ts => { const d=new Date(ts);
     return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
 
@@ -5775,10 +5769,8 @@ function calcGoatSemanas(hist, carrera){
   });
 }
 
-function _calcHistoricoN1Global(umbral, desdePrimeraPartida){
+function _calcHistoricoN1Global(umbral){
   const UMBRAL = (typeof umbral === 'number' && umbral > 0) ? umbral : UMBRAL_N1;
-  // desdePrimeraPartida (12/12/2026, Capi): solo Prime. Fotos desde la primera partida,
-  // pretemporada incluida; lo demás (nº 1, Iron Race, Bitácora, puntos leyenda) sigue desde CARRERA_INICIO.
 
   // ── FOTO SEMANAL (Opción A) ────────────────────────────────────────────
   // En vez de coronar en cada fecha de actuación (lo que inflaba el contador
@@ -5803,7 +5795,7 @@ function _calcHistoricoN1Global(umbral, desdePrimeraPartida){
   });
   if(!_primeraAct) return null;
   // Desde 06/12/2026: nunca antes del inicio del club (CARRERA_INICIO, 01/01/2027).
-  const _baseFoto = (desdePrimeraPartida || _primeraAct > CARRERA_INICIO) ? _primeraAct : CARRERA_INICIO;
+  const _baseFoto = _primeraAct > CARRERA_INICIO ? _primeraAct : CARRERA_INICIO;
   const FECHA_PRIMERA_FOTO = (() => {
     const d = new Date(_baseFoto.getFullYear(), _baseFoto.getMonth(), _baseFoto.getDate(), 23, 59, 0);
     d.setDate(d.getDate() + ((7 - d.getDay()) % 7));   // avanza al domingo
@@ -7495,6 +7487,22 @@ function _primePorCampo(campoKey){
   return out;
 }
 
+// Prime (12/12/2026, Capi): el mejor HCP Global (media de la ventana) que ha tenido cada jugador
+// tras cualquier partido, desde su primera partida. No depende de la foto del domingo
+// (esa es para la Iron Race y cerrar la semana). Corte = 23:59 del día de cada partido;
+// a igual HCP se queda la primera vez que lo tuvo.
+function _calcPrimeGlobal(){
+  const best = {};   // apodo → { hcp, ts }
+  PLAYERS.forEach(j => {
+    const acts = (typeof _recopilarActuacionesGlobal === 'function') ? (_recopilarActuacionesGlobal(j) || []) : [];
+    const dias = [...new Set(acts.map(a => { const d = new Date(a.fecha); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).getTime(); }))].sort((a,b) => a - b);
+    dias.forEach(ts => {
+      const g = calcHandicapGlobal(j, new Date(ts));
+      if(g && typeof g.hcp === 'number' && (!best[j] || g.hcp < best[j].hcp)) best[j] = { hcp: g.hcp, ts };
+    });
+  });
+  return best;
+}
 function renderPrimeGlobal(el){
   // Estado del filtro de campo, conservado entre repintados
   // 12/12/2026 (Capi): fuera el desplegable de campos; Prime es solo el Global
@@ -7551,30 +7559,10 @@ function renderPrimeGlobal(el){
     return;
   }
 
-  // ── Prime Global (cierre de domingo) ──
+  // ── Prime Global (mejor HCP tras cualquier partido) ──
   el._primeSelHtml = selHtml;
   el._primeMontarSel = _montarSelector;
-  const hist = _calcHistoricoN1Global(UMBRAL_N1, true);   // 12/12/2026: Prime desde la primera partida
-  if(!hist){
-    el.innerHTML = `
-      <div style="max-width:600px;margin:0 auto;padding:40px 20px;text-align:center">
-        <div style="font-size:48px;margin-bottom:16px">⭐</div>
-        <div style="font-size:18px;font-weight:600;color:#1a1a1a;margin-bottom:8px">Prime · HCP Global</div>
-        <div style="font-size:13px;color:#6b7280">Se activará el 01/01/2027.</div>
-      </div>`;
-    return;
-  }
-
-  // Para cada jugador, recorrer todas las jornadas y encontrar el HCP mínimo.
-  // Guarda fecha y ranking de esa jornada óptima.
-  const best = {};   // apodo → { hcp, ts }
-  hist.historialN1.forEach(row => {
-    row.ranking.forEach(r => {
-      if(!best[r.jugador] || r.hcp < best[r.jugador].hcp){
-        best[r.jugador] = { hcp: r.hcp, ts: row.ts };
-      }
-    });
-  });
+  const best = _calcPrimeGlobal();   // apodo → { hcp, ts }
 
   // Construir datos para los 12 jugadores (los que no tienen ventana válida quedan atenuados)
   const datos = PLAYERS.map(j => ({
@@ -7599,7 +7587,7 @@ function renderPrimeGlobal(el){
 
   let h = '<div style="max-width:720px;margin:0 auto;padding:20px 12px">';
   h += '<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:6px;padding:0 8px">⭐ Prime · HCP Global</div>';
-  h += '<div style="font-size:13px;color:#374151;margin:0 8px 14px">El mejor HCP que cada jugador ha tenido en un cierre de domingo. Click para ver esa ventana de ' + VENTANA + '.</div>';
+  h += '<div style="font-size:13px;color:#374151;margin:0 8px 14px">El mejor HCP que ha tenido cada jugador, tras cualquier partido. Click para ver esa ventana de ' + VENTANA + '.</div>';
 
   // Grid de 12 cuadraditos (misma estética que el HCP Global)
   h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 4px">';
