@@ -9789,7 +9789,7 @@ function _versusPaint(el){
       ${_versusHeaderHtml(selectorA, selectorB)}
       ${marcador}
       ${barra}
-      <div style="text-align:center;font-size:13px;color:#374151;margin-bottom:14px">${veredicto}</div>
+      ${total===0 ? `<div style="text-align:center;font-size:13px;color:#374151;margin-bottom:14px">${veredicto}</div>` : ''}
       ${bestBlock}
       ${_versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD)}
       ${desgloseCampo}
@@ -9979,7 +9979,6 @@ function _versusHeaderHtml(selectorA, selectorB){
   return `
     <div style="text-align:center;margin-bottom:6px">
       <div style="font-size:16px;font-weight:800;color:#1a1a1a">⚡ VERSUS</div>
-      <div style="font-size:11px;color:#9ca3af">Cara a cara — todas las partidas jugadas juntos</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:12px 0">
       <div>${selectorA}</div>
