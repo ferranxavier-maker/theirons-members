@@ -8914,14 +8914,16 @@ function _olimpoItems(){
     });
     Object.assign(_vict, _calcFucker().coronas);   // Más victorias = coronas de El Fucker
     const SOY_LEYENDA_TOP = 5;
-    const _max = (valorDe, todos) => {   // todos = lista a todos los que tienen > 0 (Más victorias, 12/12/2026)
+    const _max = (valorDe, todos) => {   // todos = desplegable con el resto de los que tienen > 0 (Más victorias, 12/12/2026)
       const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
       const top = Math.max(0, ...vals.map(x => x.v));
       // Top 5 (si hay empate con el 5º, entran todos), con puesto compartido.
       const orden = vals.filter(x => x.v > 0).sort((a,b) => b.v - a.v || a.j.localeCompare(b.j));
-      const top5 = orden.filter((x,i) => todos || i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v)
-        .map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
-      return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5 };
+      const conPos = orden.map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
+      const top5 = conPos.filter((x,i) => i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v);
+      // todos: el resto (los que tienen > 0 y no entran en el top 5) va en un desplegable
+      const resto = todos ? conPos.slice(top5.length) : [];
+      return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5, resto };
     };
     const _items = [
       ['Más majors',    _max(j => MAJORS.reduce((t, id) => t + ((_tit[j] || {})[id] || 0), 0))],   // 07/12/2026: mismos majors que la ficha
@@ -9098,7 +9100,7 @@ function _htmlOlimpo(){
          + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
          + (D && D.cab ? '<div style="font-size:11px;color:#6b7280;line-height:1.45;margin:-6px 0 10px">' + D.cab + '</div>' : '')
          + (r.top5.length
-            ? r.top5.map(x => {
+            ? (() => { const _fila = x => {
                 const det = D && D.filas ? D.filas(x.j) : null;   // al pulsar el jugador, se despliega el detalle
                 return '<div' + (det ? ' onclick="var n=this.nextElementSibling;n.style.display=(n.style.display===\'none\'?\'block\':\'none\')"' : '')
                 + ' style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px' + (det ? ';cursor:pointer' : '') + '">'
@@ -9106,7 +9108,16 @@ function _htmlOlimpo(){
                 + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + (det ? ' <span style="font-size:10px;color:#9ca3af">▾</span>' : '') + '</div>'
                 + '<div style="font-family:monospace;font-weight:600;color:#374151">' + f(x.v) + '</div></div>'
                 + (det ? '<div style="display:none;font-size:11px;color:#4b5563;line-height:1.7;padding:2px 4px 8px 36px">' + det.join('<br>') + '</div>' : '');
-              }).join('')
+              };
+              const _resto = r.resto || [];
+              return r.top5.map(_fila).join('')
+                + (_resto.length
+                  ? '<div onclick="var n=this.nextElementSibling;var a=n.style.display===\'none\';n.style.display=a?\'block\':\'none\';this.querySelector(\'span\').textContent=a?\'▴\':\'▾\'"'
+                    + ' style="margin-top:6px;padding:7px 4px;border-top:1px solid #e7dccb;font-size:12px;font-weight:600;color:#8A6A4E;text-align:center;cursor:pointer">'
+                    + 'Ver todos (' + (r.top5.length + _resto.length) + ') <span>▾</span></div>'
+                    + '<div style="display:none">' + _resto.map(_fila).join('') + '</div>'
+                  : '');
+            })()
             : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
          + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
          + '</div></div>';
