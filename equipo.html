@@ -8887,6 +8887,8 @@ const OLIMPO_FOTOS = [
   { fecha:'2026-12-03', recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:21, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:9, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
   { fecha:'2026-12-06', lideres:{ 'Más victorias':['Finestres'], 'Birdieman':['Capi'], 'Underman':['Finestres'], 'Recordman':['Finestres'] },
     recs:{ 'Underman':{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto inicial (07/12/2026; recs añadidos 08/12/2026)
+  { fecha:'2026-12-12', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
+    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto 12/12/2026
 ];
 // Cálculo de las tarjetas de El Olimpo, sin pintar nada.
 function _olimpoItems(){
@@ -11381,6 +11383,7 @@ function _renderListaTorneos(el, DATOS, cfg){
          recorridoJug:{Finestres:'eppa', Bofa:'eppa', David:'eppa'}},
         {j:11, fecha:'06/12/2026', campo:'Montseny',   recorrido:'FCPP'},
         {j:12, fecha:'09/12/2026', campo:'Badalona',   recorrido:'Verd'},
+        {j:13, fecha:'12/12/2026', campo:'Teià',        recorrido:'FCPP'},
       ],
       hm: {
         "1_Cabra":     [4,3,4,3,3,3,3,4,4,2,3,3,3,3,2,3,3,4],
@@ -11477,6 +11480,12 @@ function _renderListaTorneos(el, DATOS, cfg){
         "12_Sucio":       [4,3,3,3,3,5,5,3,5,3,3,4,4,4,2,3,2,4],
         "12_Capi":        [4,4,4,3,3,4,5,4,4,3,3,4,3,3,3,4,3,3],
         "12_Soteras":     [3,4,3,3,4,4,4,4,3,3,3,4,4,2,4,4,4,5],
+        "13_Capi":        [3,3,3,3,4,3,3,3,4,3,3,3,5,4,3,3,3,4],
+        "13_Bofa":        [3,3,4,2,3,3,5,3,3,3,2,4,5,2,4,4,3,4],
+        "13_Sucio":       [4,3,5,2,3,3,4,3,3,3,3,5,4,5,3,3,3,3],
+        "13_Luiqui":      [3,4,5,4,4,3,5,3,4,4,3,4,4,5,2,2,3,3],
+        "13_Cabra":       [4,4,3,5,3,3,3,5,3,3,3,4,4,4,4,4,4,5],
+        "13_Xavi":        [4,5,3,3,4,5,5,3,4,4,4,3,4,5,5,5,3,4],
       },
     },
     // Un entrenamiento por prueba de Interclubs (2027 · 4ª Divisió G2), con el
