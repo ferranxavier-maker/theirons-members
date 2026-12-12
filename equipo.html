@@ -9861,6 +9861,13 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
     sumA += ra.hcp; sumB += rb.hcp; nAB++;
   });
   A.mediaHcp = nAB ? sumA/nAB : null; B.mediaHcp = nAB ? sumB/nAB : null;
+  // Golpes (12/12/2026, Capi): golpes que uno le saca al otro sumando todas las partidas
+  // jugadas juntos. El que va por delante, en negativo y verde; el otro, en positivo y rojo.
+  const _duelosG = _versusDuelos(jA, jB);
+  if(_duelosG.length){
+    A.golpes = _duelosG.reduce((s, d) => s + (d.dA - d.dB), 0);
+    B.golpes = -A.golpes;
+  } else { A.golpes = null; B.golpes = null; }
   // 08/12/2026: récords que faltaban, con los mismos valores que Records.
   const _rv = _olimpoItems().recValores;
   const _vr = (lbl, j) => (_rv[lbl] || {})[j] || 0;
@@ -9889,6 +9896,7 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
     ]],
     ['⛳', 'Juego', [
       ['Partidos', 'partidos', n0, null, true],
+      ['Golpes', 'golpes', sgI, 'bajo', false, v => v===null || v===0 ? null : (v<0 ? '#15803d' : '#dc2626')],
       ['Media de golpes', 'media', f1, 'bajo', false],
       ['% Birdie', 'pBir', p1, 'alto', true],
       ['% Par', 'pPar', p1, 'alto', true],
@@ -9923,10 +9931,10 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
   ];
   const GRIS = '#e5e7eb', VERDE = V_WIN_BD;
   let ganaA = 0, ganaB = 0;
-  const valor = (txt, gana, lado) => `<div style="flex:0 0 76px;text-align:${lado};">
-      <span style="display:inline-block;min-width:44px;text-align:center;padding:3px 9px;border-radius:999px;font-size:15px;font-weight:800;line-height:1.2;color:${gana?'#14532d':'#1a1a1a'};background:${gana?V_WIN:'transparent'};${gana?`box-shadow:inset 0 0 0 1px ${VERDE}`:''}">${txt}</span>
+  const valor = (txt, gana, lado, col) => `<div style="flex:0 0 76px;text-align:${lado};">
+      <span style="display:inline-block;min-width:44px;text-align:center;padding:3px 9px;border-radius:999px;font-size:15px;font-weight:800;line-height:1.2;color:${col || (gana?'#14532d':'#1a1a1a')};background:${gana?V_WIN:'transparent'};${gana?`box-shadow:inset 0 0 0 1px ${VERDE}`:''}">${txt}</span>
     </div>`;
-  const fila = ([lbl, k, fmt, mejor, barra]) => {
+  const fila = ([lbl, k, fmt, mejor, barra, colorDe]) => {   // colorDe: color propio del número (Golpes)
     const a = A[k], b = B[k];
     const ambos = a!==null && b!==null;
     const ga = !!(mejor && ambos && (mejor==='alto' ? a>b : a<b));
@@ -9949,9 +9957,9 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
     }
     return `<div style="padding:9px 14px;border-top:1px solid #f3f4f6">
         <div style="display:flex;align-items:center;gap:8px">
-          ${valor(fmt(a), ga, 'left')}
+          ${valor(fmt(a), ga, 'left', colorDe ? colorDe(a) : null)}
           <div style="flex:1;text-align:center;font-size:11px;font-weight:600;color:#6b7280;letter-spacing:.3px">${lbl}</div>
-          ${valor(fmt(b), gb, 'right')}
+          ${valor(fmt(b), gb, 'right', colorDe ? colorDe(b) : null)}
         </div>${bar}
       </div>`;
   };
