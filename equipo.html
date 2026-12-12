@@ -3538,6 +3538,19 @@ function renderFichaJugador(el, apodo){
     h += dato('Desde', p.desde || '—');
   }
   h += dato('Vueltas', acts.length);
+  // Mejor vuelta (12/12/2026, Capi): su mejor resultado al par, sin abandonos; si la ha repetido, todas las fechas.
+  {
+    const _ok = acts.filter(a => !a.abandono && typeof a.delta === 'number');
+    if(_ok.length){
+      const _m = Math.min(..._ok.map(a => a.delta));
+      const _b = _ok.filter(a => a.delta === _m).sort((x,y) => y.fecha - x.fecha);
+      const _fF = d => String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getFullYear()).slice(2);
+      h += dato('Mejor vuelta', (_m > 0 ? '+' + _m : (_m === 0 ? 'PAR' : String(_m)))
+        + ' <span style="font-weight:400;color:#9ca3af;font-size:10.5px">' + _b.map(a => _fF(a.fecha) + ' · ' + (a.campo || '—')).join(', ') + '</span>');
+    } else {
+      h += dato('Mejor vuelta', '—');
+    }
+  }
   // Semanas que ha sido nº 1, nº 2 y nº 3 en las fotos de domingo del HCP Global.
   const _histFicha = (typeof _calcHistoricoN1Global==='function') ? _calcHistoricoN1Global(UMBRAL_N1) : null;
   const _semPos = {};

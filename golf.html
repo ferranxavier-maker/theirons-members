@@ -511,17 +511,26 @@ function calcRecordsGolf(vs){
   const acesDe = ap => { const out=[]; vs.forEach(v=>{ if(v.apodo!==ap) return; v.golpes.forEach((g,i)=>{ if(g===1) out.push({jugador:v.apodo, v, hoyo:i+1}); }); }); return out; };
   return {PLAYERS, actsDe, bir, dbl, racha, OK, masBirDe, consecDe, mejorDe, acesDe};
 }
+// ── Records de golf y Executive (12/12/2026, Capi): igual que en pitch & putt ──
+// El Olimpo arriba; bloques desplegables Rachas y Birdies; cada récord en su recuadro
+// negro fino, con el primero (y empatados) a la vista; Hole in one al final.
+const ICONO_LAUREL = '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" style="vertical-align:-0.2em" fill="#8A6A4E" role="img" aria-label="corona de laurel"><path d="M10.68 20.08 A7.6 7.6 0 0 0 16.89 6.78" fill="none" stroke="#8A6A4E" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="13.61" cy="21.21" rx="0.95" ry="2.00" transform="rotate(-58.0 13.61 21.21)"/><ellipse cx="13.61" cy="19.19" rx="0.95" ry="2.00" transform="rotate(-122.0 13.61 19.19)"/><ellipse cx="17.46" cy="19.44" rx="0.87" ry="1.84" transform="rotate(-86.0 17.46 19.44)"/><ellipse cx="16.52" cy="17.66" rx="0.87" ry="1.84" transform="rotate(-150.0 16.52 17.66)"/><ellipse cx="20.04" cy="16.08" rx="0.80" ry="1.68" transform="rotate(-114.0 20.04 16.08)"/><ellipse cx="18.37" cy="14.95" rx="0.80" ry="1.68" transform="rotate(-178.0 18.37 14.95)"/><ellipse cx="20.73" cy="11.90" rx="0.72" ry="1.52" transform="rotate(-142.0 20.73 11.90)"/><ellipse cx="18.73" cy="11.69" rx="0.72" ry="1.52" transform="rotate(-206.0 18.73 11.69)"/><ellipse cx="19.38" cy="7.88" rx="0.65" ry="1.36" transform="rotate(-170.0 19.38 7.88)"/><ellipse cx="17.51" cy="8.64" rx="0.65" ry="1.36" transform="rotate(-234.0 17.51 8.64)"/><ellipse cx="16.30" cy="4.97" rx="0.57" ry="1.20" transform="rotate(-198.0 16.30 4.97)"/><ellipse cx="15.00" cy="6.51" rx="0.57" ry="1.20" transform="rotate(-262.0 15.00 6.51)"/><ellipse cx="15.81" cy="5.88" rx="0.8" ry="1.7" transform="rotate(-230.0 15.81 5.88)"/><path d="M13.32 20.08 A7.6 7.6 0 0 1 7.11 6.78" fill="none" stroke="#8A6A4E" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="10.39" cy="21.21" rx="0.95" ry="2.00" transform="rotate(-302.0 10.39 21.21)"/><ellipse cx="10.39" cy="19.19" rx="0.95" ry="2.00" transform="rotate(-238.0 10.39 19.19)"/><ellipse cx="6.54" cy="19.44" rx="0.87" ry="1.84" transform="rotate(-274.0 6.54 19.44)"/><ellipse cx="7.48" cy="17.66" rx="0.87" ry="1.84" transform="rotate(-210.0 7.48 17.66)"/><ellipse cx="3.96" cy="16.08" rx="0.80" ry="1.68" transform="rotate(-246.0 3.96 16.08)"/><ellipse cx="5.63" cy="14.95" rx="0.80" ry="1.68" transform="rotate(-182.0 5.63 14.95)"/><ellipse cx="3.27" cy="11.90" rx="0.72" ry="1.52" transform="rotate(-218.0 3.27 11.90)"/><ellipse cx="5.27" cy="11.69" rx="0.72" ry="1.52" transform="rotate(-154.0 5.27 11.69)"/><ellipse cx="4.62" cy="7.88" rx="0.65" ry="1.36" transform="rotate(-190.0 4.62 7.88)"/><ellipse cx="6.49" cy="8.64" rx="0.65" ry="1.36" transform="rotate(-126.0 6.49 8.64)"/><ellipse cx="7.70" cy="4.97" rx="0.57" ry="1.20" transform="rotate(-162.0 7.70 4.97)"/><ellipse cx="9.00" cy="6.51" rx="0.57" ry="1.20" transform="rotate(-98.0 9.00 6.51)"/><ellipse cx="8.19" cy="5.88" rx="0.8" ry="1.7" transform="rotate(-130.0 8.19 5.88)"/></svg>';
+const MIN_PARTICIPANTES_VICTORIA = 4;     // una vuelta del día solo cuenta como victoria con 4 o más jugadores (como P&P)
+const VENTANA_BIRDIES = 10;               // «Más birdies en 10 partidos seguidos»
+const RECORD_MIN_VECES_MAS_BIRDIES = 4;   // el «(n)» de veces solo desde 4 birdies en un partido (como P&P)
+const RECORD_MIN_VECES_BIRDIES_CONSEC = 3;// … y desde 3 birdies seguidos
+const SOY_LEYENDA_TOP = 5;                // El Olimpo: top 5 y desplegable con el resto
+let _OLIMPO_N = 0;                        // ids únicos de los popups (golf y Executive en la misma página)
 function recordsPP(vs, ambito){
   const R = calcRecordsGolf(vs);
   const fFecha = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y.slice(-2)}`; };
   const color = ap => jugador(ap).color || '#eee';
   const tile = ap => '<div style="width:26px;height:26px;border-radius:5px;background:'+color(ap)+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+ap.slice(0,3)+'</div>';
   const titulo = (emoji, t, sub, fs) => '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:'+(fs||14)+'px;line-height:1">'+emoji+'</span> '+t+' <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· '+sub+'</span></div>';
-  const scoreColor = v => v<0?{bg:'#dcfce7',col:'#15803d'}:v===0?{bg:'#f3f4f6',col:'#555'}:v<=5?{bg:'#fff7ed',col:'#c2410c'}:{bg:'#fee2e2',col:'#991b1b'};
   const fmtDelta = v => v>0 ? '+'+v : String(v);
   const info = v => fFecha(v.fecha)+' · '+v.campo;
-  const {PLAYERS, actsDe, racha, OK} = R;
-  const ordena = arr => arr.sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
+  const {PLAYERS, actsDe, racha, OK, bir} = R;
+  const ordena = arr => arr.sort((a,b)=>b.best-a.best||b.actual-a.actual||a.jugador.localeCompare(b.jugador));
   const filaRacha = (p,i,col,bgTop) => { const actualColor = p.actual>0 ? col : '#ccc';
     const rango = p.desde ? fFecha(p.desde)+(p.hasta && p.hasta!==p.desde ? '→'+fFecha(p.hasta) : '') : '—';
     return '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?bgTop:'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
@@ -529,46 +538,218 @@ function recordsPP(vs, ambito){
       +'<div style="font-size:10px;color:#aaa;margin-right:4px">'+rango+'</div>'
       +'<div style="display:flex;align-items:baseline;gap:4px"><div style="font-weight:700;font-size:16px;color:'+col+';min-width:28px;text-align:right">'+p.best+'</div>'
       +'<div style="font-weight:600;font-size:11px;color:'+actualColor+';min-width:16px;text-align:right">'+p.actual+'</div></div></div>'; };
-  const filaUna = (p,i) => '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
-      +tile(p.jugador)+'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
-      +'<div style="font-size:10px;color:#aaa;margin-right:4px">'+(p.v?info(p.v):'—')+'</div>'
-      +'<div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+p.best+'</div></div>';
-  const chipsSeccion = (data, vacioTxt) => { if(!data.length) return '<div style="font-size:11px;color:#aaa;padding:8px">'+vacioTxt+'</div>';
-    return data.map((p,i)=>{ const chips=[...p.rondas].sort((a,b)=>a.dpar-b.dpar).map(r=>{ const c=scoreColor(r.dpar);
-        return '<span class="bchip" data-info="'+info(r)+'" onclick="_batidoToggle(this)" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:5px;background:'+c.bg+';color:'+c.col+';font-size:11px;font-weight:500;border:1px solid '+c.col+'33;cursor:pointer">'+fmtDelta(r.dpar)+'</span>'; }).join(' ');
-      return '<div class="bwrap" style="margin-bottom:4px"><div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
-        +tile(p.jugador)+'<div style="font-weight:500;font-size:12px;min-width:80px">'+p.jugador+'</div>'
-        +'<div style="font-weight:700;font-size:13px;color:#0f766e;min-width:20px">'+p.rondas.length+'</div>'
-        +'<div style="display:flex;gap:4px;flex-wrap:wrap">'+chips+'</div></div>'
-        +'<div class="bdet" style="display:none;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div></div>'; }).join(''); };
-  const agrupa = ok => PLAYERS.map(ap=>({jugador:ap, rondas:actsDe(ap).filter(ok)})).filter(p=>p.rondas.length)
-    .sort((a,b)=>b.rondas.length-a.rondas.length || Math.min(...a.rondas.map(r=>r.dpar))-Math.min(...b.rondas.map(r=>r.dpar)));
+  // Fila de récord con «(n)» pulsable si lo ha firmado varias veces (desde minBest)
+  const filaRecord = (p, i, minBest) => {
+    const multi = p.veces && p.veces.length > 1 && p.best >= (minBest || 0);
+    const der = multi
+      ? '<span class="bchip" data-info="'+p.veces.join('&#10;')+'" onclick="_batidoToggle(this)" style="font-size:11px;font-weight:600;color:#15803d;margin-right:4px;cursor:pointer;text-decoration:underline">('+p.veces.length+')</span>'
+      : '<div style="font-size:10px;color:#aaa;margin-right:4px">'+(p.v?info(p.v):'—')+'</div>';
+    return '<div class="bwrap" style="margin-bottom:4px"><div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
+      +tile(p.jugador)+'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'+der
+      +'<div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+p.best+'</div></div>'
+      +'<div class="bdet" style="display:none;white-space:pre-line;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div></div>'; };
   const sec = c => '<div style="margin-bottom:18px">'+c+'</div>';
+  const vacioR = t => '<div style="font-size:11px;color:#aaa;padding:8px">'+t+'</div>';
 
-  let h = '<div style="max-width:630px">';
-  // Mejor vuelta de cada uno (la que ya tenía la app de golf), con el mismo formato de fila
-  const mejores = PLAYERS.map(ap=>{ const {m, v} = R.mejorDe(ap); return {jugador:ap, best:fmtDelta(m), m, v}; }).sort((a,b)=>a.m-b.m||a.jugador.localeCompare(b.jugador));
-  h += sec(titulo('🏌️','Mejor vuelta de cada uno','respecto al par · '+ambito,15) + mejores.map((p,i)=>filaUna(p,i).replace('>'+p.best+'</div></div>','>'+p.best+' <span style="font-size:10px;color:#aaa;font-weight:500">('+p.v.bruto+')</span></div></div>')).join(''));
-  h += sec(titulo('🙏','Los Inmaculados','tarjeta entera a par o mejor · '+ambito+' · pincha un resultado',15) + chipsSeccion(agrupa(OK.inmac), 'Nadie ha firmado aún una tarjeta inmaculada.'));
-  h += sec(titulo('🗡️','Han batido el campo',ambito+' · pincha un resultado',15) + chipsSeccion(agrupa(OK.bajoPar), 'Nadie ha batido aún ningún campo.'));
+  // Victorias: vuelta del día (fecha + campo) con al menos MIN_PARTICIPANTES_VICTORIA jugadores; gana el mejor resultado al par; empate en cabeza = victoria para cada uno
+  const jornadas = {};
+  vs.forEach(v => { const k = v.fecha+'|'+v.campo; (jornadas[k] = jornadas[k] || []).push(v); });
+  const jornadasJugador = {}; let jValidas = 0, jDescartadas = 0;
+  Object.values(jornadas).sort((a,b) => a[0].fecha.localeCompare(b[0].fecha)).forEach(js => {
+    if(js.length < MIN_PARTICIPANTES_VICTORIA){ jDescartadas++; return; }
+    jValidas++;
+    const min = Math.min(...js.map(v => v.dpar));
+    js.forEach(v => (jornadasJugador[v.apodo] = jornadasJugador[v.apodo] || []).push({ fecha:v.fecha, campo:v.campo, gano: v.dpar === min }));
+  });
+  const vict = ap => (jornadasJugador[ap] || []).filter(x => x.gano).length;
+  const birTot = ap => actsDe(ap).reduce((s,v) => s + bir(v), 0);
+  const bajoPar = ap => actsDe(ap).filter(OK.bajoPar);
+  const inmac = ap => actsDe(ap).filter(OK.inmac);
+
+  let h = '<div class="ent-wrap" style="max-width:630px">';
+
+  // ── El Olimpo de los dioses ──
+  const _max = valorDe => {
+    const vals = PLAYERS.map(j => ({ j, v: valorDe(j) || 0 }));
+    const top = Math.max(0, ...vals.map(x => x.v));
+    const orden = vals.filter(x => x.v > 0).sort((a,b) => b.v - a.v || a.j.localeCompare(b.j));
+    const conPos = orden.map(x => ({ ...x, pos: 1 + orden.filter(o => o.v > x.v).length }));
+    const top5 = conPos.filter((x,i) => i < SOY_LEYENDA_TOP || x.v === orden[SOY_LEYENDA_TOP - 1].v);
+    return { v: top, quien: top > 0 ? vals.filter(x => x.v === top).map(x => x.j) : [], top5, resto: conPos.slice(top5.length) };
+  };
+  const OL = [
+    ['Más victorias', _max(vict), {
+      cab: 'Más vueltas del día ganadas · '+ambito+'.<br>' + jValidas + ' jornadas computadas · mínimo ' + MIN_PARTICIPANTES_VICTORIA + ' participantes (' + jDescartadas + ' descartadas) · empate en cabeza = victoria para cada uno',
+      filas: j => { const js = jornadasJugador[j] || [], g = js.filter(x => x.gano);
+        return ['<span style="color:#9ca3af">' + g.length + ' de ' + js.length + ' jornadas jugadas (' + (js.length ? Math.round(g.length / js.length * 100) : 0) + ' %)</span>']
+          .concat(g.slice().sort((a,b) => b.fecha.localeCompare(a.fecha)).map(x => fFecha(x.fecha) + ' · ' + x.campo)); } }],
+    ['Birdieman', _max(birTot), { cab: 'Más birdies de la historia · '+ambito+'.' }],
+    ['Underman', _max(j => bajoPar(j).length), { cab: 'Más vueltas bajo par · '+ambito+'.',
+      filas: j => bajoPar(j).slice().sort((a,b) => a.dpar - b.dpar || b.fecha.localeCompare(a.fecha)).map(v => '<b style="color:#15803d">' + fmtDelta(v.dpar) + '</b> · ' + info(v)) }],
+    ['Immaculate', _max(j => inmac(j).length), { cab: 'Más tarjetas sin ningún hoyo por encima del par · '+ambito+'.',
+      filas: j => inmac(j).slice().sort((a,b) => a.dpar - b.dpar || b.fecha.localeCompare(a.fecha)).map(v => '<b style="color:#15803d">' + fmtDelta(v.dpar) + '</b> · ' + info(v)) }],
+  ];
+  h += '<div style="border:3px solid #C9A887;border-radius:12px;padding:12px 12px 4px;margin-bottom:22px">';
+  h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:10px">' + ICONO_LAUREL + ' El Olimpo de los dioses <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· toda la historia · '+ambito+'</span></div>';
+  h += '<style>@media (max-width:520px){.olimpo-grid{grid-template-columns:repeat(2,1fr) !important}}</style>';
+  h += '<div class="olimpo-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px">';
+  OL.forEach(([lbl, r, D]) => {
+    const idPop = 'olimpo-popup-g' + (_OLIMPO_N++);
+    const _fila = x => { const det = D.filas ? D.filas(x.j) : null;
+      return '<div' + (det ? ' onclick="var n=this.nextElementSibling;n.style.display=(n.style.display===\'none\'?\'block\':\'none\')"' : '')
+        + ' style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid #f3f4f6;font-size:13px' + (det ? ';cursor:pointer' : '') + '">'
+        + '<div style="width:22px;font-weight:700;color:#8A6A4E">' + x.pos + 'º</div>'
+        + '<div style="flex:1;font-weight:' + (x.pos === 1 ? 700 : 500) + '">' + x.j + (det ? ' <span style="font-size:10px;color:#9ca3af">▾</span>' : '') + '</div>'
+        + '<div style="font-family:monospace;font-weight:600;color:#374151">' + x.v + '</div></div>'
+        + (det ? '<div style="display:none;font-size:11px;color:#4b5563;line-height:1.7;padding:2px 4px 8px 36px">' + det.join('<br>') + '</div>' : ''); };
+    h += '<div id="' + idPop + '" onclick="this.style.display=\'none\'" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">'
+       + '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'
+       + '<div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:12px">' + ICONO_LAUREL + ' ' + lbl + '</div>'
+       + '<div style="font-size:11px;color:#6b7280;line-height:1.45;margin:-6px 0 10px">' + D.cab + '</div>'
+       + (r.top5.length
+          ? r.top5.map(_fila).join('')
+            + (r.resto.length
+              ? '<div onclick="var n=this.nextElementSibling;var a=n.style.display===\'none\';n.style.display=a?\'block\':\'none\';this.querySelector(\'span\').textContent=a?\'▴\':\'▾\'"'
+                + ' style="margin-top:6px;padding:7px 4px;border-top:1px solid #e7dccb;font-size:12px;font-weight:600;color:#8A6A4E;text-align:center;cursor:pointer">'
+                + 'Ver todos (' + (r.top5.length + r.resto.length) + ') <span>▾</span></div><div style="display:none">' + r.resto.map(_fila).join('') + '</div>'
+              : '')
+          : '<div style="font-size:12px;color:#9ca3af;padding:6px 0">Nadie todavía.</div>')
+       + '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'none\'" style="margin-top:14px;text-align:center;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>'
+       + '</div></div>';
+    h += '<div onclick="document.getElementById(\'' + idPop + '\').style.display=\'flex\'" style="background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:center">'
+       + '<div style="font-size:10px;line-height:1.25;min-height:2.5em;text-align:center;color:#8A6A4E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>'
+       + (r.quien.length ? '<div style="font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.2">' + r.quien.join(' · ') + '</div><div style="font-size:12px;color:#6b7280;margin-top:2px">' + r.v + '</div>'
+                         : '<div style="font-size:12px;color:#9ca3af">Nadie todavía</div>')
+       + '</div>';
+  });
+  h += '</div></div>';
+
+  // ── Rachas ──
   h += sec(titulo('9️⃣','Racha sin doble dígito',ambito+' · por fecha',15) + ordena(PLAYERS.map(ap=>racha(ap,OK.sinDD))).map((p,i)=>filaRacha(p,i,'#0f766e','#f0fdf4')).join(''));
   h += sec(titulo('9⃣🐦','Racha Doblete','sin doble dígito Y con birdie · '+ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.doblete))).map((p,i)=>filaRacha(p,i,'#15803d','#f0fdf4')).join(''));
   h += sec(titulo('🎩','Racha Hat Trick','sin doble dígito + con birdie + sin doble bogey · '+ambito) + ordena(PLAYERS.map(ap=>racha(ap,OK.hat))).map((p,i)=>filaRacha(p,i,'#7c3aed','#faf5ff')).join(''));
   h += sec(titulo('🚫','Racha sin doble bogey',ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.sinDbl))).map((p,i)=>filaRacha(p,i,'#7c3aed','#f5f3ff')).join(''));
-  const masBir = PLAYERS.map(R.masBirDe).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
-  h += sec(titulo('🐦','Más birdies en un partido',ambito) + masBir.map(filaUna).join(''));
-  const consec = PLAYERS.map(R.consecDe).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
-  h += sec(titulo('🐦🐦','Birdies consecutivos','mismo partido · '+ambito) + consec.map(filaUna).join(''));
+  const victData = PLAYERS.map(ap => { const js = jornadasJugador[ap] || [];
+    let best = 0, run = 0, ini = null, desde = null, hasta = null;
+    js.forEach(x => { if(x.gano){ run++; if(run === 1) ini = x.fecha; if(run > best){ best = run; desde = ini; hasta = x.fecha; } } else run = 0; });
+    let actual = 0; for(let i = js.length - 1; i >= 0 && js[i].gano; i--) actual++;
+    return best ? { jugador:ap, best, actual, desde, hasta } : null; }).filter(Boolean);
+  h += sec(titulo('🏆🔥','Racha de victorias','vueltas del día seguidas ganadas · las de Más victorias · '+ambito+' · por fecha')
+    + (victData.length ? ordena(victData).map((p,i)=>filaRacha(p,i,'#7c3aed','#f5f3ff')).join('') : vacioR('Nadie ha ganado aún una vuelta del día.')));
+
+  // ── Birdies ──
+  const birHist = PLAYERS.map(ap => ({ jugador:ap, best:birTot(ap) })).filter(p => p.best > 0).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
+  h += sec(titulo('🐦','Birdies histórico',ambito) + (birHist.length ? birHist.map((p,i) => '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee;margin-bottom:4px">'
+      +tile(p.jugador)+'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div><div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+p.best+'</div></div>').join('') : vacioR('Nadie ha hecho birdie todavía.')));
+  const conVeces = (ap, valor) => { const a = actsDe(ap); if(!a.length) return { jugador:ap, best:0, v:null, veces:[] };
+    const best = Math.max(...a.map(valor)); const m = a.filter(v => valor(v) === best);
+    return { jugador:ap, best, v:m[m.length-1], veces: m.slice().reverse().map(info) }; };
+  const consec = v => { let max=0, cur=0; v.golpes.forEach((g,i)=>{ if(g-v.pars[i]<=-1){ cur++; if(cur>max) max=cur; } else cur=0; }); return max; };
+  const ordenB = arr => arr.sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
+  h += sec(titulo('🐦','Más birdies en un partido',ambito) + ordenB(PLAYERS.map(ap => conVeces(ap, bir))).map((p,i)=>filaRecord(p,i,RECORD_MIN_VECES_MAS_BIRDIES)).join(''));
+  h += sec(titulo('🐦🐦','Birdies consecutivos','mismo partido · '+ambito) + ordenB(PLAYERS.map(ap => conVeces(ap, consec))).map((p,i)=>filaRecord(p,i,RECORD_MIN_VECES_BIRDIES_CONSEC)).join(''));
   h += sec(titulo('🐦⛳','Partidos seguidos haciendo birdie',ambito+' · por fecha') + ordena(PLAYERS.map(ap=>racha(ap,OK.partBir))).map((p,i)=>filaRacha(p,i,'#15803d','#f0fdf4')).join(''));
+  const venData = PLAYERS.map(ap => { const a = actsDe(ap); if(a.length < VENTANA_BIRDIES) return null;
+    let best = -1, tramos = [];
+    for(let i = 0; i + VENTANA_BIRDIES <= a.length; i++){
+      const w = a.slice(i, i + VENTANA_BIRDIES), n = w.reduce((s,v) => s + bir(v), 0);
+      const t = fFecha(w[0].fecha) + '→' + fFecha(w[w.length-1].fecha);
+      if(n > best){ best = n; tramos = [t]; } else if(n === best) tramos.push(t);
+    }
+    return { jugador:ap, best, tramos }; }).filter(Boolean).sort((a,b)=>b.best-a.best||a.jugador.localeCompare(b.jugador));
+  h += sec(titulo('🐦🔟','Más birdies en '+VENTANA_BIRDIES+' partidos seguidos',ambito+' · por fecha') + (!venData.length ? vacioR('Nadie llega aún a '+VENTANA_BIRDIES+' partidos.')
+    : venData.map((p,i) => { const multi = p.tramos.length > 1;
+        const der = multi ? '<span class="bchip" data-info="'+p.tramos.join('&#10;')+'" onclick="_batidoToggle(this)" style="font-size:11px;font-weight:600;color:#15803d;margin-right:4px;cursor:pointer;text-decoration:underline">('+p.tramos.length+')</span>'
+                          : '<div style="font-size:10px;color:#aaa;margin-right:4px">'+p.tramos[0]+'</div>';
+        return '<div class="bwrap" style="margin-bottom:4px"><div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
+          +tile(p.jugador)+'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'+der
+          +'<div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+p.best+'</div></div>'
+          +'<div class="bdet" style="display:none;white-space:pre-line;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div></div>'; }).join('')));
+
+  // ── Hole in one ──
   const aces = []; vs.forEach(v=>v.golpes.forEach((g,i)=>{ if(g===1) aces.push({jugador:v.apodo, v, hoyo:i+1}); })); aces.sort((a,b)=>b.v.fecha.localeCompare(a.v.fecha));
-  h += sec(titulo('⭐','Hole in one',ambito,15) + (!aces.length ? '<div style="font-size:11px;color:#aaa;padding:8px">Todavía nadie ha hecho hoyo en uno. Cuando ocurra, aparecerá aquí automáticamente.</div>'
+  h += sec(titulo('⭐','Hole in one',ambito,15) + (!aces.length ? vacioR('Todavía nadie ha hecho hoyo en uno. Cuando ocurra, aparecerá aquí automáticamente.')
     : aces.map(a=>'<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fffbeb;border-radius:7px;margin-bottom:4px;border:1px solid #fde68a">'+tile(a.jugador)+'<div style="font-weight:500;font-size:12px;min-width:80px">'+a.jugador+'</div><div style="font-size:11px;color:#555">hoyo <b>'+a.hoyo+'</b> · '+a.v.campo+' · '+fFecha(a.v.fecha)+'</div></div>').join('')));
   return h + '</div>';
 }
+// Tras pintar Records: bloques Rachas y Birdies, plegado y recuadros (mismas funciones que P&P)
+function _postRecordsGolf(el){
+  if(!el) return;
+  _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
+  _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
+  _enmarcarRecords(el);
+}
+// Agrupa en Records varias secciones en un bloque desplegable (Rachas, Birdies…).
+// Cada sección muestra solo la primera fila; al pulsar, se despliega entera.
+// esDelGrupo recibe el texto del título de la sección (sin iconos delante).
+function _agruparRecords(el, icono, nombre, esDelGrupo){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  const tituloDe = d => { const t = d.firstElementChild; return t ? t.textContent.replace(/^[^A-Za-zÁ-úñÑ]+/, '') : ''; };
+  const secciones = [...wrap.children].filter(d => d.tagName === 'DIV' && esDelGrupo(tituloDe(d)));
+  if(!secciones.length) return;
+  const grupo = document.createElement('details');
+  grupo.style.cssText = 'margin-bottom:18px;border:1px solid #1A1714;border-radius:12px;padding:8px 10px;background:#fff';
+  const cab = document.createElement('summary');
+  cab.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none;display:flex;align-items:center;gap:6px';
+  cab.innerHTML = '<span style="font-size:15px">' + icono + '</span> ' + nombre + ' <span style="font-weight:400;font-size:10px;color:#aaa">· ' + secciones.length + ' récords · pulsa para ver</span>';
+  grupo.appendChild(cab);
+  wrap.insertBefore(grupo, secciones[0]);
+  secciones.forEach(sec => {
+    grupo.appendChild(sec);
+    sec.style.marginTop = '12px';
+    _plegarSeccion(sec, 1, true);   // con los empatados con el 1º
+  });
+}
+
+// Pliega una sección de Records: se ven las nCab primeras líneas (título y,
+// si las hay, notas) y la primera fila; al pulsar, se despliega entera.
+// Con empates = true, también se ven todos los empatados con el primero
+// (mismo valor destacado de la fila).
+function _plegarSeccion(sec, nCab, empates){
+  const cabecera = [...sec.children].slice(0, nCab);
+  const filas = [...sec.children].slice(nCab);
+  const valor = fila => { const v = [...fila.querySelectorAll('div')].find(x => /font-weight:700/.test(x.getAttribute('style') || '') && /font-size:16px/.test(x.getAttribute('style') || '')); return v ? v.textContent.trim() : null; };
+  let visibles = 1;
+  if(empates && valor(filas[0] || document.createElement('div')) !== null){
+    const v0 = valor(filas[0]);
+    while(visibles < filas.length && valor(filas[visibles]) === v0) visibles++;
+  }
+  if(filas.length <= visibles) return;
+  const det = document.createElement('details');
+  const sum = document.createElement('summary');
+  sum.style.cssText = 'cursor:pointer;list-style:none';
+  cabecera.forEach(c => sum.appendChild(c));
+  filas.slice(0, visibles).forEach(f => sum.appendChild(f));
+  const mas = document.createElement('div');
+  mas.style.cssText = 'font-size:10px;color:#8A6A4E;text-align:center;margin:-1px 0 4px';
+  mas.textContent = '▾ ver los ' + filas.length;
+  sum.appendChild(mas);
+  det.appendChild(sum);
+  filas.slice(visibles).forEach(f => det.appendChild(f));
+  det.addEventListener('toggle', () => { mas.textContent = det.open ? '▴ ocultar' : '▾ ver los ' + filas.length; });
+  sec.appendChild(det);
+}
+
+// Cada récord suelto de Records va en su recuadro negro fino, como los bloques
+// Rachas y Birdies (El Olimpo ya lleva el suyo, dorado, y no se toca).
+function _enmarcarRecords(el){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  [...wrap.children].forEach(d => {
+    if(d.tagName !== 'DIV' || /border/.test(d.getAttribute('style') || '')) return;
+    d.style.border = '1px solid #1A1714';   // negro del club, mismo grosor que El Olimpo
+    d.style.borderRadius = '12px';
+    d.style.padding = '10px 10px 6px';
+    d.style.background = '#fff';
+    d.style.marginBottom = '18px';
+  });
+}
+
+
 function renderRecords(el){
   let h = `<h2>Records</h2>`;
   if(!ACTS.length) return el.innerHTML = h + vacio('Aún no hay vueltas registradas.');
   el.innerHTML = h + recordsPP(vueltasJugadorTodas('c18'), 'campos de 18');
+  _postRecordsGolf(el);
 }
 
 function renderCampos(el){
@@ -933,6 +1114,7 @@ function renderExecutive(el){
   }
   el.innerHTML = h;
   enlazarCasillas(el);
+  _postRecordsGolf(el.querySelector('.exsec[data-sec="records"]'));
   if(!sinVueltas){ const FX = fuenteGolf('exec'); Object.entries(SUB_PP).forEach(([k,fn])=>fn(document.getElementById('ex-'+k), FX)); }
   el.querySelectorAll('.exsub').forEach(b=>b.addEventListener('click',()=>{
     el.querySelectorAll('.exsub').forEach(x=>x.classList.toggle('active',x===b));
