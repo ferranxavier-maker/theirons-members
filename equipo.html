@@ -13179,6 +13179,30 @@ window.__mostrarTarjetasGlobal = function(jugador){
       </tr>`;
   });
 
+  // Vuelta que acaba de salir de la ventana: la siguiente más reciente a las
+  // VENTANA que cuentan. Solo informativa (gris, difuminada); no entra en la media.
+  const _todasHcp = _recopilarActuacionesGlobal(jugador)
+    .filter(cuentaParaHCP)
+    .filter(a => a.fecha instanceof Date && !isNaN(+a.fecha) && a.fecha >= new Date(2026, 0, 1))
+    .sort((a,b) => b.fecha - a.fecha);
+  const _salio = (data.used.length >= VENTANA && _todasHcp.length > VENTANA) ? _todasHcp[VENTANA] : null;
+  if(_salio){
+    const info = SRC_INFO[_salio.src] || { icon:'?', label:_salio.src };
+    const ajCampo = ajusteRecorrido(_salio.campo, _salio.recorrido) || 0;
+    const ajCtx   = ajusteContexto(_salio) || 0;
+    const deltaEf = _salio.delta + ajCampo + ajCtx;
+    filas += `
+      <tr style="border-top:2px dashed #d1d5db;opacity:.45;filter:grayscale(1)" title="Vuelta que ha salido de la ventana: ya no entra en la media">
+        <td style="padding:6px 8px;font-size:10px;color:#6b7280;text-align:center;font-style:italic">salió</td>
+        <td style="padding:6px 8px;font-size:12px;color:#374151;white-space:nowrap">${fmtFecha(_salio.fecha)}</td>
+        <td style="padding:6px 8px;font-size:11px;text-align:center" title="${info.label}">${info.icon}</td>
+        <td style="padding:6px 8px;font-size:11px;color:#6b7280">${_salio.campo || '—'}</td>
+        <td style="padding:6px 8px;font-size:13px;font-weight:700;color:#6b7280;text-align:right;font-family:'Fraunces',serif">${fmtNum(_salio.delta, 0)}</td>
+        <td style="padding:6px 8px;font-size:10px;color:#9ca3af;text-align:right;white-space:nowrap" title="ajuste campo · ajuste contexto">${fmtAjuste(ajCampo)} <span style="color:#cbd5e1">·</span> ${fmtAjuste(ajCtx)}</td>
+        <td style="padding:6px 8px;font-size:13px;font-weight:700;color:#6b7280;text-align:right;font-family:'Fraunces',serif">${fmtNum(deltaEf, 2)}</td>
+      </tr>`;
+  }
+
   const fmtH = (h) => {
     if(h === null || h === undefined) return '—';
     const r = Math.round(h * 100) / 100;
