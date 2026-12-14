@@ -7817,6 +7817,20 @@ function renderTablaGlobal(el){
     a.deltaEf = a.delta + a.ajCampo + a.ajCtx;
   });
 
+  // HCP Global con el que quedó cada jugador al acabar ese partido (corte a las
+  // 23:59:59 de ese día, misma función que el HCP oficial). null = aún sin
+  // VENTANA partidos.
+  const _hcpTrasCache = {};
+  todasActs.forEach(a => {
+    const k = a.jugador + '|' + _diaKey(a.fecha);
+    if(!(k in _hcpTrasCache)){
+      const corte = new Date(a.fecha.getFullYear(), a.fecha.getMonth(), a.fecha.getDate(), 23, 59, 59, 999);
+      const g = calcHandicapGlobal(a.jugador, corte);
+      _hcpTrasCache[k] = (g && g.hcp !== null && g.n >= VENTANA) ? g.hcp : null;
+    }
+    a.hcpTras = _hcpTrasCache[k];
+  });
+
   // Marcar "en mis VENTANA últimas" por jugador
   const porJugador = {};
   PLAYERS.forEach(j => porJugador[j] = todasActs.filter(a => a.jugador === j).sort((a,b) => b.fecha - a.fecha));
@@ -7830,7 +7844,7 @@ function renderTablaGlobal(el){
   let fOrden   = 'fecha-desc'; // ← más reciente a más antiguo por defecto (Capi)
 
   // Anchos coherentes con el resto de tablas
-  const W = { jg:30, ctx:34, f:78, p:80, campo:90, h:22, tot:42, stat:28, ajP:30, ef:44 };
+  const W = { jg:30, ctx:34, f:78, p:80, campo:90, h:22, tot:42, stat:28, ajP:30, ef:44, hcp:50 };
 
   function pintarFilas(){
     let d = todasActs.slice();
@@ -7886,6 +7900,7 @@ function renderTablaGlobal(el){
         <td style="text-align:center;padding:2px 1px;color:${a.ajCampo>0?'#854d0e':'#bbb'};font-size:10px;border:1px solid #e5e7eb">${a.ajCampo===0?'·':'+'+a.ajCampo}</td>
         <td style="text-align:center;padding:2px 1px;color:${a.ajCtx>0?'#854d0e':'#bbb'};font-size:10px;border:1px solid #e5e7eb">${a.ajCtx===0?'·':'+'+a.ajCtx}</td>
         <td style="text-align:center;padding:2px 4px;background:#fef9c3;color:#854d0e;font-weight:700;font-size:12px;border:1px solid #fde68a">${a.deltaEf>=0?'+'+a.deltaEf:''+a.deltaEf}</td>
+        <td style="text-align:center;padding:2px 4px;background:#f3f4f6;color:#1a1714;font-weight:700;font-size:12px;border:1px solid #e5e7eb">${a.hcpTras===null?'–':(a.hcpTras>=0?'+':'')+a.hcpTras.toFixed(2)}</td>
       </tr>`;
     }).join('');
   }
@@ -7922,7 +7937,7 @@ function renderTablaGlobal(el){
   h += Array.from({length:9},()=>`<col style="width:${W.h}px">`).join('');
   h += `<col style="width:${W.tot}px">`;
   h += Array.from({length:4},()=>`<col style="width:${W.stat}px">`).join('');
-  h += `<col style="width:${W.ajP}px"><col style="width:${W.ajP}px"><col style="width:${W.ef}px">`;
+  h += `<col style="width:${W.ajP}px"><col style="width:${W.ajP}px"><col style="width:${W.ef}px"><col style="width:${W.hcp}px">`;
   h += '</colgroup>';
   h += '<thead><tr>';
   h += '<th style="padding:3px 2px;background:#f9fafb;border:1px solid #e5e7eb" title="Jornada general: nº de día que hemos quedado a jugar, sea cual sea el contexto">#</th>';
@@ -7935,6 +7950,7 @@ function renderTablaGlobal(el){
   h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;border:1px solid #e5e7eb" title="Ajuste de campo">🏞️</th>';
   h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;border:1px solid #e5e7eb" title="Ajuste de contexto">📊</th>';
   h += '<th style="padding:3px 2px;background:#854d0e;color:#fff;font-size:11px;font-weight:600;border:1px solid #78350f" title="Delta efectivo = lo que entra al HCP Global">Δ ef</th>';
+  h += '<th style="padding:3px 2px;background:#1a1714;color:#fff;font-size:11px;font-weight:600;border:1px solid #1a1714" title="HCP Global con el que quedó el jugador al acabar ese partido">HCP</th>';
   h += '</tr></thead>';
   h += '<tbody id="tg-body"></tbody></table></div></div>';
 
