@@ -6368,6 +6368,28 @@ const SL_JORNADAS = 35;
 // `hasta` (opcional, 'AAAA-MM-DD'): último día en que se marca.
 // `n` (opcional): nº de jornadas; al llegar a n se deja de marcar.
 // `desde` ('AAAA-MM-DD'): primer día desde el que se cuentan las jornadas.
+// Circuito Galaxy Golf 2027 (17/12/2026, Capi): cada prueba es viernes-sábado-domingo y
+// el club juega el viernes, en el campo de la prueba (si la prueba es sábado y domingo, el viernes de antes).
+// Se ponen todas: si ese viernes había Ranking, el Ranking pasa al sábado si está libre, si no al domingo. Ese viernes sale la galaxia en vez del ⛳
+// y al pulsarla se ve el campo.
+const GALAXY_2027 = [
+  { fecha:'2027-01-15', campo:'Infinitum Lakes' },
+  { fecha:'2027-02-12', campo:'Camiral Tour' },
+  { fecha:'2027-02-26', campo:'C.G. Costa Brava' },
+  { fecha:'2027-03-19', campo:'C.G. Sant Cugat' },
+  { fecha:'2027-04-09', campo:'Empordà Dunes' },
+  { fecha:'2027-05-07', campo:'C.G. Vallromanes' },   // la prueba es sáb-dom 8-9/05: se juega el viernes de antes
+  { fecha:'2027-06-11', campo:'La Roca Golf' },
+  { fecha:'2027-07-02', campo:'Gaudí Golf' },
+  { fecha:'2027-09-03', campo:'Golf Costa Daurada' },
+  { fecha:'2027-09-17', campo:'Torremirona Golf' },
+  { fecha:'2027-10-01', campo:'Golf Montanyà' },
+  { fecha:'2027-10-29', campo:'Empordà Forest' },
+  { fecha:'2027-11-26', campo:'Final Infinitum' },   // la final es sáb-dom 27-28/11: se juega el viernes de antes
+];
+const GALAXY_TXT = 'Circuito Galaxy Golf';
+// Icono del Galaxy en el calendario: galaxia espiral en SVG (no hay emoji de galaxia).
+const ICONO_GALAXY = '<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:middle" aria-label="Galaxy"><g transform="translate(12 12) rotate(-40) scale(1.08 0.78) translate(-12 -12)"><ellipse cx="12" cy="12" rx="5.2" ry="4.4" fill="#cfc6ee" stroke="#7b6aa8" stroke-width="0.6"/><path d="M13.35 12.00 L13.44 12.13 L13.50 12.27 L13.54 12.43 L13.56 12.59 L13.57 12.76 L13.55 12.93 L13.52 13.11 L13.47 13.29 L13.39 13.46 L13.30 13.64 L13.19 13.81 L13.05 13.97 L12.90 14.12 L12.73 14.27 L12.54 14.39 L12.33 14.51 L12.11 14.60 L11.87 14.68 L11.62 14.73 L11.36 14.76 L11.09 14.77 L10.81 14.75 L10.53 14.70 L10.24 14.63 L9.96 14.52 L9.69 14.39 L9.41 14.23 L9.15 14.04 L8.90 13.82 L8.67 13.57 L8.46 13.30 L8.27 13.00 L8.10 12.68 L7.96 12.33 L7.85 11.97 L7.77 11.58 L7.72 11.18 L7.72 10.78 L7.75 10.36 L7.82 9.94 L7.93 9.52 L8.09 9.10 L8.28 8.68 L8.52 8.29 L8.80 7.90 L9.13 7.54 L9.49 7.20 L9.89 6.89 L10.32 6.62 L10.79 6.38 L11.28 6.18 L11.81 6.03 L12.35 5.92 L12.91 5.87 L13.48 5.87 L14.06 5.93 L14.64 6.04 L15.22 6.21 L15.78 6.44 L16.33 6.73 L16.85 7.07 L17.35 7.47 L17.80 7.92 L18.22 8.41 L18.58 8.95 L18.90 9.54 L19.15 10.15 L19.35 10.79 L19.47 11.45 L19.53 12.13 L19.18 12.12 L18.91 11.49 L18.59 10.91 L18.24 10.39 L17.86 9.91 L17.45 9.48 L17.02 9.10 L16.58 8.78 L16.13 8.50 L15.67 8.27 L15.21 8.10 L14.75 7.96 L14.30 7.87 L13.85 7.82 L13.42 7.81 L13.01 7.84 L12.61 7.91 L12.23 8.00 L11.87 8.12 L11.54 8.27 L11.23 8.44 L10.95 8.63 L10.69 8.84 L10.46 9.07 L10.26 9.30 L10.09 9.55 L9.94 9.80 L9.82 10.05 L9.72 10.31 L9.65 10.57 L9.61 10.82 L9.58 11.07 L9.58 11.31 L9.60 11.54 L9.64 11.77 L9.70 11.98 L9.77 12.18 L9.86 12.37 L9.96 12.54 L10.08 12.71 L10.20 12.85 L10.33 12.98 L10.47 13.09 L10.62 13.19 L10.76 13.28 L10.91 13.34 L11.07 13.40 L11.22 13.44 L11.37 13.46 L11.51 13.47 L11.66 13.47 L11.80 13.46 L11.93 13.43 L12.06 13.39 L12.18 13.35 L12.29 13.30 L12.40 13.23 L12.49 13.16 L12.58 13.09 L12.66 13.01 L12.73 12.92 L12.80 12.84 L12.85 12.75 L12.90 12.65 L12.93 12.56 L12.96 12.46 L12.98 12.37 L12.99 12.28 L13.00 12.18 L13.00 12.09 L13.00 12.00 Z" fill="#a99be0" stroke="#7b6aa8" stroke-width="0.6" stroke-linejoin="round"/><path d="M10.65 12.00 L10.56 11.87 L10.50 11.73 L10.46 11.57 L10.44 11.41 L10.43 11.24 L10.45 11.07 L10.48 10.89 L10.53 10.71 L10.61 10.54 L10.70 10.36 L10.81 10.19 L10.95 10.03 L11.10 9.88 L11.27 9.73 L11.46 9.61 L11.67 9.49 L11.89 9.40 L12.13 9.32 L12.38 9.27 L12.64 9.24 L12.91 9.23 L13.19 9.25 L13.47 9.30 L13.76 9.37 L14.04 9.48 L14.31 9.61 L14.59 9.77 L14.85 9.96 L15.10 10.18 L15.33 10.43 L15.54 10.70 L15.73 11.00 L15.90 11.32 L16.04 11.67 L16.15 12.03 L16.23 12.42 L16.28 12.82 L16.28 13.22 L16.25 13.64 L16.18 14.06 L16.07 14.48 L15.91 14.90 L15.72 15.32 L15.48 15.71 L15.20 16.10 L14.87 16.46 L14.51 16.80 L14.11 17.11 L13.68 17.38 L13.21 17.62 L12.72 17.82 L12.19 17.97 L11.65 18.08 L11.09 18.13 L10.52 18.13 L9.94 18.07 L9.36 17.96 L8.78 17.79 L8.22 17.56 L7.67 17.27 L7.15 16.93 L6.65 16.53 L6.20 16.08 L5.78 15.59 L5.42 15.05 L5.10 14.46 L4.85 13.85 L4.65 13.21 L4.53 12.55 L4.47 11.87 L4.82 11.88 L5.09 12.51 L5.41 13.09 L5.76 13.61 L6.14 14.09 L6.55 14.52 L6.98 14.90 L7.42 15.22 L7.87 15.50 L8.33 15.73 L8.79 15.90 L9.25 16.04 L9.70 16.13 L10.15 16.18 L10.58 16.19 L10.99 16.16 L11.39 16.09 L11.77 16.00 L12.13 15.88 L12.46 15.73 L12.77 15.56 L13.05 15.37 L13.31 15.16 L13.54 14.93 L13.74 14.70 L13.91 14.45 L14.06 14.20 L14.18 13.95 L14.28 13.69 L14.35 13.43 L14.39 13.18 L14.42 12.93 L14.42 12.69 L14.40 12.46 L14.36 12.23 L14.30 12.02 L14.23 11.82 L14.14 11.63 L14.04 11.46 L13.92 11.29 L13.80 11.15 L13.67 11.02 L13.53 10.91 L13.38 10.81 L13.24 10.72 L13.09 10.66 L12.93 10.60 L12.78 10.56 L12.63 10.54 L12.49 10.53 L12.34 10.53 L12.20 10.54 L12.07 10.57 L11.94 10.61 L11.82 10.65 L11.71 10.70 L11.60 10.77 L11.51 10.84 L11.42 10.91 L11.34 10.99 L11.27 11.08 L11.20 11.16 L11.15 11.25 L11.10 11.35 L11.07 11.44 L11.04 11.54 L11.02 11.63 L11.01 11.72 L11.00 11.82 L11.00 11.91 L11.00 12.00 Z" fill="#a99be0" stroke="#7b6aa8" stroke-width="0.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#f3efff"/><circle cx="9" cy="9.6" r="0.75" fill="#fff"/><circle cx="15.2" cy="14.3" r="0.65" fill="#fff"/><circle cx="16.6" cy="9.3" r="0.45" fill="#fff"/><circle cx="7.6" cy="14.8" r="0.45" fill="#fff"/><circle cx="13.6" cy="8.2" r="0.35" fill="#fff"/></g></svg>';
 const CAL_SEMANALES = [
   // `dias` (opcional): en lugar de `dia`, días que se alternan semana a semana.
   // `campos` (opcional): rueda de campos, uno por jornada en orden de fecha.
@@ -6392,8 +6414,8 @@ const CAL_SEMANALES = [
     // `invertir`: desde la semana del 13/09 el orden pasa a ser miércoles, jueves, miércoles…
     invertir:['2027-09-13'] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
-  // `sin`: días sueltos sin esa cita (el 25/12/2026 y el 01/01/2027 son festivos; los viernes de Ranking; el 26/11/2027, primer día de la Copa, solo hay Copa).
-  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2026-12-25', '2027-01-01', '2027-01-08', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-26'] },
+  // `sin`: días sueltos sin esa cita (el 25/12/2026 y el 01/01/2027 son festivos; los viernes de Ranking; el 19/11/2027, primer día de la Copa, solo hay Copa).
+  { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2026-12-25', '2027-01-01', '2027-01-08', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-19'].concat(GALAXY_2027.map(g => g.fecha)) },   // los viernes del Galaxy salen con la galaxia
 ];
 // Fechas ('AAAA-MM-DD') de una competición semanal: cada `dia` desde `desde`
 // hasta `hasta`, sin meses parados ni días sin jornada, como mucho `n`.
@@ -6442,8 +6464,8 @@ function _calFechasSemanal(e){
 // `campos` (opcional): campo de cada jornada en orden de fecha; sale como rótulo bajo el icono.
 const CAL_MENSUALES = [
   // Series: último domingo de enero a junio (+ el sábado 26/06) y uno al mes de septiembre
-  // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (7 y 14/11)
-  // ni la Copa (26, 27 y 28/11). Diciembre sin Series.
+  // a noviembre, recolocadas a mano con `mover` para no pisar el Match Play (6, 7 y 14/11)
+  // ni la Copa (19, 20 y 21/11). Diciembre sin Series.
   { src:'sptr', orden:-1, dia:0, desde:'2027-01', n:10,
     mover: { '2027-01-31':'2027-08-29', '2027-02-28':'2027-02-21', '2027-03-28':'2027-03-21', '2027-04-25':'2027-04-04', '2027-05-30':'2027-05-02', '2027-06-27':'2027-05-30', '2027-09-26':'2027-07-04', '2027-10-31':'2027-10-03', '2027-11-28':'2027-10-17' },
     extra: ['2027-06-26', '2027-07-18'],   // 18/07: añadida; las siguientes corren y la del 17/10 desaparece
@@ -6550,20 +6572,22 @@ const CAL_PUNTUALES = [
   { fecha:'2027-01-08', src:'rkg', txt:'Portal del Roc' },
   { fecha:'2027-01-29', src:'rkg', txt:"Platja d'Aro" },
   { fecha:'2027-04-16', src:'rkg', txt:'Tennis Mora' },
-  { fecha:'2027-05-07', src:'rkg', txt:'Lleida' },
+  { fecha:'2027-05-08', src:'rkg', txt:'Lleida' },   // 17/12/2026: antes viernes 07/05; ese viernes es Galaxy (Vallromanes) y pasa al sábado
   { fecha:'2027-06-04', src:'rkg', txt:'Mas Torrellas' },
   { fecha:'2027-07-16', src:'rkg', txt:'El Vallès', verEnParon:true, sinRayado:true },
   { fecha:'2027-07-30', src:'rkg', txt:'Xixerella', verEnParon:true, sinRayado:true },
   { fecha:'2027-07-31', src:'rkg', txt:'Vall Ordino', verEnParon:true, sinRayado:true },   // sábado: el viernes 30 es Xixerella
-  // Match Play: dos clasificaciones (07 y 14/11) y la final el 21/11.
+  // Match Play (17/12/2026, Capi): clasificación sábado 06 y domingo 07/11 y la final el 14/11.
+  { fecha:'2027-11-06', src:'mp', txt:'Clasificación' },
   { fecha:'2027-11-07', src:'mp', txt:'Clasificación' },
-  { fecha:'2027-11-14', src:'mp', txt:'Clasificación' },
-  { fecha:'2027-11-21', src:'mp', txt:'Final' },
+  { fecha:'2027-11-14', src:'mp', txt:'Final' },
   // Copa: tres días seguidos.
-  { fecha:'2027-11-26', src:'copa', txt:'Día 1' },
-  { fecha:'2027-11-27', src:'copa', txt:'Día 2' },
-  { fecha:'2027-11-28', src:'copa', txt:'Día 3' },
+  { fecha:'2027-11-19', src:'copa', txt:'Día 1' },   // 17/12/2026: la Copa pasa del finde 26-28/11 al 19-21/11
+  { fecha:'2027-11-20', src:'copa', txt:'Día 2' },
+  { fecha:'2027-11-21', src:'copa', txt:'Día 3' },
   { fecha:'2027-12-12', icon:'🏅', txt:'Entrega premios' },
+  // Viernes del Circuito Galaxy Golf: galaxia en vez de ⛳; se pulsa para ver el campo.
+  ...GALAXY_2027.map(g => ({ fecha:g.fecha, icon:ICONO_GALAXY, txt:g.campo, iso:g.fecha, galaxy:true })),
 ];
 // Icono de una competición: de CTX_INFO o, si no tiene contexto (Match Play), de TITULOS_COMPETICIONES.
 function _calIcono(src){
@@ -6665,8 +6689,8 @@ function renderCalendario(el){
              .filter(x => !x.src || !hechas.some(j => j.src === x.src));
            return hechas.concat(programadas);
          })()
-           .map(ev => '<div' + (ev.j ? ' onclick="__calJornada(' + (_calEv.push(ev) - 1) + ')"' : '')
-                + ' style="font-size:18px;line-height:1;text-align:center;margin-top:6px' + (ev.j ? ';cursor:pointer' : '') + '">' + (ev.icon || _calIcono(ev.src))
+           .map(ev => '<div' + ((ev.j || ev.galaxy) ? ' onclick="__calJornada(' + (_calEv.push(ev) - 1) + ')"' : '')
+                + ' style="font-size:18px;line-height:1;text-align:center;margin-top:6px' + ((ev.j || ev.galaxy) ? ';cursor:pointer' : '') + '">' + (ev.icon || _calIcono(ev.src))
                 + (ev.txt ? '<div style="font-size:8px;font-weight:700;letter-spacing:0;line-height:1.15;color:#6b7280;margin:2px -4px 0;text-transform:uppercase">' + ev.txt + '</div>' : '')
                 + '</div>').join('')
        + '</div>';
@@ -6682,8 +6706,8 @@ function renderCalendario(el){
     const f = new Date(ev.iso + 'T12:00:00');
     const fecha = DIAS_SEMANA[f.getDay()] + ' ' + ev.iso.slice(8) + '/' + ev.iso.slice(5,7) + '/' + ev.iso.slice(0,4);
     document.getElementById('cal-jornada-box').innerHTML =
-      '<div style="font-size:30px;line-height:1">' + _calIcono(ev.src) + '</div>'
-      + '<div style="font-weight:700;font-size:16px;color:#1a1a1a;margin-top:8px">' + (ci.label || ev.src) + ' · Jornada ' + ev.j + '</div>'
+      '<div style="font-size:30px;line-height:1">' + (ev.galaxy ? ev.icon.replace('width="20" height="20"', 'width="40" height="40"') : _calIcono(ev.src)) + '</div>'
+      + '<div style="font-weight:700;font-size:16px;color:#1a1a1a;margin-top:8px">' + (ev.galaxy ? GALAXY_TXT : (ci.label || ev.src) + ' · Jornada ' + ev.j) + '</div>'
       + (ev.txt ? '<div style="font-size:13px;color:#374151;margin-top:4px">' + ev.txt + '</div>' : '')
       + '<div style="font-size:12px;color:#6b7280;margin-top:4px;text-transform:capitalize">' + fecha + '</div>'
       + '<div onclick="document.getElementById(\'cal-jornada-popup\').style.display=\'none\'" style="margin-top:14px;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>';
