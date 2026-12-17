@@ -6515,6 +6515,14 @@ function _calFechasMensual(e){
 }
 // Citas sueltas en una fecha concreta. `txt` (opcional) = rótulo corto bajo el icono.
 // Sin `src` (no es una competición) se indica el `icon` directamente.
+// Días cancelados (17/12/2026, Capi): lo que había programado ese día sale con 🚫 y «Cancelado»;
+// al pulsarlo se ve el motivo. Para cancelar otro día basta con añadir aquí su fecha y el motivo.
+const CAL_CANCELADOS = {
+  '2026-12-17': 'lluvia',
+};
+const CAL_MOTIVOS_CANCELACION = {
+  lluvia: { txt:'Cancelado por lluvias', icono:'🌧️' },
+};
 const CAL_PUNTUALES = [
   // Pretemporada 2026: entrenamientos libres y Ranking de parejas programados.
   // Lo ya jugado de esa competición ese día tapa lo programado.
@@ -6686,12 +6694,14 @@ function renderCalendario(el){
              .map(x => ({ src:x.src, icon:x.icon, txt:x.txt(iso), j:x.j(iso), iso }))
              .concat(_calMensuales.filter(x => x.fechas.has(iso) && (!paradoDia || x.extra.has(iso))).map(x => ({ src:x.src, txt:x.txt(iso), j:x.j(iso), iso })))
              .concat(CAL_PUNTUALES.filter(x => x.fecha === iso && (!paradoDia || x.verEnParon)))
-             .filter(x => !x.src || !hechas.some(j => j.src === x.src));
+             .filter(x => !x.src || !hechas.some(j => j.src === x.src))
+             .map(x => CAL_CANCELADOS[iso] ? Object.assign({}, x, { iso, cancelado:CAL_CANCELADOS[iso] }) : x);   // día cancelado
            return hechas.concat(programadas);
          })()
-           .map(ev => '<div' + ((ev.j || ev.galaxy) ? ' onclick="__calJornada(' + (_calEv.push(ev) - 1) + ')"' : '')
-                + ' style="font-size:18px;line-height:1;text-align:center;margin-top:6px' + ((ev.j || ev.galaxy) ? ';cursor:pointer' : '') + '">' + (ev.icon || _calIcono(ev.src))
-                + (ev.txt ? '<div style="font-size:8px;font-weight:700;letter-spacing:0;line-height:1.15;color:#6b7280;margin:2px -4px 0;text-transform:uppercase">' + ev.txt + '</div>' : '')
+           .map(ev => '<div' + ((ev.j || ev.galaxy || ev.cancelado) ? ' onclick="__calJornada(' + (_calEv.push(ev) - 1) + ')"' : '')
+                + ' style="font-size:18px;line-height:1;text-align:center;margin-top:6px' + ((ev.j || ev.galaxy || ev.cancelado) ? ';cursor:pointer' : '') + '">' + (ev.cancelado ? '🚫' : (ev.icon || _calIcono(ev.src)))
+                + (ev.cancelado ? '<div style="font-size:8px;font-weight:700;letter-spacing:0;line-height:1.15;color:#b91c1c;margin:2px -4px 0;text-transform:uppercase">Cancelado</div>' : '')
+                + (ev.txt && !ev.cancelado ? '<div style="font-size:8px;font-weight:700;letter-spacing:0;line-height:1.15;color:#6b7280;margin:2px -4px 0;text-transform:uppercase">' + ev.txt + '</div>' : '')
                 + '</div>').join('')
        + '</div>';
   }
@@ -6705,6 +6715,17 @@ function renderCalendario(el){
     const ci = CTX_INFO[ev.src] || {};
     const f = new Date(ev.iso + 'T12:00:00');
     const fecha = DIAS_SEMANA[f.getDay()] + ' ' + ev.iso.slice(8) + '/' + ev.iso.slice(5,7) + '/' + ev.iso.slice(0,4);
+    if (ev.cancelado) {   // día cancelado: motivo, con su dibujo, y lo que había programado
+      const m = CAL_MOTIVOS_CANCELACION[ev.cancelado] || { txt:'Cancelado', icono:'🚫' };
+      document.getElementById('cal-jornada-box').innerHTML =
+        '<div style="font-size:56px;line-height:1">' + m.icono.replace('width="20" height="20"', 'width="64" height="64"') + '</div>'
+        + '<div style="font-weight:700;font-size:16px;color:#b91c1c;margin-top:8px">' + m.txt + '</div>'
+        + '<div style="font-size:13px;color:#374151;margin-top:4px">' + (ev.galaxy ? GALAXY_TXT : (ci.label || ev.src || '')) + (ev.txt ? ' · ' + ev.txt : '') + '</div>'
+        + '<div style="font-size:12px;color:#6b7280;margin-top:4px;text-transform:capitalize">' + fecha + '</div>'
+        + '<div onclick="document.getElementById(\'cal-jornada-popup\').style.display=\'none\'" style="margin-top:14px;padding:8px;background:#f3f4f6;border-radius:8px;font-size:12px;color:#555;cursor:pointer">Cerrar</div>';
+      document.getElementById('cal-jornada-popup').style.display = 'flex';
+      return;
+    }
     document.getElementById('cal-jornada-box').innerHTML =
       '<div style="font-size:30px;line-height:1">' + (ev.galaxy ? ev.icon.replace('width="20" height="20"', 'width="40" height="40"') : _calIcono(ev.src)) + '</div>'
       + '<div style="font-weight:700;font-size:16px;color:#1a1a1a;margin-top:8px">' + (ev.galaxy ? GALAXY_TXT : (ci.label || ev.src) + ' · Jornada ' + ev.j) + '</div>'
