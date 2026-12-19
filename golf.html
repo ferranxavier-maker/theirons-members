@@ -791,7 +791,8 @@ function renderTarjeta(el){
   let sel = [];
   const G = {};
   let act = null;
-  JUGS.forEach(j=>G[j]=new Array(N_HOYOS).fill(null));
+  const GIR = {};   // 19/12/2026: apodo -> array de N_HOYOS (true = green en regulación)
+  JUGS.forEach(j=>{ G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false); });
 
   const campo = () => campoPorId(el.querySelector('#tjCampo').value) || GOLF_CAMPOS[0];
   const parH = h => campo().hoyos[h].par;
@@ -838,6 +839,9 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-cel.bir{background:#dcfce7;color:#15803d}
 #tab-tarjeta .tj-cel.bog{background:#ffedd5;color:#c2410c}
 #tab-tarjeta .tj-cel.dbl{background:#fee2e2;color:#b91c1c}
+/* GIR: puntito verde arriba a la derecha (igual que en la ➕ de pitch & putt) */
+#tab-tarjeta .tj-cel.gir{position:relative}
+#tab-tarjeta .tj-cel.gir::after{content:'';position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#16a34a;border:1px solid #fff}
 #tab-tarjeta .tj-sum{width:44px;height:34px;border-radius:9px;background:#f4f7f6;color:#0f766e;
   font-size:14px;font-weight:700;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
 /* Δ acumulado fijo junto al nombre (móvil en vertical) */
@@ -856,10 +860,11 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-step button{flex:1;height:54px;border:0;border-radius:14px;background:#eef0f4;
   font-family:inherit;font-size:26px;font-weight:700;color:#1e2438;cursor:pointer;line-height:1}
 #tab-tarjeta .tj-step button:active{background:#dfe3ea}
-#tab-tarjeta .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#e6f4ef;color:#0f766e;
+#tab-tarjeta .tj-step .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#fff;color:#0f766e;border:2px solid #e6f4ef;box-sizing:border-box;cursor:pointer;user-select:none;padding:0;font-family:inherit;line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;
   font-variant-numeric:tabular-nums}
-#tab-tarjeta .tj-val.vacio{background:#f4f5f7;color:#c3c8d2}
+#tab-tarjeta .tj-step .tj-val.vacio{background:#f4f5f7;color:#c3c8d2}
+#tab-tarjeta .tj-step .tj-val.gir{background:#16a34a;border-color:#16a34a;color:#fff}
 #tab-tarjeta .tj-nav{display:flex;gap:6px;margin-bottom:8px}
 #tab-tarjeta .tj-nav button{flex:1;height:38px;border:0;border-radius:12px;background:#f4f5f7;
   font-family:inherit;font-size:13px;font-weight:600;color:#5b6578;cursor:pointer}
@@ -912,7 +917,7 @@ function renderTarjeta(el){
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
     <div class="tj-step">
       <button type="button" id="tjMenos">−</button>
-      <div class="tj-val vacio" id="tjVal">—</div>
+      <button type="button" class="tj-val vacio" id="tjVal" title="Toca para marcar green en regulación (GIR)">—</button>
       <button type="button" id="tjMas">+</button>
     </div>
     <div class="tj-nav">
@@ -973,6 +978,7 @@ function renderTarjeta(el){
         let cls='tj-cel';
         if(act && act.jug===jug && act.h===i) cls+=' act';
         if(v!==null){ const d=v-c.hoyos[i].par; if(d<=-1)cls+=' bir'; else if(d===1)cls+=' bog'; else if(d>=2)cls+=' dbl'; }
+        if(GIR[jug][i]) cls+=' gir';
         h+='<td><button type="button" class="'+cls+'" data-j="'+jug+'" data-h="'+i+'">'+(v===null?'':String(v))+'</button></td>';
       }
       const tot=suma(jug); h+='<td class="tj-sum">'+(tot===null?'—':tot)+'</td></tr>';   // al final: golpes totales (el delta va al principio)
@@ -991,6 +997,7 @@ function renderTarjeta(el){
     const box=$('#tjVal');
     box.textContent = (v===null ? '—' : String(v));
     box.classList.toggle('vacio', v===null);
+    box.classList.toggle('gir', !!(act && GIR[act.jug][act.h]));
   }
 
   function mover(d){
@@ -1026,7 +1033,7 @@ function renderTarjeta(el){
     const j=c.dataset.j;
     if(sel.includes(j)){
       sel=sel.filter(x=>x!==j);
-      G[j]=new Array(N_HOYOS).fill(null);
+      G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false);
       if(act && act.jug===j) act = sel.length ? {jug:sel[0],h:0} : null;
     }else{
       sel.push(j);
@@ -1045,9 +1052,16 @@ function renderTarjeta(el){
   $('#tjAnt').addEventListener('click',()=>mover(-1));
   $('#tjSig').addEventListener('click',siguiente);
   $('#tjBaja').addEventListener('click',bajar);
+  // Casilla del resultado: verde = green en regulación (GIR); blanco = no.
+  $('#tjVal').addEventListener('click',()=>{
+    if(!act){ msg.className='tj-msg'; msg.textContent='Toca primero una casilla.'; return; }
+    msg.textContent='';
+    GIR[act.jug][act.h] = !GIR[act.jug][act.h];
+    pinta();
+  });
 
   $('#tjNew').addEventListener('click',()=>{
-    sel=[]; act=null; JUGS.forEach(j=>{ G[j]=new Array(N_HOYOS).fill(null); });
+    sel=[]; act=null; JUGS.forEach(j=>{ G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false); });
     out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent=''; pinta();
   });
 
@@ -1063,7 +1077,8 @@ function renderTarjeta(el){
     const fecha = iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '';
     const orden=[...sel].sort((a,b)=>suma(a)-suma(b));
     const L=['=== TARJETA GOLF INICIO ===','fecha='+fecha,'campo='+c.id,'barras='+$('#tjBarras').value,''];
-    orden.forEach(j=>L.push('jugador='+j+' hoyos='+G[j].join(' ')+' total='+suma(j)));
+    // gir = hoyos con green en regulación, separados por comas (vacío = ninguno); va a GOLF_RONDAS[].gir
+    orden.forEach(j=>L.push('jugador='+j+' hoyos='+G[j].join(' ')+' total='+suma(j)+' gir='+GIR[j].map((x,i)=>x?i+1:null).filter(Boolean).join(',')));
     L.push('=== TARJETA GOLF FIN ===');
     out.value=L.join('\n');
     msg.className='tj-msg ok'; msg.textContent='Tarjeta generada.';
