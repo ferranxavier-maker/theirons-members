@@ -1526,6 +1526,11 @@ const PAR_CAMPO  = N_HOYOS * PAR_HOYO;        // 54
 const PAR_NUEVE  = PAR_CAMPO / 2;             // 27 (front / back)
 // Abandono: cada hoyo que falta desde el del abandono cuenta como bogey.
 const GOLPES_ABANDONO = PAR_HOYO + 1;         // 4
+// GIR (19/12/2026): green cogido desde la salida. Tripateo (3P) = hoyo con GIR
+// y GOLPES_TRIPATEO o más golpes: lo calcula la app, no se apunta.
+const GOLPES_TRIPATEO = PAR_HOYO + 1;         // 4
+const COLOR_GIR       = '#16a34a';            // mismos colores que golf.html
+const COLOR_TRIPATEO  = '#dc2626';
 
 // Los apodos de HOYO_APODOS son de los hoyos de este campo.
 const CAMPO_APODOS    = 'ROC 3';
@@ -3838,6 +3843,12 @@ function renderFichaJugador(el, apodo){
     const pct = (nHoyos > 0 && t.k !== 'HIO') ? ' · ' + (100*n/nHoyos).toFixed(1) + '%' : '';
     h += dato(t.k, n + pct, 'color:' + t.col);
   });
+  // 19/12/2026: GIR y tripateos de la misma ventana (solo vueltas con GIR apuntado)
+  {
+    const gs = _girSuma(actsDist);
+    h += dato('GIR', gs.n ? gs.nG + (gs.hG ? ' · ' + (100*gs.nG/gs.hG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_GIR);
+    h += dato('Tripateos', gs.n ? gs.nT + (gs.nG ? ' · ' + (100*gs.nT/gs.nG).toFixed(1) + '% de los GIR' : '') : '—', 'color:' + COLOR_TRIPATEO);
+  }
   h += '</div>';
 
   // Gráfico de anillo con el mismo recuento: se redibuja solo al cambiar de
@@ -4201,6 +4212,7 @@ function renderStatsGlobal(el){
   const totalHIO=hio.n;
   const tsMin=ACTS.length?Math.min(...ACTS.map(a=>a.fecha.getTime())):null;
   const desde=tsMin?fmtF(new Date(tsMin)):'—';
+  const _gs=_girSuma(ACTS);   // 19/12/2026: GIR y tripateos (solo vueltas con GIR apuntado)
 
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">'
    +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
@@ -4229,6 +4241,16 @@ function renderStatsGlobal(el){
    +'<div style="font-size:10px;color:#aaa;margin-top:4px">1 birdie cada '+ratioHoyo+' hoyos</div>'
    +'</div>'
    +_tarjetaHIO(hio,'hio-popup-global')
+   +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
+   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total GIR</div>'
+   +'<div style="font-size:32px;font-weight:700;color:'+COLOR_GIR+';line-height:1">'+_gs.nG+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?(_gs.nG/_gs.hG*100).toFixed(1).replace('.',',')+'% de los hoyos':'sin GIR apuntados')+'</div>'
+   +'</div>'
+   +'<div style="background:#fef2f2;border-radius:12px;padding:14px 16px;border:1px solid #fecaca">'
+   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total tripateos</div>'
+   +'<div style="font-size:32px;font-weight:700;color:'+COLOR_TRIPATEO+';line-height:1">'+_gs.nT+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nG?(_gs.nT/_gs.nG*100).toFixed(1).replace('.',',')+'% de los GIR':'sin GIR apuntados')+'</div>'
+   +'</div>'
    +'</div>'
    +_popupHIO('hio-popup-global',hio);
 
@@ -4249,13 +4271,16 @@ function renderStatsGlobal(el){
       worst:Math.max(...g.map(a=>a.delta)),
       totalBir:g.reduce((s,a)=>s+(a.bir||0),0)
     };
+    const gs=_girSuma(g);
+    sd[p].avgGir = gs.n ? (gs.nG/gs.n).toFixed(1) : '—';
+    sd[p].avgTp  = gs.n ? (gs.nT/gs.n).toFixed(1) : '—';
   });
   const sorted=[...PLAYERS].filter(p=>sd[p]).sort((a,b)=>parseFloat(sd[a].avgTotal)-parseFloat(sd[b].avgTotal));
-  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th></tr></thead><tbody>`;
+  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th><th style="color:${COLOR_GIR}">GIR med</th><th style="color:${COLOR_TRIPATEO}">3P med</th></tr></thead><tbody>`;
   sorted.forEach((p,i)=>{
     const d=sd[p];
     const mc=parseFloat(d.avgTotal)<4?'#15803d':parseFloat(d.avgTotal)<7?'#1a1a1a':'#b91c1c';
-    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td style="background:${COLORS[p]||'#eee'};font-weight:500;color:#333">${p}</td><td style="text-align:center">${d.n}</td><td style="text-align:center;font-weight:500;color:${mc}">${parseFloat(d.avgTotal)>=0?'+'+d.avgTotal:d.avgTotal}</td><td style="text-align:center;color:#15803d">${d.best>=0?'+'+d.best:d.best}</td><td style="text-align:center;color:#b91c1c">+${d.worst}</td><td style="text-align:center;color:#854d0e">${d.avgBir}</td><td style="text-align:center;font-weight:500;color:#854d0e">${d.totalBir}</td><td style="text-align:center">${d.avgPar}</td><td style="text-align:center;color:#c2410c">${d.avgBog}</td><td style="text-align:center;color:#991b1b">${d.avgDbl}</td><td style="text-align:center;color:#991b1b;font-weight:600;background:#fef2f2">${d.avgBp}</td></tr>`;
+    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td style="background:${COLORS[p]||'#eee'};font-weight:500;color:#333">${p}</td><td style="text-align:center">${d.n}</td><td style="text-align:center;font-weight:500;color:${mc}">${parseFloat(d.avgTotal)>=0?'+'+d.avgTotal:d.avgTotal}</td><td style="text-align:center;color:#15803d">${d.best>=0?'+'+d.best:d.best}</td><td style="text-align:center;color:#b91c1c">+${d.worst}</td><td style="text-align:center;color:#854d0e">${d.avgBir}</td><td style="text-align:center;font-weight:500;color:#854d0e">${d.totalBir}</td><td style="text-align:center">${d.avgPar}</td><td style="text-align:center;color:#c2410c">${d.avgBog}</td><td style="text-align:center;color:#991b1b">${d.avgDbl}</td><td style="text-align:center;color:#991b1b;font-weight:600;background:#fef2f2">${d.avgBp}</td><td style="text-align:center;color:${COLOR_GIR}">${d.avgGir}</td><td style="text-align:center;color:${COLOR_TRIPATEO}">${d.avgTp}</td></tr>`;
   });
   h+=`</tbody></table></div>`;
 
@@ -5291,6 +5316,28 @@ function _hoyoAbandono(cont, clave){
   return (cont && cont.abandonos && cont.abandonos[clave] != null) ? cont.abandonos[clave] : null;
 }
 
+// GIR guardado en cada estructura: `gir:{ <misma clave que hm>: [nº de hoyo con green] }`
+// (Copa: `gir:[…]` dentro del jugador). Sin entrada = vuelta sin GIR apuntado.
+function _girDe(cont, clave){ return (cont && cont.gir && Array.isArray(cont.gir[clave])) ? cont.gir[clave] : null; }
+// {gir:[18 true|false|null], nGir, nTp}; null si la vuelta no trae GIR. Los hoyos sin
+// golpe real (abandono) quedan en null y no cuentan.
+function _girCampos(lista, reales){
+  if(!Array.isArray(lista) || !Array.isArray(reales)) return { gir:null, nGir:null, nTp:null };
+  const set = new Set(lista.map(Number));
+  const gir = reales.map((v, i) => v == null ? null : set.has(i + 1));
+  let nGir = 0, nTp = 0;
+  gir.forEach((x, i) => { if(x){ nGir++; if(reales[i] >= GOLPES_TRIPATEO) nTp++; } });
+  return { gir, nGir, nTp };
+}
+// Hoyos, GIR y tripateos de una lista de actuaciones (solo las que traen GIR).
+function _girSuma(acts){
+  const con = acts.filter(a => Array.isArray(a.gir));
+  return { n: con.length,
+           hG: con.reduce((s, a) => s + a.gir.filter(x => x !== null).length, 0),
+           nG: con.reduce((s, a) => s + a.nGir, 0),
+           nT: con.reduce((s, a) => s + a.nTp, 0) };
+}
+
 function _recopilarActuacionesGlobal(jugador){
   const acts = [];
   // Helper para parsear fecha 'dd/mm/yyyy' a Date local
@@ -5319,6 +5366,7 @@ function _recopilarActuacionesGlobal(jugador){
           const st = _stats(v.reales);
           acts.push({
             fecha:f, src:'ent', campo:jr.campo || ent.campo, jugador:apo,
+            ..._girCampos(_girDe(ent, key), v.reales),
             delta:tot - PAR_CAMPO, hoyos:v.reales,
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:jr.j, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
@@ -5348,6 +5396,7 @@ function _recopilarActuacionesGlobal(jugador){
           const st = _stats(v.reales);
           acts.push({
             fecha:f, src:'sl', torneoId:t.id, campo:jr.campo || t.campo, jugador:apo,
+            ..._girCampos(_girDe(t, key), v.reales),
             delta:tot - PAR_CAMPO, hoyos:v.reales,
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:jr.j, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
@@ -5376,6 +5425,7 @@ function _recopilarActuacionesGlobal(jugador){
           const st = _stats(v.reales);
           acts.push({
             fecha:f, src:'sptr', torneoId:t.id, campo:jr.campo || t.campo, jugador:apo,
+            ..._girCampos(_girDe(t, key), v.reales),
             delta:tot - PAR_CAMPO, hoyos:v.reales,
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:jr.j, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
@@ -5399,6 +5449,7 @@ function _recopilarActuacionesGlobal(jugador){
         const st = _stats(v.reales);
         acts.push({
           fecha:f, src:'rkg', campo:jr.campo, jugador:apo,
+          ..._girCampos(_girDe(jr, apo), v.reales),
           delta:tot - PAR_CAMPO, hoyos:v.reales,
           bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
           j:jr.j || null, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
@@ -5433,6 +5484,7 @@ function _recopilarActuacionesGlobal(jugador){
           const delta = (v && v.abandono) ? sumaHoyos(v.calc, 'ic') - PAR_CAMPO : s;
           acts.push({
             fecha:f, src:'ic', campo:p.camp, jugador:apo,
+            ..._girCampos(v ? _girDe(p, apo) : null, v ? v.reales : null),
             delta:delta, hoyos:hoyos,
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:pi+1, abandono:!!(v && v.abandono), abandonoHoyo:v ? v.abandonoHoyo : null,
@@ -5468,6 +5520,7 @@ function _recopilarActuacionesGlobal(jugador){
         const st = _stats(v.reales);
         acts.push({
           fecha:f, src:'copa', campo: ed.campo || null, jugador:apo,
+          ..._girCampos(Array.isArray(p.gir) ? p.gir : null, v.reales),
           delta:tot - PAR_CAMPO, hoyos:v.reales,
           bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
           j:1, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
@@ -6273,7 +6326,9 @@ function _htmlPestanasInstrucciones(){
       + '<b>Entrenamientos libres</b>: en cualquier campo, sin selección.<br>'
       + '· No cuentan como trials para la alineación.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
-      'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos.' },
+      'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos. '
+      + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR sale en verde en la rejilla. '
+      + 'Con los GIR la app calcula también los <b>tripateos</b> (green cogido y ' + GOLPES_TRIPATEO + ' golpes o más).' },
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
     { t: tabTxt('recordsglobal'), d:
@@ -6282,7 +6337,7 @@ function _htmlPestanasInstrucciones(){
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
       + 'Tarjetas (8): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate.<br>'
       + 'En la ficha de cada jugador, <b>Récords</b>: cuántos récords de la lista de abajo encabeza hoy (empate en cabeza = cuenta para todos los empatados). Los reinados de cada récord (quién lo ha tenido y cuántos días) están en Miscelánea → Reinados.<br>'
-      + '<br><b>Los ' + 19 + ' récords</b>:<br>'
+      + '<br><b>Los ' + 21 + ' récords</b>:<br>'
       + '1. Puntos leyenda (El Olimpo → Soy Leyenda)<br>'
       + '2. Majors (Palmarés)<br>'
       + '3. Títulos (Palmarés)<br>'
@@ -6301,7 +6356,9 @@ function _htmlPestanasInstrucciones(){
       + '16. Birdies consecutivos: en un mismo partido<br>'
       + '17. Partidos seguidos haciendo birdie<br>'
       + '18. Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos<br>'
-      + '19. Hole in one: más hoyos en uno<br><br>'
+      + '19. Más GIR en un partido: más greens cogidos desde la salida en una vuelta<br>'
+      + '20. Racha de GIR: greens seguidos en un mismo partido<br>'
+      + '21. Hole in one: más hoyos en uno<br><br>'
       + 'Abajo del todo están los Abandonos (💩), que no son un récord.' },
     { t: ICONO_HONOR + ' Honor Coins', d:   // 07/12/2026
       'Puntos de honor que los jugadores se juegan entre ellos. Cada apuesta sale con lo que ha ganado uno (<b>+</b>) y perdido el otro (<b>−</b>); el saldo de cada uno está en su ficha (Equipo).' },
@@ -8879,6 +8936,32 @@ function _recMasBirdies(jugador){
   const veces = mejor.bir>0 ? _vecesRecord(acts.filter(a => a.bir===mejor.bir)) : [];
   return { jugador, best:mejor.bir, veces, fecha:mejor.fecha, campo:mejor.campo||'—', ctx:CTX_LABEL[mejor.src]||mejor.src };
 }
+// Más GIR en un partido (19/12/2026): mejor vuelta de cada jugador en greens cogidos
+// desde la salida. Solo vueltas con GIR apuntado.
+function _recMasGir(jugador){
+  const acts = _recopilarActuacionesGlobal(jugador)
+    .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && typeof a.nGir === 'number' && !_campoExcluido(a.campo));
+  if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
+  let mejor = acts[0];
+  acts.forEach(a => { if(a.nGir > mejor.nGir || (a.nGir===mejor.nGir && a.fecha>mejor.fecha)) mejor = a; });
+  const veces = mejor.nGir>0 ? _vecesRecord(acts.filter(a => a.nGir===mejor.nGir)) : [];
+  return { jugador, best:mejor.nGir, veces, fecha:mejor.fecha, campo:mejor.campo||'—', ctx:CTX_LABEL[mejor.src]||mejor.src };
+}
+// Racha de GIR (19/12/2026): hoyos seguidos cogiendo green desde la salida, dentro de un
+// mismo partido (como Birdies consecutivos). Solo vueltas con GIR apuntado.
+function rachaGir(jugador){
+  const acts = _recopilarActuacionesGlobal(jugador)
+    .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.gir) && !_campoExcluido(a.campo));
+  if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
+  const maxDe = a => { let max=0, cur=0; a.gir.forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
+  let best=0, mejorAct=null;
+  acts.forEach(a => {
+    const max = maxDe(a);
+    if(max>best || (max===best && mejorAct && a.fecha>mejorAct.fecha)){ best=max; mejorAct=a; }
+  });
+  const veces = best>0 ? _vecesRecord(acts.filter(a => maxDe(a)===best)) : [];
+  return { jugador, best, veces, fecha:mejorAct?mejorAct.fecha:null, campo:mejorAct?(mejorAct.campo||'—'):null, ctx:mejorAct?(CTX_LABEL[mejorAct.src]||mejorAct.src):null };
+}
 // Más birdies en VENTANA_BIRDIES partidos seguidos (abandonos incluidos).
 function _recVentanaBirdies(jugador){
   const acts = _recopilarActuacionesGlobal(jugador)
@@ -9074,7 +9157,7 @@ function _olimpoItems(){
     _items.unshift(['Soy Leyenda',   // 07/12/2026: antes «Más puntos leyenda»
                      _soyLeyenda, v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
     // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
-    // 19 récords. Empate en cabeza = el récord cuenta para todos los empatados.
+    // 21 récords. Empate en cabeza = el récord cuenta para todos los empatados.
     {
       const _n1 = ((typeof _calcHistoricoN1Global === 'function' ? _calcHistoricoN1Global(UMBRAL_N1) : null) || {}).numUnoCalc || [];
       const _consecN1 = {}; _n1.forEach(p => { _consecN1[p.jugador] = p.maxConsec; });
@@ -9100,6 +9183,8 @@ function _olimpoItems(){
         ['Birdies consecutivos',           j => _best(rachaBirdiesConsec(j))],
         ['Partidos seguidos haciendo birdie', j => _best(rachaPartidosBirdie(j))],
         ['Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos', j => _best(_recVentanaBirdies(j))],
+        ['Más GIR en un partido',          j => _best(_recMasGir(j))],   // 19/12/2026
+        ['Racha de GIR',                   j => _best(rachaGir(j))],     // 19/12/2026
         ['Hole in one',                    j => _recHoleInOne(j).length],
       ];
       const _nRec = {};
@@ -9591,6 +9676,23 @@ function renderRecordsGlobal(el){
 
 
 
+  // ── 🟢 Greens (19/12/2026): green cogido desde la salida (GIR) ─────────
+  // Solo vueltas con GIR apuntado en la pestaña ➕. Van en su propio bloque.
+  {
+    const _secGir = (titulo, sub, data, vacio) => {
+      let s = '<div style="margin-bottom:18px">';
+      s += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🟢</span> ' + titulo + ' <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· ' + sub + '</span></div>';
+      if(!data.length) s += '<div style="font-size:11px;color:#aaa;padding:8px">' + vacio + '</div>';
+      data.forEach((p,i) => { s += _filaRecord(p, i); });
+      return s + '</div>';
+    };
+    const _ord = (a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador);
+    h += _secGir('Más GIR en un partido', 'todos los contextos · solo vueltas con GIR apuntado',
+      PLAYERS.map(_recMasGir).filter(p => p.best > 0).sort(_ord), 'Nadie ha apuntado GIR todavía.');
+    h += _secGir('Racha de GIR', 'greens seguidos en un mismo partido · todos los contextos',
+      PLAYERS.map(rachaGir).filter(p => p.best > 0).sort(_ord), 'Nadie ha apuntado GIR todavía.');
+  }
+
   // ── Hole in one (todos los contextos) ────────────────────────────────
   // Detección automática: cualquier hoyo con valor 1 en cualquier actuación
   // (no abandono, desde 01/01/2026). Si no hay ninguno, estado vacío.
@@ -9634,6 +9736,7 @@ function renderRecordsGlobal(el){
 
   h += '</div>'; // cierra ent-wrap
   el.innerHTML = h;
+  _agruparRecords(el, '🟢', 'Greens',  t => /\bGIR\b/.test(t.split('·')[0]));   // antes que Rachas: «Racha de GIR» va aquí
   _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
   _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
   _plegarFucker(el);
@@ -9930,6 +10033,7 @@ function _versusFicha(j){
   const rec = ok.filter(a => !_campoExcluido(a.campo));
   const best = r => (r && typeof r.best === 'number') ? Math.max(r.best, 0) : 0;
   const venB = _recVentanaBirdies(j);
+  const gs = _girSuma(ok);   // 19/12/2026: solo vueltas con GIR apuntado
   // Mejor hándicap = su Prime: el mejor HCP Global en un cierre de domingo (como la ficha y Prime).
   let mejorHcp = null;
   const _hist = (typeof _calcHistoricoN1Global==='function') ? _calcHistoricoN1Global(UMBRAL_N1) : null;
@@ -9943,6 +10047,8 @@ function _versusFicha(j){
     media: ok.length ? ok.reduce((s,a) => s + PAR_HOYO*N_HOYOS + a.delta, 0) / ok.length : null,
     bir,
     pBir: pct(bir), pPar: pct(cnt.c[2]), pBog: pct(cnt.c[3]), pDbl: pct(cnt.c[4]),
+    pGir: gs.hG ? gs.nG / gs.hG * 100 : null, pTp: gs.nG ? gs.nT / gs.nG * 100 : null,
+    maxGir: best(_recMasGir(j)), rachaGir: best(rachaGir(j)),
     titulos: Object.values(tit).reduce((s,n) => s + n, 0),
     mejor: rec.length ? Math.min(...rec.map(a => a.delta)) : null,
     inmac: _recInmaculadas(j).length,
@@ -10018,6 +10124,8 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
       ['% Par', 'pPar', p1, 'alto', true],
       ['% Bogey', 'pBog', p1, 'bajo', true],
       ['% Doble+', 'pDbl', p1, 'bajo', true],
+      ['% GIR', 'pGir', p1, 'alto', true],
+      ['% Tripateos', 'pTp', p1, 'bajo', true],
     ]],
     ['🏆', 'Palmarés', [
       ['Títulos', 'titulos', n0, 'alto', true],
@@ -10041,6 +10149,8 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
       ['Birdies consecutivos', 'consec', n0, 'alto', true],
       ['Partidos seguidos haciendo birdie', 'partBir', n0, 'alto', true],
       ['Más birdies en ' + VENTANA_BIRDIES + ' partidos seguidos', 'venBir', n0, 'alto', true],
+      ['Más GIR en un partido', 'maxGir', n0, 'alto', true],
+      ['Racha de GIR', 'rachaGir', n0, 'alto', true],
       ['Hole in one', 'hioRec', n0, 'alto', true],
       ['Abandonos', 'abd', n0, 'bajo', true],
     ]],
@@ -10173,14 +10283,22 @@ function _rendDibujarTabla(el){
     const c = d.c.concat([d.c[3] + d.c[4]]);   // la última es Bogey+
     const pct = c.map(x => x/d.tot*100);
     const hcp = hcps ? (typeof hcps[j] === 'number' ? hcps[j] : null) : null;
-    return { j, tot:d.tot, n:d.n, pct, c, ofensivo: pct[0]+pct[1], hcp };
+    return { j, tot:d.tot, n:d.n, pct, c, ofensivo: pct[0]+pct[1], hcp,
+             gir: d.hG ? d.nG/d.hG*100 : null, nG: d.nG || 0,
+             tp:  d.nG ? d.nT/d.nG*100 : null, nT: d.nT || 0 };
   }).filter(Boolean);
+  // 19/12/2026: columnas GIR % (sobre hoyos con GIR apuntado) y 3P % (sobre GIR)
+  const EXTRA = [
+    {k:'gir', n:'GIR %', n_:'nG', col:COLOR_GIR,      bg:'#f0fdf4'},
+    {k:'tp',  n:'3P %',  n_:'nT', col:COLOR_TRIPATEO, bg:'#fef2f2'},
+  ];
 
   // Clave de orden: 'ofensivo' (default), 'hcp', o 0..4 (categoría).
   // No hay orden por nº de hoyos: con la ventana fija son los mismos para todos.
   const valorOrden = r => {
     if(sort.col==='ofensivo') return r.ofensivo;
     if(sort.col==='hcp') return r.hcp;
+    if(sort.col==='gir' || sort.col==='tp') return r[sort.col];
     return r.pct[sort.col];
   };
   filas.sort((a,b) => {
@@ -10213,6 +10331,7 @@ function _rendDibujarTabla(el){
     <th style="padding:6px 8px;text-align:center;font-size:11px;color:#6b7280;font-weight:600">Part.</th>
     ${hcps ? `<th onclick="_rendSort('${el.id}','hcp')" style="padding:6px 8px;text-align:center;font-size:11px;color:#0f766e;font-weight:600;cursor:pointer;user-select:none">${el._rendHcpLbl}${sort.col==='hcp' ? (sort.dir==='desc'?' ▾':' ▴') : ''}</th>` : ''}
     ${CAT.map((c,ci)=>`<th onclick="_rendSort('${elId}',${ci})" style="padding:6px 6px;text-align:center;font-size:11px;color:${c.col};font-weight:600;cursor:pointer;user-select:none;${sort.col===ci?'background:'+c.bg:''}">${c.k}${flecha(ci)}</th>`).join('')}
+    ${EXTRA.map(x=>`<th onclick="_rendSort('${elId}','${x.k}')" style="padding:6px 6px;text-align:center;font-size:11px;color:${x.col};font-weight:600;cursor:pointer;user-select:none;${sort.col===x.k?'background:'+x.bg:''}">${x.n}${flecha(x.k)}</th>`).join('')}
   </tr>`;
 
   const body = filas.map((r,i) => {
@@ -10222,6 +10341,13 @@ function _rendDibujarTabla(el){
           <span style="font-weight:700;color:${CAT[ci].col}">${p.toFixed(1)}%</span>
           <span style="font-size:11px;color:#9ca3af;font-weight:400">${r.c[ci]}</span>
         </div>
+      </td>`).join('')
+      + EXTRA.map(x => `
+      <td style="padding:5px 6px;text-align:center;font-size:12px;background:${x.bg}">${r[x.k]===null ? '<span style="color:#cbd5e1">—</span>' : `
+        <div style="display:flex;align-items:baseline;justify-content:center;gap:5px">
+          <span style="font-weight:700;color:${x.col}">${r[x.k].toFixed(1)}%</span>
+          <span style="font-size:11px;color:#9ca3af;font-weight:400">${r[x.n_]}</span>
+        </div>`}
       </td>`).join('');
     return `<tr style="border-bottom:1px solid #f0f0f0">
       <td style="padding:5px 8px"><div style="display:inline-flex;align-items:center;gap:6px">
@@ -10244,7 +10370,7 @@ function _rendDibujarTabla(el){
           <tbody>${body}</tbody>
         </table>
       </div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+. Toca una columna para ordenar.</div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.</div>
     </div>`;
 }
 
@@ -10370,7 +10496,7 @@ function renderRendimientoGlobal(el){
     const filtrado = !!(campoKey || ctxKey || temp);
     const ctxLbl = ctxKey ? CTX_INFO[ctxKey].label : '';
     const datos = {}, hcps = {};
-    REND_JUGADORES.forEach(j => { datos[j] = { c:[0,0,0,0,0], tot:0, n:0 }; hcps[j] = null; });
+    REND_JUGADORES.forEach(j => { datos[j] = { c:[0,0,0,0,0], tot:0, n:0, hG:0, nG:0, nT:0 }; hcps[j] = null; });
     REND_JUGADORES.forEach(j => {
       const acts = (typeof _recopilarActuacionesGlobal==='function' ? _recopilarActuacionesGlobal(j) : []) || [];
       const _ts = (a) => (a.fecha instanceof Date ? a.fecha : new Date(a.fecha)).getTime();
@@ -10382,12 +10508,15 @@ function renderRendimientoGlobal(el){
       datos[j].n = elegibles.length;
       // Con filtro (campo, contexto y/o temporada), el jugador solo entra si ya tiene la ventana completa
       if(filtrado && elegibles.length < MIN_VUELTAS_CAMPO){ datos[j].tot = 0; return; }
-      const arrays = elegibles
+      const ventanaActs = elegibles
         .sort((a,b) => _ts(b) - _ts(a))   // más reciente primero
-        .slice(0, REND_GLOBAL_VENTANA)
-        .map(a => a.hoyos);
+        .slice(0, REND_GLOBAL_VENTANA);
+      const arrays = ventanaActs.map(a => a.hoyos);
       const { c, tot } = _rendContar(arrays);
       datos[j].c = c; datos[j].tot = tot;
+      // 19/12/2026: GIR y tripateos de esas mismas vueltas (solo las que traen GIR)
+      const gs = _girSuma(ventanaActs);
+      datos[j].hG = gs.hG; datos[j].nG = gs.nG; datos[j].nT = gs.nT;
       // Hándicap de la columna:
       //  · Sin filtro → el HCP Global (con ajustes de campo y contexto).
       //  · Con filtro (campo, contexto y/o temporada) → media simple de los deltas reales de
@@ -10454,9 +10583,10 @@ function renderTarjeta(el){
   // competición. El cap se aplica después, al insertarla en su estructura.
   const TJ_MAX_GOLPES = 99;   // tope del botón +, igual que el rango del Excel (1-99)
   const G = {};               // apodo -> array de N_HOYOS (null | golpes reales)
+  const GIR = {};             // apodo -> array de N_HOYOS (true = green cogido desde la salida)
   let act = null;             // {jug, h} celda activa
 
-  JUGS.forEach(j=>G[j]=new Array(18).fill(null));
+  JUGS.forEach(j=>{ G[j]=new Array(18).fill(null); GIR[j]=new Array(18).fill(false); });
 
   const suma = jug => {
     let s=0,n=0;
@@ -10507,6 +10637,7 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-cel.bir{background:#dcfce7;color:#15803d}
 #tab-tarjeta .tj-cel.bog{background:#ffedd5;color:#c2410c}
 #tab-tarjeta .tj-cel.dbl{background:#fee2e2;color:#b91c1c}
+#tab-tarjeta .tj-cel.gir{background:#16a34a;color:#fff}   /* GIR manda sobre birdie, bogey y doble */
 #tab-tarjeta .tj-sum{width:44px;height:34px;border-radius:9px;background:#f4f7f6;color:#0f766e;
   font-size:14px;font-weight:700;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
 /* Δ acumulado fijo junto al nombre (móvil en vertical) */
@@ -10525,10 +10656,11 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-step button{flex:1;height:54px;border:0;border-radius:14px;background:#eef0f4;
   font-family:inherit;font-size:26px;font-weight:700;color:#1e2438;cursor:pointer;line-height:1}
 #tab-tarjeta .tj-step button:active{background:#dfe3ea}
-#tab-tarjeta .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#e6f4ef;color:#0f766e;
+#tab-tarjeta .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#fff;color:#0f766e;border:2px solid #e6f4ef;box-sizing:border-box;cursor:pointer;user-select:none;
   font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;
   font-variant-numeric:tabular-nums}
 #tab-tarjeta .tj-val.vacio{background:#f4f5f7;color:#c3c8d2}
+#tab-tarjeta .tj-val.gir{background:#16a34a;border-color:#16a34a;color:#fff}
 #tab-tarjeta .tj-nav{display:flex;gap:6px;margin-bottom:8px}
 #tab-tarjeta .tj-nav button{flex:1;height:38px;border:0;border-radius:12px;background:#f4f5f7;
   font-family:inherit;font-size:13px;font-weight:600;color:#5b6578;cursor:pointer}
@@ -10586,7 +10718,7 @@ function renderTarjeta(el){
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
     <div class="tj-step">
       <button type="button" id="tjMenos">−</button>
-      <div class="tj-val vacio" id="tjVal">—</div>
+      <div class="tj-val vacio" id="tjVal" title="Toca para marcar green cogido desde la salida (GIR)">—</div>
       <button type="button" id="tjMas">+</button>
     </div>
     <div class="tj-nav">
@@ -10647,6 +10779,7 @@ function renderTarjeta(el){
         let cls='tj-cel';
         if(act && act.jug===jug && act.h===i) cls+=' act';
         if(v!==null){ if(v<=UMBRAL_BIR)cls+=' bir'; else if(v===UMBRAL_BOG)cls+=' bog'; else if(v>=UMBRAL_DBL)cls+=' dbl'; }
+        if(GIR[jug][i]) cls+=' gir';
         h+='<td><button type="button" class="'+cls+'" data-j="'+jug+'" data-h="'+i+'">'
           +(v===null?'':String(v))+'</button></td>';
       }
@@ -10668,6 +10801,7 @@ function renderTarjeta(el){
     const box=$('#tjVal');
     box.textContent = (v===null ? '—' : String(v));
     box.classList.toggle('vacio', v===null);
+    box.classList.toggle('gir', !!(act && GIR[act.jug][act.h]));
   }
 
   function mover(d){
@@ -10709,7 +10843,7 @@ function renderTarjeta(el){
     const j=c.dataset.j;
     if(sel.includes(j)){
       sel=sel.filter(x=>x!==j);
-      G[j]=new Array(18).fill(null);
+      G[j]=new Array(18).fill(null); GIR[j]=new Array(18).fill(false);
       if(act && act.jug===j) act = sel.length ? {jug:sel[0],h:0} : null;
     }else{
       sel.push(j);
@@ -10723,9 +10857,16 @@ function renderTarjeta(el){
   $('#tjAnt').addEventListener('click',()=>mover(-1));
   $('#tjSig').addEventListener('click',siguiente);
   $('#tjBaja').addEventListener('click',bajar);
+  // Casilla del resultado: verde = green cogido desde la salida (GIR); blanco = no.
+  $('#tjVal').addEventListener('click',()=>{
+    if(!act){ msg.className='tj-msg'; msg.textContent='Toca primero una casilla.'; return; }
+    msg.textContent='';
+    GIR[act.jug][act.h] = !GIR[act.jug][act.h];
+    pinta();
+  });
 
   $('#tjNew').addEventListener('click',()=>{
-    sel=[]; act=null; JUGS.forEach(j=>{ G[j]=new Array(18).fill(null); });
+    sel=[]; act=null; JUGS.forEach(j=>{ G[j]=new Array(18).fill(null); GIR[j]=new Array(18).fill(false); });
     out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent=''; pinta();
   });
 
@@ -10746,7 +10887,8 @@ function renderTarjeta(el){
     const fecha = iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '';
     const orden=[...sel].sort((a,b)=>suma(a)-suma(b));
     const L=['=== TARJETA INICIO ===','fecha='+fecha,'campo='+campo,'recorrido='+recorrido,'contexto='+ctx,''];
-    orden.forEach(j=>L.push('jugador='+j+' hoyos='+G[j].join(' ')));
+    // gir = hoyos con green cogido desde la salida, separados por comas (vacío = ninguno)
+    orden.forEach(j=>L.push('jugador='+j+' hoyos='+G[j].join(' ')+' gir='+GIR[j].map((x,i)=>x?i+1:null).filter(Boolean).join(',')));
     L.push('=== TARJETA FIN ===');
     out.value=L.join('\n');
     msg.className='tj-msg ok'; msg.textContent='Tarjeta generada.';
