@@ -6327,7 +6327,7 @@ function _htmlPestanasInstrucciones(){
       + '· No cuentan como trials para la alineación.' + ctxTxt('ent') },
     { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos. '
-      + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR sale en verde en la rejilla. '
+      + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR lleva un puntito verde en la rejilla. '
       + 'Con los GIR la app calcula también los <b>tripateos</b> (green cogido y ' + GOLPES_TRIPATEO + ' golpes o más).' },
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
@@ -10637,7 +10637,9 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-cel.bir{background:#dcfce7;color:#15803d}
 #tab-tarjeta .tj-cel.bog{background:#ffedd5;color:#c2410c}
 #tab-tarjeta .tj-cel.dbl{background:#fee2e2;color:#b91c1c}
-#tab-tarjeta .tj-cel.gir{background:#16a34a;color:#fff}   /* GIR manda sobre birdie, bogey y doble */
+/* GIR: puntito verde arriba a la derecha (como en golf.html); la casilla conserva su color */
+#tab-tarjeta .tj-cel.gir{position:relative}
+#tab-tarjeta .tj-cel.gir::after{content:'';position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#16a34a;border:1px solid #fff}
 #tab-tarjeta .tj-sum{width:44px;height:34px;border-radius:9px;background:#f4f7f6;color:#0f766e;
   font-size:14px;font-weight:700;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
 /* Δ acumulado fijo junto al nombre (móvil en vertical) */
