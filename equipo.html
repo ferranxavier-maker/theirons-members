@@ -10656,11 +10656,11 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-step button{flex:1;height:54px;border:0;border-radius:14px;background:#eef0f4;
   font-family:inherit;font-size:26px;font-weight:700;color:#1e2438;cursor:pointer;line-height:1}
 #tab-tarjeta .tj-step button:active{background:#dfe3ea}
-#tab-tarjeta .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#fff;color:#0f766e;border:2px solid #e6f4ef;box-sizing:border-box;cursor:pointer;user-select:none;
+#tab-tarjeta .tj-step .tj-val{flex:0 0 84px;height:54px;border-radius:14px;background:#fff;color:#0f766e;border:2px solid #e6f4ef;box-sizing:border-box;cursor:pointer;user-select:none;padding:0;font-family:inherit;line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;
   font-variant-numeric:tabular-nums}
-#tab-tarjeta .tj-val.vacio{background:#f4f5f7;color:#c3c8d2}
-#tab-tarjeta .tj-val.gir{background:#16a34a;border-color:#16a34a;color:#fff}
+#tab-tarjeta .tj-step .tj-val.vacio{background:#f4f5f7;color:#c3c8d2}
+#tab-tarjeta .tj-step .tj-val.gir{background:#16a34a;border-color:#16a34a;color:#fff}
 #tab-tarjeta .tj-nav{display:flex;gap:6px;margin-bottom:8px}
 #tab-tarjeta .tj-nav button{flex:1;height:38px;border:0;border-radius:12px;background:#f4f5f7;
   font-family:inherit;font-size:13px;font-weight:600;color:#5b6578;cursor:pointer}
@@ -10718,7 +10718,7 @@ function renderTarjeta(el){
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
     <div class="tj-step">
       <button type="button" id="tjMenos">−</button>
-      <div class="tj-val vacio" id="tjVal" title="Toca para marcar green cogido desde la salida (GIR)">—</div>
+      <button type="button" class="tj-val vacio" id="tjVal" title="Toca para marcar green cogido desde la salida (GIR)">—</button>
       <button type="button" id="tjMas">+</button>
     </div>
     <div class="tj-nav">
