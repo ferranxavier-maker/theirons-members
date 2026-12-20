@@ -6929,7 +6929,6 @@ function renderCalculadora(el){
     + '<span style="font-size:11px;color:#6b7280">' + l2 + '</span><select id="calc-' + id + '-b" style="' + selSt + '">' + opts(d2) + '</select>'
     + '</div><div id="calc-' + id + '-r" style="margin-top:10px;font-size:13px;line-height:1.5"></div></div>';
   h += bloque('pasar', '⬆️ Para adelantar', 'juegan los dos', '', 'adelanta a', conHcp[1], conHcp[0]);
-  h += bloque('pasan', '⬇️ Para que me adelanten', 'juegan los dos', 'Yo', 'Rival', conHcp[0], conHcp[1]);
   h += bloque('solo', '🎯 Si el rival no juega', 'solo juega el primero', 'Juega', 'No juega', conHcp[1], conHcp[0]);
   h += '<div style="font-size:10px;color:#aaa;line-height:1.5">Cálculo real del HCP Global con una vuelta simulada en el próximo partido (' + (ci.label || cita.src) + (cita.campo ? ', ' + cita.campo : '') + ', salida FCPP): ajuste de campo y de contexto, bonus de adaptabilidad y oxidación hasta ese día. Empate de HCP = decide el desempate. Se recalcula sola con cada jornada.</div>';
   h += '</div>';
@@ -6938,12 +6937,11 @@ function renderCalculadora(el){
   const pinta = (id, html) => { document.getElementById('calc-' + id + '-r').innerHTML = html; };
   const mismo = '<span style="color:#9ca3af">Elige dos jugadores distintos.</span>';
   const golpes = m => m === 1 ? '1 golpe' : m + ' golpes';
-  const fraseMargen = (A, B, r, yo) => {
+  const fraseMargen = (A, B, r) => {
     if(!r) return '<b>' + A + '</b> no puede pasar a <b>' + B + '</b> en un partido.';
     if(r.siempre) return '<b>' + A + '</b> queda por delante pase lo que pase.';
-    const quien = yo ? 'te' : 'le';
     let t;
-    if(r.m > 0) t = '<b>' + A + '</b> tiene que sacar' + quien + ' <b>' + golpes(r.m) + ' o más</b> a <b>' + B + '</b>.';
+    if(r.m > 0) t = '<b>' + A + '</b> tiene que sacarle <b>' + golpes(r.m) + ' o más</b> a <b>' + B + '</b>.';
     else if(r.m === 0) t = 'A <b>' + A + '</b> le basta con hacer <b>los mismos golpes</b> que <b>' + B + '</b>.';
     else t = 'A <b>' + A + '</b> le vale aunque <b>' + B + '</b> le saque <b>hasta ' + golpes(-r.m) + '</b>.';
     if(r.empate !== null && r.empate !== undefined) t += '<br><span style="color:#6b7280">Con ' + (r.empate > 0 ? golpes(r.empate) + ' de diferencia' : r.empate === 0 ? 'los mismos golpes' : golpes(-r.empate) + ' a favor de ' + B) + ', empatan a HCP.</span>';
@@ -6953,19 +6951,6 @@ function renderCalculadora(el){
     const A = v('calc-pasar-a'), B = v('calc-pasar-b');
     if(A === B) return pinta('pasar', mismo);
     pinta('pasar', '<div style="color:#6b7280;font-size:11px;margin-bottom:4px">Hoy: ' + A + ' ' + fH(hoyH[A]) + ' · ' + B + ' ' + fH(hoyH[B]) + '</div>' + fraseMargen(A, B, _calcMargen(cita, A, B)));
-  };
-  const calcPasan = () => {
-    const Y = v('calc-pasan-a'), R = v('calc-pasan-b');
-    if(Y === R) return pinta('pasan', mismo);
-    const r = _calcMargen(cita, R, Y);
-    let t = '<div style="color:#6b7280;font-size:11px;margin-bottom:4px">Hoy: ' + Y + ' ' + fH(hoyH[Y]) + ' · ' + R + ' ' + fH(hoyH[R]) + '</div>';
-    if(!r) t += '<b>' + R + '</b> no te puede pasar en un partido.';
-    else if(r.siempre) t += '<b>' + R + '</b> te pasa pase lo que pase.';
-    else if(r.m > 0) t += 'Si <b>' + R + '</b> te saca <b>' + golpes(r.m) + ' o más</b>, te pasa.';
-    else if(r.m === 0) t += 'Si <b>' + R + '</b> hace <b>los mismos golpes</b> que tú o menos, te pasa.';
-    else t += '<b>' + R + '</b> te pasa salvo que le saques <b>más de ' + golpes(-r.m) + '</b>.';
-    if(r && !r.siempre && r.empate !== null && r.empate !== undefined) t += '<br><span style="color:#6b7280">Con ' + (r.empate > 0 ? golpes(r.empate) + ' a su favor' : r.empate === 0 ? 'los mismos golpes' : golpes(-r.empate) + ' a tu favor') + ', empatáis a HCP.</span>';
-    pinta('pasan', t);
   };
   const calcSolo = () => {
     const A = v('calc-solo-a'), B = v('calc-solo-b');
@@ -6981,10 +6966,9 @@ function renderCalculadora(el){
   };
   ['a', 'b'].forEach(x => {
     document.getElementById('calc-pasar-' + x).addEventListener('change', calcPasar);
-    document.getElementById('calc-pasan-' + x).addEventListener('change', calcPasan);
     document.getElementById('calc-solo-' + x).addEventListener('change', calcSolo);
   });
-  calcPasar(); calcPasan(); calcSolo();
+  calcPasar(); calcSolo();   // 20/12/2026: fuera «Para que me adelanten» (era el mismo cálculo al revés)
 }
 
 function renderInstrucciones(el){
