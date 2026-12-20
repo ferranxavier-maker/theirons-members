@@ -1483,7 +1483,6 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
 <div class="subtabs" id="subtabs-handicapglobal" style="display:none">
   <div class="subtab" data-tab="handicapglobal" onclick="showTab('handicapglobal',event)">🏆 Hándicap G</div>
   <div class="subtab" data-tab="tablaglobal" onclick="showTab('tablaglobal',event)">📋 Tabla</div>
-  <div class="subtab" data-tab="rendimientoglobal" onclick="showTab('rendimientoglobal',event)">📊 Rendimiento</div>
   <div class="subtab" data-tab="statsglobal" onclick="showTab('statsglobal',event)">📊 Stats</div>
 </div>
 <div id="tab-handicapglobal" class="content"></div>
@@ -1494,7 +1493,6 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
 <div id="tab-recordsglobal" class="content" style="display:none"></div>
 <div id="tab-miscelania" class="content" style="display:none"></div>
 <div id="tab-honors" class="content" style="display:none"></div>
-<div id="tab-rendimientoglobal" class="content" style="display:none"></div>
 <div id="tab-statsglobal" class="content" style="display:none"></div>
 <div id="tab-liga" class="content" style="display:none"></div>
 <div id="tab-interclubs" class="content" style="display:none"></div>
@@ -1985,7 +1983,7 @@ const ABANDONOS_GLOBAL = [];
 // ═══════════════════════════════════════════════════════════════════════
 
 
-const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','rendimientoglobal','statsglobal'];
+const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','statsglobal'];   // 20/12/2026: Rendimiento entra en Stats
 
 function showTab(t,ev){
   // Ocultar todos los content
@@ -2021,7 +2019,6 @@ function renderTab(t){
   else if(t==='campos')renderCampos(el);
   else if(t==='instrucciones')renderInstrucciones(el);
   else if(t==='calendario')renderCalendario(el);
-  else if(t==='rendimientoglobal')renderRendimientoGlobal(el);
   else if(t==='statsglobal')renderStatsGlobal(el);
   else if(t==='handicapglobal')renderHandicapGlobal(el);
   else if(t==='ironrace')renderIronRace(el);
@@ -4278,37 +4275,11 @@ function renderStatsGlobal(el){
    +'</div>'
    +_popupHIO('hio-popup-global',hio);
 
-  // ── Media por jugador (partidos completados) ──
-  const sd={};
-  PLAYERS.forEach(p=>{
-    const g=ACTS.filter(a=>a.jugador===p);
-    if(!g.length)return;
-    sd[p]={
-      n:g.length,
-      avgTotal:(g.reduce((s,a)=>s+a.delta,0)/g.length).toFixed(1),
-      avgBir:(g.reduce((s,a)=>s+(a.bir||0),0)/g.length).toFixed(1),
-      avgPar:(g.reduce((s,a)=>s+(a.par||0),0)/g.length).toFixed(1),
-      avgBog:(g.reduce((s,a)=>s+(a.bog||0),0)/g.length).toFixed(1),
-      avgDbl:(g.reduce((s,a)=>s+(a.dbl||0),0)/g.length).toFixed(1),
-      avgBp:(g.reduce((s,a)=>s+(a.bog||0)+(a.dbl||0),0)/g.length).toFixed(1),   // Bogey+ = bogeys + dobles o más (12/12/2026)
-      best:Math.min(...g.map(a=>a.delta)),
-      worst:Math.max(...g.map(a=>a.delta)),
-      totalBir:g.reduce((s,a)=>s+(a.bir||0),0)
-    };
-    const gs=_girSuma(g);
-    sd[p].avgGir = gs.n ? (gs.nG/gs.n).toFixed(1) : '—';
-    sd[p].avgTp  = gs.n ? (gs.nT/gs.n).toFixed(1) : '—';
-    sd[p].avgUd  = gs.n ? (gs.nU/gs.n).toFixed(1) : '—';   // 20/12/2026
-    sd[p].avgSud = gs.n ? (gs.nS/gs.n).toFixed(1) : '—';
-  });
-  const sorted=[...PLAYERS].filter(p=>sd[p]).sort((a,b)=>parseFloat(sd[a].avgTotal)-parseFloat(sd[b].avgTotal));
-  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th><th style="color:${COLOR_GIR}">GIR med</th><th style="color:${COLOR_TRIPATEO}">3P med</th><th style="color:${COLOR_UD}">💪 med</th><th style="color:${COLOR_SUD}">S💪 med</th></tr></thead><tbody>`;
-  sorted.forEach((p,i)=>{
-    const d=sd[p];
-    const mc=parseFloat(d.avgTotal)<4?'#15803d':parseFloat(d.avgTotal)<7?'#1a1a1a':'#b91c1c';
-    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td style="background:${COLORS[p]||'#eee'};font-weight:500;color:#333">${p}</td><td style="text-align:center">${d.n}</td><td style="text-align:center;font-weight:500;color:${mc}">${parseFloat(d.avgTotal)>=0?'+'+d.avgTotal:d.avgTotal}</td><td style="text-align:center;color:#15803d">${d.best>=0?'+'+d.best:d.best}</td><td style="text-align:center;color:#b91c1c">+${d.worst}</td><td style="text-align:center;color:#854d0e">${d.avgBir}</td><td style="text-align:center;font-weight:500;color:#854d0e">${d.totalBir}</td><td style="text-align:center">${d.avgPar}</td><td style="text-align:center;color:#c2410c">${d.avgBog}</td><td style="text-align:center;color:#991b1b">${d.avgDbl}</td><td style="text-align:center;color:#991b1b;font-weight:600;background:#fef2f2">${d.avgBp}</td><td style="text-align:center;color:${COLOR_GIR}">${d.avgGir}</td><td style="text-align:center;color:${COLOR_TRIPATEO}">${d.avgTp}</td><td style="text-align:center;color:${COLOR_UD}">${d.avgUd}</td><td style="text-align:center;color:${COLOR_SUD}">${d.avgSud}</td></tr>`;
-  });
-  h+=`</tbody></table></div>`;
+  // ── Por jugador (20/12/2026, Capi): Stats y Rendimiento juntos ──
+  // La tabla es la de Rendimiento (filtros de campo, contexto y temporada, botones
+  // 10 · 20 · 30 · Histórico) con las medias por partido de Stats dentro de cada celda.
+  // Fuera Mejor y Peor.
+  h+=`<div id="statsglobal-rend" style="margin-top:8px"></div>`;
 
   // ── Media por jornada (agrupada por fecha; global no tiene nº de jornada) ──
   const byF={};
@@ -4325,6 +4296,7 @@ function renderStatsGlobal(el){
   h+=`</tbody></table></div>`;
   h+='</div>';
   el.innerHTML=h;
+  renderRendimientoGlobal(document.getElementById('statsglobal-rend'));   // 20/12/2026
 }
 
 
@@ -8072,6 +8044,7 @@ function renderTablaGlobal(el){
         ${renderScorecardCells(hoyos)}
         ${renderScorecardTotal(a.delta)}
         ${renderScorecardStats(cnts)}
+        ${[[a.nGir, COLOR_GIR], [a.nTp, COLOR_TRIPATEO], [a.nUd, COLOR_UD]].map(([v, c]) => `<td style="text-align:center;padding:2px 1px;font-size:11px;font-weight:${typeof v==='number'&&v>0?700:400};color:${typeof v==='number'?(v>0?c:'#bbb'):'#ddd'};border:1px solid #e5e7eb">${typeof v==='number'?v:'·'}</td>`).join('')}
         <td style="text-align:center;padding:2px 1px;color:${a.ajCampo>0?'#854d0e':'#bbb'};font-size:10px;border:1px solid #e5e7eb">${a.ajCampo===0?'·':'+'+a.ajCampo}</td>
         <td style="text-align:center;padding:2px 1px;color:${a.ajCtx>0?'#854d0e':'#bbb'};font-size:10px;border:1px solid #e5e7eb">${a.ajCtx===0?'·':'+'+a.ajCtx}</td>
         <td style="text-align:center;padding:2px 4px;background:#fef9c3;color:#854d0e;font-weight:700;font-size:12px;border:1px solid #fde68a">${a.deltaEf>=0?'+'+a.deltaEf:''+a.deltaEf}</td>
@@ -8112,6 +8085,7 @@ function renderTablaGlobal(el){
   h += Array.from({length:9},()=>`<col style="width:${W.h}px">`).join('');
   h += `<col style="width:${W.tot}px">`;
   h += Array.from({length:4},()=>`<col style="width:${W.stat}px">`).join('');
+  h += Array.from({length:3},()=>`<col style="width:${W.stat}px">`).join('');   // 20/12/2026: GIR · 3P · 💪
   h += `<col style="width:${W.ajP}px"><col style="width:${W.ajP}px"><col style="width:${W.ef}px"><col style="width:${W.hcp}px">`;
   h += '</colgroup>';
   h += '<thead><tr>';
@@ -8122,6 +8096,10 @@ function renderTablaGlobal(el){
   h += '<th style="padding:3px 4px;background:#f9fafb;border:1px solid #e5e7eb;text-align:left">Jugador</th>';
   h += renderScorecardHeadersHoyos();
   h += renderScorecardHeadersTotStats();
+  // 20/12/2026 (Capi): GIR, tripateos y recuperaciones (las super incluidas) de cada vuelta
+  h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;font-weight:700;color:'+COLOR_GIR+';border:1px solid #e5e7eb" title="GIR">GIR</th>';
+  h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;font-weight:700;color:'+COLOR_TRIPATEO+';border:1px solid #e5e7eb" title="Tripateos">3P</th>';
+  h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;border:1px solid #e5e7eb" title="Recuperaciones (super incluidas)">💪</th>';
   h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;border:1px solid #e5e7eb" title="Ajuste de campo">🏞️</th>';
   h += '<th style="padding:3px 1px;background:#f9fafb;font-size:10px;border:1px solid #e5e7eb" title="Ajuste de contexto">📊</th>';
   h += '<th style="padding:3px 2px;background:#854d0e;color:#fff;font-size:11px;font-weight:600;border:1px solid #78350f" title="Delta efectivo = lo que entra al HCP Global">Δ ef</th>';
@@ -10542,6 +10520,7 @@ function _rendDibujarTabla(el){
     const pct = c.map(x => x/d.tot*100);
     const hcp = hcps ? (typeof hcps[j] === 'number' ? hcps[j] : null) : null;
     return { j, tot:d.tot, n:d.n, pct, c, ofensivo: pct[0]+pct[1], hcp,
+             nV: d.nV || 0, nRG: d.nRG || 0, media: d.nV ? d.sumD / d.nV : null,   // 20/12/2026
              gir: d.hG ? d.nG/d.hG*100 : null, nG: d.nG || 0,
              tp:  d.nG ? d.nT/d.nG*100 : null, nT: d.nT || 0,
              ud:  d.nSG ? d.nU/d.nSG*100 : null, nU: d.nU || 0,     // 20/12/2026
@@ -10560,6 +10539,7 @@ function _rendDibujarTabla(el){
   const valorOrden = r => {
     if(sort.col==='ofensivo') return r.ofensivo;
     if(sort.col==='hcp') return r.hcp;
+    if(sort.col==='media') return r.media;
     if(sort.col==='gir' || sort.col==='tp' || sort.col==='ud' || sort.col==='sud') return r[sort.col];
     return r.pct[sort.col];
   };
@@ -10570,7 +10550,7 @@ function _rendDibujarTabla(el){
     if(va === null) return 1;
     if(vb === null) return -1;
     // El hándicap es mejor cuanto más bajo: se ordena al revés que los %
-    if(sort.col==='hcp') return sort.dir==='desc' ? va-vb : vb-va;
+    if(sort.col==='hcp' || sort.col==='media') return sort.dir==='desc' ? va-vb : vb-va;
     return sort.dir==='desc' ? vb-va : va-vb;
   });
 
@@ -10592,6 +10572,7 @@ function _rendDibujarTabla(el){
     <th style="padding:6px 8px;text-align:left;font-size:11px;color:#6b7280;font-weight:600">Jugador</th>
     <th style="padding:6px 8px;text-align:center;font-size:11px;color:#6b7280;font-weight:600">Part.</th>
     ${hcps ? `<th onclick="_rendSort('${el.id}','hcp')" style="padding:6px 8px;text-align:center;font-size:11px;color:#0f766e;font-weight:600;cursor:pointer;user-select:none">${el._rendHcpLbl}${sort.col==='hcp' ? (sort.dir==='desc'?' ▾':' ▴') : ''}</th>` : ''}
+    <th onclick="_rendSort('${elId}','media')" style="padding:6px 8px;text-align:center;font-size:11px;color:#374151;font-weight:600;cursor:pointer;user-select:none">Media${flecha('media')}</th>
     ${CAT.map((c,ci)=>`<th onclick="_rendSort('${elId}',${ci})" style="padding:6px 6px;text-align:center;font-size:11px;color:${c.col};font-weight:600;cursor:pointer;user-select:none;${sort.col===ci?'background:'+c.bg:''}">${c.k}${flecha(ci)}</th>`).join('')}
     ${EXTRA.map(x=>`<th onclick="_rendSort('${elId}','${x.k}')" style="padding:6px 6px;text-align:center;font-size:11px;color:${x.col};font-weight:600;cursor:pointer;user-select:none;${sort.col===x.k?'background:'+x.bg:''}">${x.n}${flecha(x.k)}</th>`).join('')}
   </tr>`;
@@ -10601,15 +10582,15 @@ function _rendDibujarTabla(el){
       <td style="padding:5px 6px;text-align:center;font-size:12px;background:${CAT[ci].bg}">
         <div style="display:flex;align-items:baseline;justify-content:center;gap:5px">
           <span style="font-weight:700;color:${CAT[ci].col}">${p.toFixed(1)}%</span>
-          <span style="font-size:11px;color:#9ca3af;font-weight:400">${r.c[ci]}</span>
         </div>
+        <div style="font-size:10px;color:#9ca3af;white-space:nowrap">${r.nV ? (r.c[ci]/r.nV).toFixed(1) : '—'} · ${r.c[ci]}</div>
       </td>`).join('')
       + EXTRA.map(x => `
       <td style="padding:5px 6px;text-align:center;font-size:12px;background:${x.bg}">${r[x.k]===null ? '<span style="color:#cbd5e1">—</span>' : `
         <div style="display:flex;align-items:baseline;justify-content:center;gap:5px">
           <span style="font-weight:700;color:${x.col}">${r[x.k].toFixed(1)}%</span>
-          <span style="font-size:11px;color:#9ca3af;font-weight:400">${r[x.n_]}</span>
-        </div>`}
+        </div>
+        <div style="font-size:10px;color:#9ca3af;white-space:nowrap">${r.nRG ? (r[x.n_]/r.nRG).toFixed(1) : '—'} · ${r[x.n_]}</div>`}
       </td>`).join('');
     return `<tr style="border-bottom:1px solid #f0f0f0">
       <td style="padding:5px 8px"><div style="display:inline-flex;align-items:center;gap:6px">
@@ -10618,6 +10599,7 @@ function _rendDibujarTabla(el){
       </div></td>
       <td style="padding:5px 8px;text-align:center;font-size:12px">${typeof r.n === 'number' ? r.n : '—'}</td>
       ${hcps ? `<td style="padding:5px 8px;text-align:center;font-size:12px;font-weight:700;color:${r.hcp===null?'#cbd5e1':'#0f766e'};background:#f0fdfa">${fmtHcpRend(r.hcp)}</td>` : ''}
+      <td style="padding:5px 8px;text-align:center;font-size:12px;font-weight:600;color:#374151">${fmtHcpRend(r.media)}</td>
       ${cells}
     </tr>`;
   }).join('');
@@ -10632,7 +10614,7 @@ function _rendDibujarTabla(el){
           <tbody>${body}</tbody>
         </table>
       </div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR · 💪 % = recuperaciones (sin GIR y par o mejor) sobre hoyos sin GIR · S💪 % = super recuperaciones (sin GIR y birdie) sobre hoyos sin GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.</div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Media = golpes sobre el par de media en esas vueltas · En cada casilla: % · media por partido · total (GIR, 3P y 💪: medias sobre las vueltas con GIR apuntado) · Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR · 💪 % = recuperaciones (sin GIR y par o mejor) sobre hoyos sin GIR · S💪 % = super recuperaciones (sin GIR y birdie) sobre hoyos sin GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.</div>
     </div>`;
 }
 
@@ -10744,6 +10726,8 @@ function renderRendimientoGlobal(el){
   temps.forEach((t, i) => { h += '<option value="' + i + '">' + t.label + '</option>'; });
   h += '</select>';
   h += '</div>';
+  // 20/12/2026 (Capi): últimas 10 · 20 · 30 o Histórico (todas)
+  h += '<div id="' + tblId + '-vent" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"></div>';
   h += '<div id="' + tblId + '"></div>';
   h += '</div>';
   el.innerHTML = h;
@@ -10752,13 +10736,25 @@ function renderRendimientoGlobal(el){
   const sel = document.getElementById(tblId + '-sel');
   const selCtx = document.getElementById(tblId + '-ctx');
   const selTemp = document.getElementById(tblId + '-temp');
+  const ventBox = document.getElementById(tblId + '-vent');
+  const VENTANAS_STATS = [REND_GLOBAL_VENTANA, 2 * REND_GLOBAL_VENTANA, 3 * REND_GLOBAL_VENTANA, null];   // null = Histórico
+  let vent = REND_GLOBAL_VENTANA;
+  const pintarVent = () => {
+    ventBox.innerHTML = VENTANAS_STATS.map((v, i) => {
+      const on = v === vent;
+      return '<button data-i="' + i + '" style="font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;cursor:pointer;'
+        + (on ? 'background:#dcfce7;color:#15803d;border:1.5px solid #15803d' : 'background:#fff;color:#6b7280;border:1px solid #e5e7eb') + '">'
+        + (v === null ? 'Histórico' : v) + '</button>';
+    }).join('');
+    [...ventBox.querySelectorAll('button')].forEach(b => b.addEventListener('click', () => { vent = VENTANAS_STATS[+b.dataset.i]; pintarVent(); recalcular(); }));
+  };
 
   function calcular(campoKey, ctxKey, tempIdx){
     const temp = (tempIdx === '' || tempIdx == null) ? null : temps[+tempIdx];
     const filtrado = !!(campoKey || ctxKey || temp);
     const ctxLbl = ctxKey ? CTX_INFO[ctxKey].label : '';
     const datos = {}, hcps = {};
-    REND_JUGADORES.forEach(j => { datos[j] = { c:[0,0,0,0,0], tot:0, n:0, hG:0, nG:0, nT:0, nSG:0, nU:0, nS:0 }; hcps[j] = null; });
+    REND_JUGADORES.forEach(j => { datos[j] = { c:[0,0,0,0,0], tot:0, n:0, hG:0, nG:0, nT:0, nSG:0, nU:0, nS:0, nV:0, sumD:0, nRG:0 }; hcps[j] = null; });
     REND_JUGADORES.forEach(j => {
       const acts = (typeof _recopilarActuacionesGlobal==='function' ? _recopilarActuacionesGlobal(j) : []) || [];
       const _ts = (a) => (a.fecha instanceof Date ? a.fecha : new Date(a.fecha)).getTime();
@@ -10772,7 +10768,9 @@ function renderRendimientoGlobal(el){
       if(filtrado && elegibles.length < MIN_VUELTAS_CAMPO){ datos[j].tot = 0; return; }
       const ventanaActs = elegibles
         .sort((a,b) => _ts(b) - _ts(a))   // más reciente primero
-        .slice(0, REND_GLOBAL_VENTANA);
+        .slice(0, vent === null ? elegibles.length : vent);   // 20/12/2026: 10 · 20 · 30 · Histórico
+      datos[j].nV = ventanaActs.length;                                   // para las medias por partido
+      datos[j].sumD = ventanaActs.reduce((acc, a) => acc + a.delta, 0);
       const arrays = ventanaActs.map(a => a.hoyos);
       const { c, tot } = _rendContar(arrays);
       datos[j].c = c; datos[j].tot = tot;
@@ -10780,6 +10778,7 @@ function renderRendimientoGlobal(el){
       const gs = _girSuma(ventanaActs);
       datos[j].hG = gs.hG; datos[j].nG = gs.nG; datos[j].nT = gs.nT;
       datos[j].nSG = gs.nSG; datos[j].nU = gs.nU; datos[j].nS = gs.nS;   // 20/12/2026
+      datos[j].nRG = gs.n;   // vueltas con GIR apuntado (base de sus medias por partido)
       // Hándicap de la columna:
       //  · Sin filtro → el HCP Global (con ajustes de campo y contexto).
       //  · Con filtro (campo, contexto y/o temporada) → media simple de los deltas reales de
@@ -10795,15 +10794,16 @@ function renderRendimientoGlobal(el){
       }
     });
     const ctxTxt = (ctxKey ? 'solo ' + ctxLbl : 'todos los contextos') + (temp ? ' · temporada ' + temp.label : '');
+    const ventTxt = vent === null ? 'todas las' : 'últimas ' + vent;
     const sub = campoKey
-      ? 'Distribución de resultados por hoyo — últimas ' + REND_GLOBAL_VENTANA + ' vueltas en ' + campoKey + ', ' + ctxTxt
-      : 'Distribución de resultados por hoyo — últimas ' + REND_GLOBAL_VENTANA + ' actuaciones, ' + ctxTxt;
+      ? ventTxt + ' vueltas en ' + campoKey + ', ' + ctxTxt + ' · en cada casilla: % · media por partido · total'
+      : ventTxt + ' vueltas, ' + ctxTxt + ' · en cada casilla: % · media por partido · total';
     const colHcp = campoKey && ctxKey ? 'HCP campo · ' + CTX_INFO[ctxKey].lbl
                  : campoKey ? 'HCP campo'
                  : ctxKey ? 'HCP ' + CTX_INFO[ctxKey].lbl
                  : temp ? 'HCP ' + temp.label
                  : 'HCP';
-    _rendPintar(tbl, datos, '📊 Rendimiento · HCP Global', sub, hcps, colHcp);
+    _rendPintar(tbl, datos, 'Por jugador', sub, hcps, colHcp);
     if(filtrado && !Object.values(datos).some(d => d.tot > 0)){
       const donde = [campoKey ? 'en ' + campoKey : '', ctxKey ? 'de ' + ctxLbl : '', temp ? 'en la temporada ' + temp.label : ''].filter(Boolean).join(' ');
       tbl.innerHTML = '<div style="font-size:12px;color:#9ca3af;padding:16px 8px">Nadie ha completado aún ' +
@@ -10815,6 +10815,7 @@ function renderRendimientoGlobal(el){
   sel.addEventListener('change', recalcular);
   selCtx.addEventListener('change', recalcular);
   selTemp.addEventListener('change', recalcular);
+  pintarVent();
   calcular('', '', '');
 }
 
