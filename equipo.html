@@ -8364,7 +8364,10 @@ function renderMiscelania(el){
 
   // ── ⏳ Reinados (08/12/2026) ───────────────────────────────
   // Por cada récord, quién lo ha tenido y cuántos días, de más a menos.
-  const _long = _longevidadRecords();
+  // 20/12/2026 (Capi): los récords ordenados por su reinado más largo, de más a menos días
+  // (empate: el orden de siempre; los que no tienen reinado, al final).
+  const _long = _longevidadRecords().map((r, i) => ({ r, i, d: r.lista.length ? r.lista[0].n : -1 }))
+    .sort((a, b) => b.d - a.d || a.i - b.i).map(x => x.r);
   h += '<div style="margin-top:26px;border-top:1px solid #eee;padding-top:16px">';
   h += '<div style="display:flex;align-items:baseline;gap:7px;margin-bottom:4px">'
     +'<span style="font-size:16px;line-height:1">⏳</span>'
@@ -9509,12 +9512,44 @@ function _agruparRecords(el, icono, nombre, esDelGrupo){
   cab.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none;display:flex;align-items:center;gap:6px';
   cab.innerHTML = '<span style="font-size:15px">' + icono + '</span> ' + nombre + ' <span style="font-weight:400;font-size:10px;color:#aaa">· ' + secciones.length + ' récords · pulsa para ver</span>';
   grupo.appendChild(cab);
+  _cabeceraGris(grupo, cab);   // 20/12/2026: título en gris al desplegar
   wrap.insertBefore(grupo, secciones[0]);
   secciones.forEach(sec => {
     grupo.appendChild(sec);
     sec.style.marginTop = '12px';
     _plegarSeccion(sec, 1, true);   // con los empatados con el 1º
   });
+}
+
+// 20/12/2026 (Capi): al desplegar un bloque de Records, su línea de título se pone en gris
+// para diferenciarla de lo desplegado.
+function _cabeceraGris(det, cab){
+  cab.style.borderRadius = '8px';
+  cab.style.padding = '6px 6px';
+  det.addEventListener('toggle', () => { cab.style.background = det.open ? '#ECEAE6' : ''; });
+}
+// 20/12/2026 (Capi): Hole in one y Abandonos, plegados como los demás bloques: solo se ve
+// el título y, al pulsar, el contenido.
+function _plegarBloque(el, icono, nombre, esDelBloque){
+  const wrap = el.querySelector('.ent-wrap') || el;
+  const tituloDe = d => { const t = d.firstElementChild; return t ? t.textContent.replace(/^[^A-Za-zÁ-úñÑ]+/, '') : ''; };
+  const sec = [...wrap.children].find(d => d.tagName === 'DIV' && esDelBloque(tituloDe(d)));
+  if(!sec) return;
+  const tit = sec.firstElementChild;
+  const spans = [...tit.querySelectorAll('span')];
+  const sub = spans.length > 1 ? spans[spans.length - 1].textContent.replace(/^\s*·\s*/, '').trim() : '';
+  const det = document.createElement('details');
+  det.style.cssText = 'margin-bottom:18px;border:1px solid #1A1714;border-radius:12px;padding:8px 10px;background:#fff';
+  const cab = document.createElement('summary');
+  cab.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none;display:flex;align-items:center;gap:6px';
+  cab.innerHTML = '<span style="font-size:15px">' + icono + '</span> ' + nombre + ' <span style="font-weight:400;font-size:10px;color:#aaa">· ' + (sub ? sub + ' · ' : '') + 'pulsa para ver</span>';
+  det.appendChild(cab);
+  _cabeceraGris(det, cab);
+  const cuerpo = document.createElement('div');
+  cuerpo.style.marginTop = '10px';
+  [...sec.children].slice(1).forEach(c => cuerpo.appendChild(c));
+  det.appendChild(cuerpo);
+  wrap.replaceChild(det, sec);
 }
 
 // Pliega una sección de Records: se ven las nCab primeras líneas (título y,
@@ -9949,6 +9984,8 @@ function renderRecordsGlobal(el){
   _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
   _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
   _plegarFucker(el);
+  _plegarBloque(el, '⭐', 'Hole in one', t => /^Hole in one/.test(t));   // 20/12/2026
+  _plegarBloque(el, '💩', 'Abandonos', t => /^Abandonos/.test(t));
   _enmarcarRecords(el);
 }
 
