@@ -5370,6 +5370,14 @@ function _girSuma(acts){
            nS: con.reduce((s, a) => s + (a.nSud || 0), 0) };
 }
 
+// Hoyo de salida (20/12/2026, Capi): si la jornada no empieza en el 1 lleva `salida:N`
+// (dato interno, no se pinta). Las rachas dentro de un partido (Birdies consecutivos,
+// Racha de GIR, Racha de up & down) leen los hoyos en el orden en que se jugaron.
+function _ordenJuego(arr, salida){
+  const k = (Number(salida) || 1) - 1;
+  return (Array.isArray(arr) && k > 0 && k < arr.length) ? arr.slice(k).concat(arr.slice(0, k)) : arr;
+}
+
 function _recopilarActuacionesGlobal(jugador){
   const acts = [];
   // Helper para parsear fecha 'dd/mm/yyyy' a Date local
@@ -5403,6 +5411,7 @@ function _recopilarActuacionesGlobal(jugador){
             bir:st.bir, par:st.par, bog:st.bog, dbl:st.dbl,
             j:jr.j, abandono:v.abandono, abandonoHoyo:v.abandonoHoyo,
             recorrido: (jr.recorridoJug && jr.recorridoJug[apo]) || jr.recorrido || ent.recorrido || 'FCPP',
+            salida: jr.salida || 1,
           });
         });
       });
@@ -8931,7 +8940,7 @@ function rachaBirdiesConsec(jugador){
     .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.hoyos) && !_campoExcluido(a.campo));
   if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
   let best=0, mejorAct=null;
-  const maxDe = a => { let max=0, cur=0; a.hoyos.forEach(v => { if(v!==null && v<=2){ cur++; if(cur>max) max=cur; } else if(v!==null){ cur=0; } }); return max; };
+  const maxDe = a => { let max=0, cur=0; _ordenJuego(a.hoyos, a.salida).forEach(v => { if(v!==null && v<=2){ cur++; if(cur>max) max=cur; } else if(v!==null){ cur=0; } }); return max; };
   acts.forEach(a => {
     const max = maxDe(a);
     if(max>best || (max===best && mejorAct && a.fecha>mejorAct.fecha)){ best=max; mejorAct=a; }
@@ -9008,7 +9017,7 @@ function rachaGir(jugador){
   const acts = _recopilarActuacionesGlobal(jugador)
     .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.gir) && !_campoExcluido(a.campo));
   if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
-  const maxDe = a => { let max=0, cur=0; a.gir.forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
+  const maxDe = a => { let max=0, cur=0; _ordenJuego(a.gir, a.salida).forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
   let best=0, mejorAct=null;
   acts.forEach(a => {
     const max = maxDe(a);
@@ -9069,7 +9078,7 @@ function rachaUd(jugador){
   const acts = _recopilarActuacionesGlobal(jugador)
     .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.ud) && !_campoExcluido(a.campo));
   if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
-  const maxDe = a => { let max=0, cur=0; a.ud.forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
+  const maxDe = a => { let max=0, cur=0; _ordenJuego(a.ud, a.salida).forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
   let best=0, mejorAct=null;
   acts.forEach(a => {
     const max = maxDe(a);
@@ -9231,7 +9240,7 @@ const OLIMPO_FOTOS = [
   { fecha:'2026-12-12', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
     recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto 12/12/2026
   { fecha:'2026-12-20', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
-    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:7, j:['Capi','Sucio'] }, 'Racha de GIR':{ v:6, j:['Sucio'] }, 'Más up & down en un partido':{ v:8, j:['Cabra'] }, 'Racha de up & down':{ v:4, j:['Luiqui','Cabra','Marc'] }, 'Super up & down':{ v:1, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:7, j:['Capi','Sucio'] }, 'Racha de GIR':{ v:5, j:['Sucio'] }, 'Más up & down en un partido':{ v:8, j:['Cabra'] }, 'Racha de up & down':{ v:4, j:['Luiqui','Marc'] }, 'Super up & down':{ v:1, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
 ];
 // Cálculo de las tarjetas de El Olimpo, sin pintar nada.
 function _olimpoItems(){
@@ -11908,7 +11917,7 @@ function _renderListaTorneos(el, DATOS, cfg){
         {j:11, fecha:'06/12/2026', campo:'Montseny',   recorrido:'FCPP'},
         {j:12, fecha:'09/12/2026', campo:'Badalona',   recorrido:'Verd'},
         {j:13, fecha:'12/12/2026', campo:'Teià',        recorrido:'FCPP'},
-        {j:14, fecha:'20/12/2026', campo:'Vallromanes', recorrido:'FCPP'},
+        {j:14, fecha:'20/12/2026', campo:'Vallromanes', recorrido:'FCPP', salida:12},
       ],
       hm: {
         "1_Cabra":     [4,3,4,3,3,3,3,4,4,2,3,3,3,3,2,3,3,4],
