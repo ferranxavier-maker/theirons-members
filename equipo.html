@@ -9965,7 +9965,7 @@ function renderRecordsGlobal(el){
   {
     const _abd = (typeof ABANDONOS_GLOBAL !== 'undefined') ? ABANDONOS_GLOBAL : [];
     h += '<div style="margin-bottom:18px">';
-    h += '<div style="font-weight:500;font-size:12px;margin-bottom:4px;display:flex;align-items:center;gap:6px"><span style="font-size:15px;line-height:1">💩</span> Abandonos <span style="font-size:10px;color:#888;font-weight:400">(no afectan a ninguna estadística)</span></div>';
+    h += '<div style="font-weight:500;font-size:12px;margin-bottom:4px;display:flex;align-items:center;gap:6px"><span style="font-size:15px;line-height:1">💩</span> Abandonos</div>';
     if(!_abd.length) h += '<div style="font-size:11px;color:#aaa;padding:8px">Todavía nadie ha abandonado. Cuando ocurra, aparecerá aquí automáticamente.</div>';
     _abd.forEach(a => {
       h += '<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
