@@ -3854,10 +3854,10 @@ function renderFichaJugador(el, apodo){
   {
     const gs = _girSuma(actsDist);
     h += dato('GIR', gs.n ? gs.nG + (gs.hG ? ' · ' + (100*gs.nG/gs.hG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_GIR);
-    h += dato('Tripateos', gs.n ? gs.nT + (gs.nG ? ' · ' + (100*gs.nT/gs.nG).toFixed(1) + '% de los GIR' : '') : '—', 'color:' + COLOR_TRIPATEO);
+    h += dato('Tripateos', gs.n ? gs.nT + (gs.nG ? ' · ' + (100*gs.nT/gs.nG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_TRIPATEO);
     // 20/12/2026: recuperaciones y super recuperaciones (sobre hoyos sin GIR)
-    h += dato('Recuperaciones 💪', gs.n ? gs.nU + (gs.nSG ? ' · ' + (100*gs.nU/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_UD);
-    h += dato('Super recuperaciones', gs.n ? gs.nS + (gs.nSG ? ' · ' + (100*gs.nS/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_SUD);
+    h += dato('Recuperaciones 💪', gs.n ? gs.nU + (gs.nSG ? ' · ' + (100*gs.nU/gs.nSG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_UD);
+    h += dato('Super recuperaciones', gs.n ? gs.nS + (gs.nSG ? ' · ' + (100*gs.nS/gs.nSG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_SUD);
   }
   h += '</div>';
 
@@ -4223,6 +4223,9 @@ function renderStatsGlobal(el){
   const tsMin=ACTS.length?Math.min(...ACTS.map(a=>a.fecha.getTime())):null;
   const desde=tsMin?fmtF(new Date(tsMin)):'—';
   const _gs=_girSuma(ACTS);   // 19/12/2026: GIR y tripateos (solo vueltas con GIR apuntado)
+  // 20/12/2026: desde cuándo hay GIR apuntado (primera vuelta con GIR), para las 4 tarjetas
+  const _gsActs=ACTS.filter(a=>Array.isArray(a.gir)&&a.fecha instanceof Date);
+  const _gsDesdeTxt=_gsActs.length?'<div style="font-size:10px;color:#aaa;margin-top:2px">desde '+fmtF(new Date(Math.min(..._gsActs.map(a=>a.fecha))))+'</div>':'';
 
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">'
    +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
@@ -4254,23 +4257,23 @@ function renderStatsGlobal(el){
    +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total GIR</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_GIR+';line-height:1">'+_gs.nG+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?(_gs.nG/_gs.hG*100).toFixed(1).replace('.',',')+'% de los hoyos':'sin GIR apuntados')+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?(_gs.nG/_gs.hG*100).toFixed(1).replace('.',',')+'% de los hoyos':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'<div style="background:#fef2f2;border-radius:12px;padding:14px 16px;border:1px solid #fecaca">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total tripateos</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_TRIPATEO+';line-height:1">'+_gs.nT+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nG?(_gs.nT/_gs.nG*100).toFixed(1).replace('.',',')+'% de los GIR':'sin GIR apuntados')+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nG?(_gs.nT/_gs.nG*100).toFixed(1).replace('.',',')+'% de los GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    // 20/12/2026: recuperaciones y super recuperaciones (sobre hoyos sin GIR)
    +'<div style="background:#f0f9ff;border-radius:12px;padding:14px 16px;border:1px solid #bae6fd">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total recuperaciones 💪</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_UD+';line-height:1">'+_gs.nU+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nU/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nU/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'<div style="background:#fffbeb;border-radius:12px;padding:14px 16px;border:1px solid #fde68a">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total super recuperaciones</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_SUD+';line-height:1">'+_gs.nS+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nS/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nS/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'</div>'
    +_popupHIO('hio-popup-global',hio);
