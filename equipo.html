@@ -1531,8 +1531,8 @@ const GOLPES_ABANDONO = PAR_HOYO + 1;         // 4
 const GOLPES_TRIPATEO = PAR_HOYO + 1;         // 4
 const COLOR_GIR       = '#16a34a';            // mismos colores que golf.html
 const COLOR_TRIPATEO  = '#dc2626';
-// Up & down (20/12/2026, Capi): hoyo SIN GIR acabado en par o mejor (3 golpes o menos).
-// Super up & down: hoyo sin GIR acabado en birdie (desde fuera del green). Lo calcula la app.
+// Recuperaciones 💪 (20/12/2026, Capi; antes «up & down»): hoyo SIN GIR acabado en par o mejor
+// (3 golpes o menos). Super recuperación: hoyo sin GIR acabado en birdie. Lo calcula la app.
 // Los hoyos de abandono (rellenados con 4) no cuentan.
 const GOLPES_UD       = PAR_HOYO;             // 3
 const GOLPES_SUD      = PAR_HOYO - 1;         // 2
@@ -3855,9 +3855,9 @@ function renderFichaJugador(el, apodo){
     const gs = _girSuma(actsDist);
     h += dato('GIR', gs.n ? gs.nG + (gs.hG ? ' · ' + (100*gs.nG/gs.hG).toFixed(1) + '%' : '') : '—', 'color:' + COLOR_GIR);
     h += dato('Tripateos', gs.n ? gs.nT + (gs.nG ? ' · ' + (100*gs.nT/gs.nG).toFixed(1) + '% de los GIR' : '') : '—', 'color:' + COLOR_TRIPATEO);
-    // 20/12/2026: up & down y super up & down (sobre hoyos sin GIR)
-    h += dato('Up & down', gs.n ? gs.nU + (gs.nSG ? ' · ' + (100*gs.nU/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_UD);
-    h += dato('Super up & down', gs.n ? gs.nS + (gs.nSG ? ' · ' + (100*gs.nS/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_SUD);
+    // 20/12/2026: recuperaciones y super recuperaciones (sobre hoyos sin GIR)
+    h += dato('Recuperaciones 💪', gs.n ? gs.nU + (gs.nSG ? ' · ' + (100*gs.nU/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_UD);
+    h += dato('Super recuperaciones', gs.n ? gs.nS + (gs.nSG ? ' · ' + (100*gs.nS/gs.nSG).toFixed(1) + '% sin GIR' : '') : '—', 'color:' + COLOR_SUD);
   }
   h += '</div>';
 
@@ -4261,14 +4261,14 @@ function renderStatsGlobal(el){
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_TRIPATEO+';line-height:1">'+_gs.nT+'</div>'
    +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nG?(_gs.nT/_gs.nG*100).toFixed(1).replace('.',',')+'% de los GIR':'sin GIR apuntados')+'</div>'
    +'</div>'
-   // 20/12/2026: up & down y super up & down (sobre hoyos sin GIR)
+   // 20/12/2026: recuperaciones y super recuperaciones (sobre hoyos sin GIR)
    +'<div style="background:#f0f9ff;border-radius:12px;padding:14px 16px;border:1px solid #bae6fd">'
-   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total up & down</div>'
+   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total recuperaciones 💪</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_UD+';line-height:1">'+_gs.nU+'</div>'
    +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nU/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'
    +'</div>'
    +'<div style="background:#fffbeb;border-radius:12px;padding:14px 16px;border:1px solid #fde68a">'
-   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total super up & down</div>'
+   +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total super recuperaciones</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_SUD+';line-height:1">'+_gs.nS+'</div>'
    +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nS/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'
    +'</div>'
@@ -4299,7 +4299,7 @@ function renderStatsGlobal(el){
     sd[p].avgSud = gs.n ? (gs.nS/gs.n).toFixed(1) : '—';
   });
   const sorted=[...PLAYERS].filter(p=>sd[p]).sort((a,b)=>parseFloat(sd[a].avgTotal)-parseFloat(sd[b].avgTotal));
-  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th><th style="color:${COLOR_GIR}">GIR med</th><th style="color:${COLOR_TRIPATEO}">3P med</th><th style="color:${COLOR_UD}">U&D med</th><th style="color:${COLOR_SUD}">SU&D med</th></tr></thead><tbody>`;
+  h+=`<div style="font-weight:500;margin-bottom:8px;color:#555;font-size:12px">Media por jugador (partidos completados)</div><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th style="text-align:left">Jugador</th><th>Part.</th><th>Media</th><th>Mejor</th><th>Peor</th><th>🐦med</th><th>🐦tot</th><th>✅med</th><th>❌med</th><th>❌❌med</th><th style="color:#991b1b">Bogey+ med</th><th style="color:${COLOR_GIR}">GIR med</th><th style="color:${COLOR_TRIPATEO}">3P med</th><th style="color:${COLOR_UD}">💪 med</th><th style="color:${COLOR_SUD}">S💪 med</th></tr></thead><tbody>`;
   sorted.forEach((p,i)=>{
     const d=sd[p];
     const mc=parseFloat(d.avgTotal)<4?'#15803d':parseFloat(d.avgTotal)<7?'#1a1a1a':'#b91c1c';
@@ -5372,7 +5372,7 @@ function _girSuma(acts){
 
 // Hoyo de salida (20/12/2026, Capi): si la jornada no empieza en el 1 lleva `salida:N`
 // (dato interno, no se pinta). Las rachas dentro de un partido (Birdies consecutivos,
-// Racha de GIR, Racha de up & down) leen los hoyos en el orden en que se jugaron.
+// Racha de GIR) leen los hoyos en el orden en que se jugaron.
 function _ordenJuego(arr, salida){
   const k = (Number(salida) || 1) - 1;
   return (Array.isArray(arr) && k > 0 && k < arr.length) ? arr.slice(k).concat(arr.slice(0, k)) : arr;
@@ -6370,8 +6370,8 @@ function _htmlPestanasInstrucciones(){
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos. '
       + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR lleva un puntito verde en la rejilla. '
       + 'Con los GIR la app calcula también los <b>tripateos</b> (green cogido y ' + GOLPES_TRIPATEO + ' golpes o más), '
-      + 'los <b style="color:' + COLOR_UD + '">up & down</b> (sin green y ' + GOLPES_UD + ' golpes o menos) '
-      + 'y los <b style="color:' + COLOR_SUD + '">super up & down</b> (sin green y birdie desde fuera).' },
+      + 'las <b style="color:' + COLOR_UD + '">recuperaciones 💪</b> (sin green y ' + GOLPES_UD + ' golpes o menos) '
+      + 'y las <b style="color:' + COLOR_SUD + '">super recuperaciones</b> (sin green y birdie desde fuera).' },
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
     { t: tabTxt('recordsglobal'), d:
@@ -6380,7 +6380,7 @@ function _htmlPestanasInstrucciones(){
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
       + 'Tarjetas (8): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate.<br>'
       + 'En la ficha de cada jugador, <b>Récords</b>: cuántos récords de la lista de abajo encabeza hoy (empate en cabeza = cuenta para todos los empatados). Los reinados de cada récord (quién lo ha tenido y cuántos días) están en Miscelánea → Reinados.<br>'
-      + '<br><b>Los ' + 26 + ' récords</b>:<br>'
+      + '<br><b>Los ' + 24 + ' récords</b>:<br>'
       + '1. Puntos leyenda (El Olimpo → Soy Leyenda)<br>'
       + '2. Majors (Palmarés)<br>'
       + '3. Títulos (Palmarés)<br>'
@@ -6402,11 +6402,9 @@ function _htmlPestanasInstrucciones(){
       + '19. Más GIR en un partido: más greens cogidos desde la salida en una vuelta<br>'
       + '20. Racha de GIR: greens seguidos en un mismo partido<br>'
       + '21. Mejor % GIR en ' + VENTANA_BIRDIES + ' partidos seguidos (solo partidos con GIR apuntado; en un abandono, los hoyos desde que abandona cuentan sin GIR)<br>'
-      + '22. Más up & down en un partido: más hoyos sin GIR acabados en par o mejor en una vuelta<br>'
-      + '23. Racha de up & down: seguidos en un mismo partido (los hoyos con GIR ni suman ni cortan)<br>'
-      + '24. Mejor % up & down en ' + VENTANA_BIRDIES + ' partidos seguidos (sobre los hoyos sin GIR; solo partidos con GIR apuntado)<br>'
-      + '25. Super up & down: más hoyos sin GIR acabados en birdie en toda la historia<br>'
-      + '26. Hole in one: más hoyos en uno<br><br>'
+      + '22. Super recuperaciones: mejor % de hoyos sin GIR acabados en birdie (y el número entre paréntesis)<br>'
+      + '23. Recuperaciones: mejor % de hoyos sin GIR acabados en par o mejor (y el número entre paréntesis)<br>'
+      + '24. Hole in one: más hoyos en uno<br><br>'
       + 'Abajo del todo están los Abandonos (💩), que no son un récord.' },
     { t: ICONO_HONOR + ' Honor Coins', d:   // 07/12/2026
       'Puntos de honor que los jugadores se juegan entre ellos. Cada apuesta sale con lo que ha ganado uno (<b>+</b>) y perdido el otro (<b>−</b>); el saldo de cada uno está en su ficha (Equipo).' },
@@ -7861,9 +7859,9 @@ function renderPrimeGlobal(el){
         html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:-6px 0 12px">'
           + caja('GIR', COLOR_GIR, gs.n ? gs.nG : '—', gs.n ? (gs.hG ? (gs.nG / gs.hG * 100).toFixed(1).replace('.', ',') + ' %' : '—') : 'sin GIR apuntado')
           + caja('Tripateos', COLOR_TRIPATEO, gs.n ? gs.nT : '—', gs.n ? (gs.nG ? (gs.nT / gs.nG * 100).toFixed(1).replace('.', ',') + ' % de los GIR' : '—') : 'sin GIR apuntado')
-          // 20/12/2026: up & down y super up & down de esa ventana (sobre hoyos sin GIR)
-          + caja('Up & down', COLOR_UD, gs.n ? gs.nU : '—', gs.n ? (gs.nSG ? (gs.nU / gs.nSG * 100).toFixed(1).replace('.', ',') + ' % sin GIR' : '—') : 'sin GIR apuntado')
-          + caja('Super up & down', COLOR_SUD, gs.n ? gs.nS : '—', gs.n ? (gs.nSG ? (gs.nS / gs.nSG * 100).toFixed(1).replace('.', ',') + ' % sin GIR' : '—') : 'sin GIR apuntado')
+          // 20/12/2026: recuperaciones y super recuperaciones de esa ventana (sobre hoyos sin GIR)
+          + caja('Recuperaciones 💪', COLOR_UD, gs.n ? gs.nU : '—', gs.n ? (gs.nSG ? (gs.nU / gs.nSG * 100).toFixed(1).replace('.', ',') + ' % sin GIR' : '—') : 'sin GIR apuntado')
+          + caja('Super recuperaciones', COLOR_SUD, gs.n ? gs.nS : '—', gs.n ? (gs.nSG ? (gs.nS / gs.nSG * 100).toFixed(1).replace('.', ',') + ' % sin GIR' : '—') : 'sin GIR apuntado')
           + '</div>';
       }
     }
@@ -9061,60 +9059,16 @@ function _recVentanaGir(jugador){
   }
   return { jugador, best, tramos: tramos.reverse() };
 }
-// ── Up & down (20/12/2026) ── Solo vueltas con GIR apuntado; hoyos de abandono fuera.
-// Más up & down en un partido.
-function _recMasUd(jugador){
+// ── Recuperaciones 💪 (20/12/2026, Capi) ── Solo vueltas con GIR apuntado; hoyos de abandono fuera.
+// Récord = % sobre todos los hoyos sin GIR de la historia (1 decimal) y el número absoluto al lado.
+// tipo 'rec' = recuperaciones (sin GIR y par o mejor) · 'super' = super recuperaciones (sin GIR y birdie).
+function _recRecuperaciones(jugador, tipo){
   const acts = _recopilarActuacionesGlobal(jugador)
-    .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && typeof a.nUd === 'number' && !_campoExcluido(a.campo));
-  if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
-  let mejor = acts[0];
-  acts.forEach(a => { if(a.nUd > mejor.nUd || (a.nUd===mejor.nUd && a.fecha>mejor.fecha)) mejor = a; });
-  const veces = mejor.nUd>0 ? _vecesRecord(acts.filter(a => a.nUd===mejor.nUd)) : [];
-  return { jugador, best:mejor.nUd, veces, fecha:mejor.fecha, campo:mejor.campo||'—', ctx:CTX_LABEL[mejor.src]||mejor.src };
-}
-// Racha de up & down: up & downs seguidos en un mismo partido. Los hoyos con GIR
-// ni suman ni cortan; un hoyo sin GIR que no se salva corta la racha.
-function rachaUd(jugador){
-  const acts = _recopilarActuacionesGlobal(jugador)
-    .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.ud) && !_campoExcluido(a.campo));
-  if(!acts.length) return { jugador, best:0, fecha:null, campo:null, ctx:null };
-  const maxDe = a => { let max=0, cur=0; _ordenJuego(a.ud, a.salida).forEach(x => { if(x===true){ cur++; if(cur>max) max=cur; } else if(x===false){ cur=0; } }); return max; };
-  let best=0, mejorAct=null;
-  acts.forEach(a => {
-    const max = maxDe(a);
-    if(max>best || (max===best && mejorAct && a.fecha>mejorAct.fecha)){ best=max; mejorAct=a; }
-  });
-  const veces = best>0 ? _vecesRecord(acts.filter(a => maxDe(a)===best)) : [];
-  return { jugador, best, veces, fecha:mejorAct?mejorAct.fecha:null, campo:mejorAct?(mejorAct.campo||'—'):null, ctx:mejorAct?(CTX_LABEL[mejorAct.src]||mejorAct.src):null };
-}
-// Mejor % up & down en VENTANA_BIRDIES partidos seguidos: como el de GIR (solo partidos
-// con GIR apuntado; abandonos cuentan como partido). % = up & down ÷ hoyos sin GIR, a 1 decimal.
-function _recVentanaUd(jugador){
-  const acts = _recopilarActuacionesGlobal(jugador)
-    .filter(a => a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.gir) && !_campoExcluido(a.campo))
-    .sort((a,b) => a.fecha - b.fecha);
-  if(acts.length < VENTANA_BIRDIES) return null;
-  let best = -1, tramos = [];
-  for(let i=0; i + VENTANA_BIRDIES <= acts.length; i++){
-    const v = acts.slice(i, i + VENTANA_BIRDIES);
-    const gs = _girSuma(v);
-    const pct = gs.nSG ? Math.round(gs.nU / gs.nSG * 1000) / 10 : 0;
-    const tramo = fFecha(v[0].fecha) + '→' + fFecha(v[v.length-1].fecha);
-    if(pct > best){ best = pct; tramos = [tramo]; }
-    else if(pct === best){ tramos.push(tramo); }
-  }
-  return { jugador, best, tramos: tramos.reverse() };
-}
-// Super up & down: todos los de la historia (hoyo sin GIR acabado en birdie).
-function _recSuperUd(jugador){
-  const acts = _recopilarActuacionesGlobal(jugador)
-    .filter(a => !a.abandono && a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && typeof a.nSud === 'number' && a.nSud > 0 && !_campoExcluido(a.campo))
-    .sort((a,b) => b.fecha - a.fecha);
-  const best = acts.reduce((t, a) => t + a.nSud, 0);
-  if(!best) return { jugador, best:0, fecha:null, campo:null, ctx:null };
-  const veces = [];
-  acts.forEach(a => a.ud.forEach((x, i) => { if(x === true && a.hoyos[i] <= GOLPES_SUD) veces.push(fFecha(a.fecha)+' · '+(a.campo||'—')+' · '+(CTX_LABEL[a.src]||a.src)+' · hoyo '+(i+1)); }));
-  return { jugador, best, veces, fecha:acts[0].fecha, campo:acts[0].campo||'—', ctx:CTX_LABEL[acts[0].src]||acts[0].src };
+    .filter(a => a.fecha instanceof Date && a.fecha >= FECHA_INICIO_GLOBAL_CALC && Array.isArray(a.gir) && !_campoExcluido(a.campo));
+  const gs = _girSuma(acts);
+  const n = tipo === 'super' ? gs.nS : gs.nU;
+  if(!gs.nSG) return { jugador, best:0, n:0, base:0 };
+  return { jugador, best: Math.round(n / gs.nSG * 1000) / 10, n, base: gs.nSG };
 }
 // Hole in one: cada hoyo de 1 golpe.
 function _recHoleInOne(jugador){
@@ -9240,7 +9194,7 @@ const OLIMPO_FOTOS = [
   { fecha:'2026-12-12', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
     recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto 12/12/2026
   { fecha:'2026-12-20', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
-    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:7, j:['Capi','Sucio'] }, 'Racha de GIR':{ v:5, j:['Sucio'] }, 'Más up & down en un partido':{ v:8, j:['Cabra'] }, 'Racha de up & down':{ v:4, j:['Luiqui','Marc'] }, 'Super up & down':{ v:1, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:7, j:['Capi','Sucio'] }, 'Racha de GIR':{ v:5, j:['Sucio'] }, 'Super recuperaciones':{ v:9.1, j:['Capi'] }, Recuperaciones:{ v:57.1, j:['Cabra'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
 ];
 // Cálculo de las tarjetas de El Olimpo, sin pintar nada.
 function _olimpoItems(){
@@ -9297,7 +9251,7 @@ function _olimpoItems(){
     _items.unshift(['Soy Leyenda',   // 07/12/2026: antes «Más puntos leyenda»
                      _soyLeyenda, v => v.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 })]);
     // ── RECORDMAN (07/12/2026): cuántos récords encabeza cada jugador ──
-    // 26 récords. Empate en cabeza = el récord cuenta para todos los empatados.
+    // 24 récords. Empate en cabeza = el récord cuenta para todos los empatados.
     {
       const _n1 = ((typeof _calcHistoricoN1Global === 'function' ? _calcHistoricoN1Global(UMBRAL_N1) : null) || {}).numUnoCalc || [];
       const _consecN1 = {}; _n1.forEach(p => { _consecN1[p.jugador] = p.maxConsec; });
@@ -9326,10 +9280,8 @@ function _olimpoItems(){
         ['Más GIR en un partido',          j => _best(_recMasGir(j))],   // 19/12/2026
         ['Racha de GIR',                   j => _best(rachaGir(j))],     // 19/12/2026
         ['Mejor % GIR en ' + VENTANA_BIRDIES + ' partidos seguidos', j => _best(_recVentanaGir(j))],   // 19/12/2026
-        ['Más up & down en un partido',    j => _best(_recMasUd(j))],    // 20/12/2026
-        ['Racha de up & down',             j => _best(rachaUd(j))],      // 20/12/2026
-        ['Mejor % up & down en ' + VENTANA_BIRDIES + ' partidos seguidos', j => _best(_recVentanaUd(j))],   // 20/12/2026
-        ['Super up & down',                j => _best(_recSuperUd(j))],  // 20/12/2026
+        ['Super recuperaciones',           j => _best(_recRecuperaciones(j, 'super'))],   // 20/12/2026 (%)
+        ['Recuperaciones',                 j => _best(_recRecuperaciones(j, 'rec'))],     // 20/12/2026 (%)
         ['Hole in one',                    j => _recHoleInOne(j).length],
       ];
       const _nRec = {};
@@ -9865,50 +9817,26 @@ function renderRecordsGlobal(el){
     }
   }
 
-  // ── 🎯 Up & down (20/12/2026): hoyo sin GIR acabado en par o mejor ──────
-  // Solo vueltas con GIR apuntado. Super up & down = sin GIR y birdie.
+  // ── 💪 Recuperaciones (20/12/2026, Capi): % sobre los hoyos sin GIR y el número al lado ──
   {
-    const _secUd = (titulo, sub, data, vacio) => {
+    const _secRec = (titulo, sub, tipo) => {
+      const data = PLAYERS.map(j => _recRecuperaciones(j, tipo)).filter(p => p.n > 0)
+        .sort((a,b) => b.best - a.best || b.n - a.n || a.jugador.localeCompare(b.jugador));
       let s = '<div style="margin-bottom:18px">';
-      s += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🎯</span> ' + titulo + ' <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· ' + sub + '</span></div>';
-      if(!data.length) s += '<div style="font-size:11px;color:#aaa;padding:8px">' + vacio + '</div>';
-      data.forEach((p,i) => { s += _filaRecord(p, i); });
+      s += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">💪</span> ' + titulo + ' <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· ' + sub + '</span></div>';
+      if(!data.length) s += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie ha hecho ninguna todavía.</div>';
+      data.forEach((p,i) => {
+        s += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:4px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
+          +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
+          +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
+          +'<div style="font-weight:700;font-size:16px;color:#15803d;text-align:right">'+p.best.toFixed(1).replace('.', ',')+'%'
+          +' <span style="font-weight:400;font-size:11px;color:#888">('+p.n+')</span></div>'
+          +'</div>';
+      });
       return s + '</div>';
     };
-    const _ord = (a,b) => b.best - a.best || a.jugador.localeCompare(b.jugador);
-    const _vacio = 'Nadie ha hecho ninguno todavía.';
-    h += _secUd('Más up & down en un partido', 'hoyos sin GIR acabados en par o mejor · todos los contextos',
-      PLAYERS.map(_recMasUd).filter(p => p.best > 0).sort(_ord), _vacio);
-    h += _secUd('Racha de up & down', 'seguidos en un mismo partido · los hoyos con GIR ni suman ni cortan',
-      PLAYERS.map(rachaUd).filter(p => p.best > 0).sort(_ord), _vacio);
-    {
-      const ventanaUd = PLAYERS.map(_recVentanaUd).filter(p => p && p.best > 0).sort(_ord);
-      const pctTxt = v => v.toFixed(1).replace('.', ',') + '%';
-      h += '<div style="margin-bottom:18px">';
-      h += '<div style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-bottom:8px"><span style="font-size:14px;line-height:1">🎯</span> Mejor % up & down en '+VENTANA_BIRDIES+' partidos seguidos <span style="font-weight:400;color:#aaa;font-size:10px;margin-left:4px">· sobre los hoyos sin GIR · solo partidos con GIR apuntado</span></div>';
-      if(!ventanaUd.length){
-        h += '<div style="font-size:11px;color:#aaa;padding:8px">Nadie llega aún a '+VENTANA_BIRDIES+' partidos con GIR apuntado.</div>';
-      } else {
-        ventanaUd.forEach((p,i) => {
-          const multi = p.tramos.length > 1;
-          const der = multi
-            ? '<span class="bchip" data-info="'+p.tramos.join('&#10;')+'" onclick="_batidoToggle(this)" style="font-size:11px;font-weight:600;color:#15803d;margin-right:4px;cursor:pointer;text-decoration:underline">('+p.tramos.length+')</span>'
-            : '<div style="font-size:10px;color:#aaa;margin-right:4px">'+p.tramos[0]+'</div>';
-          h += '<div class="bwrap" style="margin-bottom:4px">'
-            +'<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+(i===0?'#f0fdf4':'#fff')+';border-radius:7px;border:1px solid #eee">'
-            +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[p.jugador]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+p.jugador.slice(0,3)+'</div>'
-            +'<div style="flex:1;font-weight:500;font-size:12px">'+p.jugador+'</div>'
-            +der
-            +'<div style="font-weight:700;font-size:16px;color:#15803d;min-width:28px;text-align:right">'+pctTxt(p.best)+'</div>'
-            +'</div>'
-            +'<div class="bdet" style="display:none;white-space:pre-line;font-size:10px;color:#555;margin-top:3px;padding:5px 10px;background:#f9fafb;border:1px solid #eee;border-radius:6px"></div>'
-            +'</div>';
-        });
-      }
-      h += '</div>';
-    }
-    h += _secUd('Super up & down', 'hoyos sin GIR acabados en birdie · todos los de la historia',
-      PLAYERS.map(_recSuperUd).filter(p => p.best > 0).sort(_ord), _vacio);
+    h += _secRec('Super recuperaciones', 'sin GIR y birdie · % sobre los hoyos sin GIR · solo vueltas con GIR apuntado', 'super');
+    h += _secRec('Recuperaciones', 'sin GIR y par o mejor · % sobre los hoyos sin GIR · solo vueltas con GIR apuntado', 'rec');
   }
 
   // ── Hole in one (todos los contextos) ────────────────────────────────
@@ -9955,7 +9883,7 @@ function renderRecordsGlobal(el){
   h += '</div>'; // cierra ent-wrap
   el.innerHTML = h;
   _agruparRecords(el, '🟢', 'Greens',  t => /\bGIR\b/.test(t.split('·')[0]));   // antes que Rachas: «Racha de GIR» va aquí
-  _agruparRecords(el, '🎯', 'Up & down', t => /up & down/i.test(t.split('·')[0]));   // 20/12/2026: antes que Rachas
+  _agruparRecords(el, '💪', 'Recuperaciones', t => /recuperaciones/i.test(t.split('·')[0]));   // 20/12/2026: antes que Rachas
   _agruparRecords(el, '🔥', 'Rachas',  t => t.startsWith('Racha '));
   _agruparRecords(el, '🐦', 'Birdies', t => /birdie/i.test(t.split('·')[0]));
   _plegarFucker(el);
@@ -10269,10 +10197,8 @@ function _versusFicha(j){
     pGir: gs.hG ? gs.nG / gs.hG * 100 : null, pTp: gs.nG ? gs.nT / gs.nG * 100 : null,
     maxGir: best(_recMasGir(j)), rachaGir: best(rachaGir(j)),
     venGir: (() => { const r = _recVentanaGir(j); return r ? r.best : null; })(),
-    // 20/12/2026: up & down
+    // 20/12/2026: recuperaciones (% sobre hoyos sin GIR; el récord es este mismo %)
     pUd: gs.nSG ? gs.nU / gs.nSG * 100 : null, pSud: gs.nSG ? gs.nS / gs.nSG * 100 : null,
-    maxUd: best(_recMasUd(j)), rachaUd: best(rachaUd(j)), supUd: best(_recSuperUd(j)),
-    venUd: (() => { const r = _recVentanaUd(j); return r ? r.best : null; })(),
     titulos: Object.values(tit).reduce((s,n) => s + n, 0),
     mejor: rec.length ? Math.min(...rec.map(a => a.delta)) : null,
     inmac: _recInmaculadas(j).length,
@@ -10350,8 +10276,8 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
       ['% Doble+', 'pDbl', p1, 'bajo', true],
       ['% GIR', 'pGir', p1, 'alto', true],
       ['% Tripateos', 'pTp', p1, 'bajo', true],
-      ['% Up & down', 'pUd', p1, 'alto', true],
-      ['% Super up & down', 'pSud', p1, 'alto', true],
+      ['% Recuperaciones 💪', 'pUd', p1, 'alto', true],
+      ['% Super recuperaciones', 'pSud', p1, 'alto', true],
     ]],
     ['🏆', 'Palmarés', [
       ['Títulos', 'titulos', n0, 'alto', true],
@@ -10378,10 +10304,6 @@ function _versusComparativaHtml(jA, jB, V_WIN, V_WIN_BD){
       ['Más GIR en un partido', 'maxGir', n0, 'alto', true],
       ['Racha de GIR', 'rachaGir', n0, 'alto', true],
       ['Mejor % GIR en ' + VENTANA_BIRDIES + ' partidos seguidos', 'venGir', p1, 'alto', true],
-      ['Más up & down en un partido', 'maxUd', n0, 'alto', true],
-      ['Racha de up & down', 'rachaUd', n0, 'alto', true],
-      ['Mejor % up & down en ' + VENTANA_BIRDIES + ' partidos seguidos', 'venUd', p1, 'alto', true],
-      ['Super up & down', 'supUd', n0, 'alto', true],
       ['Hole in one', 'hioRec', n0, 'alto', true],
       ['Abandonos', 'abd', n0, 'bajo', true],
     ]],
@@ -10524,8 +10446,8 @@ function _rendDibujarTabla(el){
   const EXTRA = [
     {k:'gir', n:'GIR %', n_:'nG', col:COLOR_GIR,      bg:'#f0fdf4'},
     {k:'tp',  n:'3P %',  n_:'nT', col:COLOR_TRIPATEO, bg:'#fef2f2'},
-    {k:'ud',  n:'U&D %', n_:'nU', col:COLOR_UD,       bg:'#f0f9ff'},   // 20/12/2026
-    {k:'sud', n:'SU&D %', n_:'nS', col:COLOR_SUD,     bg:'#fffbeb'},
+    {k:'ud',  n:'💪 %',  n_:'nU', col:COLOR_UD,       bg:'#f0f9ff'},   // 20/12/2026 recuperaciones
+    {k:'sud', n:'S💪 %', n_:'nS', col:COLOR_SUD,      bg:'#fffbeb'},   // super recuperaciones
   ];
 
   // Clave de orden: 'ofensivo' (default), 'hcp', o 0..4 (categoría).
@@ -10605,7 +10527,7 @@ function _rendDibujarTabla(el){
           <tbody>${body}</tbody>
         </table>
       </div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR · U&D % = up & down (sin GIR y par o mejor) sobre hoyos sin GIR · SU&D % = super up & down (sin GIR y birdie) sobre hoyos sin GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.</div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:10px">Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR · 💪 % = recuperaciones (sin GIR y par o mejor) sobre hoyos sin GIR · S💪 % = super recuperaciones (sin GIR y birdie) sobre hoyos sin GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.</div>
     </div>`;
 }
 
