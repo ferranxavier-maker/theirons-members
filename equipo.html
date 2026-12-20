@@ -10540,6 +10540,7 @@ function _rendDibujarTabla(el){
     if(sort.col==='ofensivo') return r.ofensivo;
     if(sort.col==='hcp') return r.hcp;
     if(sort.col==='media') return r.media;
+    if(sort.col==='part') return typeof r.n === 'number' ? r.n : null;   // 20/12/2026: por partidos jugados
     if(sort.col==='gir' || sort.col==='tp' || sort.col==='ud' || sort.col==='sud') return r[sort.col];
     return r.pct[sort.col];
   };
@@ -10570,7 +10571,7 @@ function _rendDibujarTabla(el){
 
   const header = `<tr style="background:#fafafa">
     <th style="padding:6px 8px;text-align:left;font-size:11px;color:#6b7280;font-weight:600">Jugador</th>
-    <th style="padding:6px 8px;text-align:center;font-size:11px;color:#6b7280;font-weight:600">Part.</th>
+    <th onclick="_rendSort('${elId}','part')" style="padding:6px 8px;text-align:center;font-size:11px;color:#6b7280;font-weight:600;cursor:pointer;user-select:none">Part.${flecha('part')}</th>
     ${hcps ? `<th onclick="_rendSort('${el.id}','hcp')" style="padding:6px 8px;text-align:center;font-size:11px;color:#0f766e;font-weight:600;cursor:pointer;user-select:none">${el._rendHcpLbl}${sort.col==='hcp' ? (sort.dir==='desc'?' ▾':' ▴') : ''}</th>` : ''}
     <th onclick="_rendSort('${elId}','media')" style="padding:6px 8px;text-align:center;font-size:11px;color:#374151;font-weight:600;cursor:pointer;user-select:none">Media${flecha('media')}</th>
     ${CAT.map((c,ci)=>`<th onclick="_rendSort('${elId}',${ci})" style="padding:6px 6px;text-align:center;font-size:11px;color:${c.col};font-weight:600;cursor:pointer;user-select:none;${sort.col===ci?'background:'+c.bg:''}">${c.k}${flecha(ci)}</th>`).join('')}
@@ -10737,8 +10738,9 @@ function renderRendimientoGlobal(el){
   const selCtx = document.getElementById(tblId + '-ctx');
   const selTemp = document.getElementById(tblId + '-temp');
   const ventBox = document.getElementById(tblId + '-vent');
-  const VENTANAS_STATS = [REND_GLOBAL_VENTANA, 2 * REND_GLOBAL_VENTANA, 3 * REND_GLOBAL_VENTANA, null];   // null = Histórico
-  let vent = REND_GLOBAL_VENTANA;
+  // 20/12/2026 (Capi): Histórico primero y por defecto; 10 · 20 · 30 si alguien los pulsa.
+  const VENTANAS_STATS = [null, REND_GLOBAL_VENTANA, 2 * REND_GLOBAL_VENTANA, 3 * REND_GLOBAL_VENTANA];   // null = Histórico
+  let vent = null;
   const pintarVent = () => {
     ventBox.innerHTML = VENTANAS_STATS.map((v, i) => {
       const on = v === vent;
