@@ -9231,7 +9231,7 @@ const OLIMPO_FOTOS = [
   { fecha:'2026-12-12', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
     recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:22, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },   // foto 12/12/2026
   { fecha:'2026-12-20', lideres:{ 'Más victorias':['Finestres'], Birdieman:['Capi'], Underman:['Finestres'] },
-    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:8, j:['Capi'] }, 'Racha de GIR':{ v:6, j:['Sucio'] }, 'Más up & down en un partido':{ v:8, j:['Cabra'] }, 'Racha de up & down':{ v:4, j:['Luiqui','Cabra','Marc'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
+    recs:{ Underman:{ v:1, j:['Finestres'] }, 'Más victorias':{ v:3, j:['Finestres'] }, 'Racha sin doble dígito':{ v:4, j:['Sucio','Finestres','Cabra','Albert'] }, 'Racha Doblete':{ v:4, j:['Sucio','Finestres','Cabra'] }, 'Racha Hat Trick':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha sin doble bogey':{ v:2, j:['Capi','Sucio','Marc'] }, 'Racha de victorias':{ v:3, j:['Finestres'] }, 'Birdies histórico':{ v:23, j:['Capi'] }, 'Más birdies en un partido':{ v:5, j:['Finestres'] }, 'Birdies consecutivos':{ v:2, j:['Capi','Finestres','Luiqui','Soteras','Marc'] }, 'Partidos seguidos haciendo birdie':{ v:10, j:['Capi'] }, 'Más birdies en 10 partidos seguidos':{ v:22, j:['Capi'] }, 'Más GIR en un partido':{ v:7, j:['Capi','Sucio'] }, 'Racha de GIR':{ v:6, j:['Sucio'] }, 'Más up & down en un partido':{ v:8, j:['Cabra'] }, 'Racha de up & down':{ v:4, j:['Luiqui','Cabra','Marc'] }, 'Super up & down':{ v:1, j:['Capi'] }, 'Hole in one':{ v:1, j:['Marc'] } } },
 ];
 // Cálculo de las tarjetas de El Olimpo, sin pintar nada.
 function _olimpoItems(){
@@ -12023,7 +12023,7 @@ function _renderListaTorneos(el, DATOS, cfg){
       gir: {
         "14_Marc":      [8,9,11],
         "14_Xavi":      [3,9,14],
-        "14_Capi":      [1,3,4,5,8,9,14,17],
+        "14_Capi":      [1,3,4,5,8,9,14],   // 20/12/2026: el 17 fue birdie desde fuera (Capi)
         "14_Luiqui":    [2,3,5],
         "14_Sucio":     [5,7,8,9,10,11,12],
         "14_Cabra":     [3,6,9,14],
