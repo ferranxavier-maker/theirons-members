@@ -1484,6 +1484,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
   <div class="subtab" data-tab="handicapglobal" onclick="showTab('handicapglobal',event)">🏆 Hándicap G</div>
   <div class="subtab" data-tab="tablaglobal" onclick="showTab('tablaglobal',event)">📋 Tabla</div>
   <div class="subtab" data-tab="statsglobal" onclick="showTab('statsglobal',event)">📊 Stats</div>
+  <div class="subtab" data-tab="calculadora" onclick="showTab('calculadora',event)">🔢 Calculadora</div>
 </div>
 <div id="tab-handicapglobal" class="content"></div>
 <div id="tab-ironrace" class="content" style="display:none"></div>
@@ -1494,6 +1495,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
 <div id="tab-miscelania" class="content" style="display:none"></div>
 <div id="tab-honors" class="content" style="display:none"></div>
 <div id="tab-statsglobal" class="content" style="display:none"></div>
+<div id="tab-calculadora" class="content" style="display:none"></div>
 <div id="tab-liga" class="content" style="display:none"></div>
 <div id="tab-interclubs" class="content" style="display:none"></div>
 <div id="tab-ranking" class="content" style="display:none"></div>
@@ -1983,7 +1985,7 @@ const ABANDONOS_GLOBAL = [];
 // ═══════════════════════════════════════════════════════════════════════
 
 
-const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','statsglobal'];   // 20/12/2026: Rendimiento entra en Stats
+const HCPGLOBAL_TABS = ['handicapglobal','tablaglobal','statsglobal','calculadora'];   // 20/12/2026: Rendimiento entra en Stats
 
 function showTab(t,ev){
   // Ocultar todos los content
@@ -2020,6 +2022,7 @@ function renderTab(t){
   else if(t==='instrucciones')renderInstrucciones(el);
   else if(t==='calendario')renderCalendario(el);
   else if(t==='statsglobal')renderStatsGlobal(el);
+  else if(t==='calculadora')renderCalculadora(el);   // 20/12/2026
   else if(t==='handicapglobal')renderHandicapGlobal(el);
   else if(t==='ironrace')renderIronRace(el);
   else if(t==='bitacoraglobal')renderBitacoraGlobal(el);
@@ -6016,6 +6019,8 @@ function calcHandicapGlobal(jugador, fechaCorte, forzarMediaParcial, alphaWeight
   // Solo los contextos con `hcp:true` en CTX_INFO (competiciones del club).
   const _actsRaw = _recopilarActuacionesGlobal(jugador).filter(cuentaParaHCP);
   _actsRaw.forEach(a => acts.push({ fecha:a.fecha, delta:a.delta, src:a.src, campo:a.campo, recorrido:a.recorrido, torneoId:a.torneoId }));
+  // 20/12/2026: vueltas simuladas de la Calculadora (null fuera de ella; no se guardan nunca)
+  if(Array.isArray(_SIM_ACTS)) _SIM_ACTS.filter(a => a.jugador === jugador).forEach(a => acts.push({ fecha:a.fecha, delta:a.delta, src:a.src, campo:a.campo, recorrido:a.recorrido }));
 
   if(acts.length === 0){
     return { hcp:null, n:0, trend:0, totalActs:0, daysOff:0, penalAdd:0, diasVentana:0, penalDispersion:0, sigma:null, used:[], camposDistintos:0, descuentoAdapt:0 };
@@ -6742,47 +6747,19 @@ function renderCalendario(el){
   h += '</div>' + rejilla + ';margin-top:' + CAL_ESPACIO + 'px">';
   for(let i=0;i<hueco;i++) h += '<div></div>';
   const parado = CAL_MESES_RAYADOS.includes(mes);
-  const _calSemanales = CAL_SEMANALES.filter(e => CTX_INFO[e.src] || e.icon).map(e => {
-    if(e.pierdeSiCoincide){
-      const tc = _calTurnosConCampo(e);
-      return { src:e.src, icon:e.icon, fechas:new Set(tc.fechas), j: iso => tc.fechas.indexOf(iso) + 1, txt: iso => tc.campo[iso] };
-    }
-    const fechas = _calFechasSemanal(e);
-    const orden = [...fechas].sort();
-    return { src:e.src, icon:e.icon, fechas, j: iso => e.src ? orden.indexOf(iso) + 1 : 0,
-             txt: iso => {
-               if(e.txt) return e.txt;
-               if(!e.campos) return undefined;
-               const i = orden.indexOf(iso);
-               const extra = Object.entries(e.camposAvanza || {}).reduce((a, [j, n]) => a + (i + 1 >= +j ? n : 0), 0);
-               return e.campos[(i + extra) % e.campos.length];
-             } };
-  });
-  const _calMensuales = CAL_MENSUALES.filter(e => CTX_INFO[e.src]).map(e => {
-    const fechas = _calFechasMensual(e);
-    const orden = [...fechas].sort();
-    // `extra`: fechas puestas a mano (extra y destinos de `mover`); se ven aunque el mes esté parado.
-    return { src:e.src, fechas, extra: new Set([...(e.extra || []), ...Object.values(e.mover || {})]), j: iso => orden.indexOf(iso) + 1, txt: iso => (e.campos || [])[orden.indexOf(iso)] };
-  });
+  const { sem:_calSemanales, men:_calMensuales } = _calProgramacion();   // 20/12/2026: también la usa la Calculadora
   for(let d=1; d<=nDias; d++){
     const f = new Date(anio, mes-1, d);
     const finde = ((f.getDay()+6)%7) >= 5;
     const esHoy = +f === +hoy;
     const iso = anio + '-' + String(mes).padStart(2,'0') + '-' + String(d).padStart(2,'0');
-    const paradoDia = parado && !(mes === CAL_PARON_FIN.mes && d >= CAL_PARON_FIN.dia)
-                      && !CAL_SIN_RAYADO.includes(iso)
-                      && !CAL_PUNTUALES.some(x => x.fecha === iso && x.sinRayado);   // `sinRayado`: ese día no se pinta como parón
+    const paradoDia = _calParadoDia(iso);
     h += '<div style="min-height:56px;border:1px solid ' + (esHoy?'#374151':'#e5e7eb') + ';border-radius:6px;padding:4px 5px;background:' + (paradoDia ? CAL_RAYADO : (finde?'#f9fafb':'#fff')) + '">'
        + '<div style="font-size:11px;font-weight:' + (esHoy?'700':'500') + ';color:' + (finde?'#9ca3af':'#374151') + '">' + d + '</div>'
        + (() => {
            // Jugadas (siempre se ven); lo programado de esa misma competición ese día no se repite.
            const hechas = _calHechas.filter(x => x.iso === iso);
-           const programadas = _calSemanales.filter(x => !paradoDia && x.fechas.has(iso))
-             .map(x => ({ src:x.src, icon:x.icon, txt:x.txt(iso), j:x.j(iso), iso }))
-             .concat(_calMensuales.filter(x => x.fechas.has(iso) && (!paradoDia || x.extra.has(iso))).map(x => ({ src:x.src, txt:x.txt(iso), j:x.j(iso), iso })))
-             .concat(CAL_PUNTUALES.filter(x => x.fecha === iso && (!paradoDia || x.verEnParon)))
-             .filter(x => !x.src || !hechas.some(j => j.src === x.src))
-             .map(x => CAL_CANCELADOS[iso] ? Object.assign({}, x, { iso, cancelado:CAL_CANCELADOS[iso] }) : x);   // día cancelado
+           const programadas = _calProgramadasDe(iso, paradoDia, { sem:_calSemanales, men:_calMensuales }, hechas);
            return hechas.concat(programadas);
          })()
            .map(ev => '<div' + ((ev.j || ev.galaxy || ev.cancelado) ? ' onclick="__calJornada(' + (_calEv.push(ev) - 1) + ')"' : '')
@@ -6822,6 +6799,194 @@ function renderCalendario(el){
     document.getElementById('cal-jornada-popup').style.display = 'flex';
   };
 }
+// ── Programación del calendario (20/12/2026: sacada de renderCalendario para usarla
+// también en la Calculadora; el calendario pinta exactamente lo mismo que antes) ──
+function _calProgramacion(){
+  const _calSemanales = CAL_SEMANALES.filter(e => CTX_INFO[e.src] || e.icon).map(e => {
+    if(e.pierdeSiCoincide){
+      const tc = _calTurnosConCampo(e);
+      return { src:e.src, icon:e.icon, fechas:new Set(tc.fechas), j: iso => tc.fechas.indexOf(iso) + 1, txt: iso => tc.campo[iso] };
+    }
+    const fechas = _calFechasSemanal(e);
+    const orden = [...fechas].sort();
+    return { src:e.src, icon:e.icon, fechas, j: iso => e.src ? orden.indexOf(iso) + 1 : 0,
+             txt: iso => {
+               if(e.txt) return e.txt;
+               if(!e.campos) return undefined;
+               const i = orden.indexOf(iso);
+               const extra = Object.entries(e.camposAvanza || {}).reduce((a, [j, n]) => a + (i + 1 >= +j ? n : 0), 0);
+               return e.campos[(i + extra) % e.campos.length];
+             } };
+  });
+  const _calMensuales = CAL_MENSUALES.filter(e => CTX_INFO[e.src]).map(e => {
+    const fechas = _calFechasMensual(e);
+    const orden = [...fechas].sort();
+    // `extra`: fechas puestas a mano (extra y destinos de `mover`); se ven aunque el mes esté parado.
+    return { src:e.src, fechas, extra: new Set([...(e.extra || []), ...Object.values(e.mover || {})]), j: iso => orden.indexOf(iso) + 1, txt: iso => (e.campos || [])[orden.indexOf(iso)] };
+  });
+  return { sem:_calSemanales, men:_calMensuales };
+}
+// ¿Ese día sale rayado como parón?
+function _calParadoDia(iso){
+  const p = iso.split('-').map(Number), mes = p[1], d = p[2];
+  const parado = CAL_MESES_RAYADOS.includes(mes);
+  return parado && !(mes === CAL_PARON_FIN.mes && d >= CAL_PARON_FIN.dia)
+         && !CAL_SIN_RAYADO.includes(iso)
+         && !CAL_PUNTUALES.some(x => x.fecha === iso && x.sinRayado);   // `sinRayado`: ese día no se pinta como parón
+}
+// Citas programadas de un día (lo ya jugado de esa competición ese día no se repite).
+function _calProgramadasDe(iso, paradoDia, prog, hechas){
+  const _calSemanales = prog.sem, _calMensuales = prog.men;
+  return _calSemanales.filter(x => !paradoDia && x.fechas.has(iso))
+    .map(x => ({ src:x.src, icon:x.icon, txt:x.txt(iso), j:x.j(iso), iso }))
+    .concat(_calMensuales.filter(x => x.fechas.has(iso) && (!paradoDia || x.extra.has(iso))).map(x => ({ src:x.src, txt:x.txt(iso), j:x.j(iso), iso })))
+    .concat(CAL_PUNTUALES.filter(x => x.fecha === iso && (!paradoDia || x.verEnParon)))
+    .filter(x => !x.src || !hechas.some(j => j.src === x.src))
+    .map(x => CAL_CANCELADOS[iso] ? Object.assign({}, x, { iso, cancelado:CAL_CANCELADOS[iso] }) : x);   // día cancelado
+}
+// Próximo partido que cuenta para el HCP Global según el calendario (desde mañana):
+// { iso, fecha, src, campo, txt }. Si la cita no trae campo de CAMPOS, campo = null.
+function _proximaCita(){
+  const prog = _calProgramacion();
+  const hechas = _calJugadas();
+  const p2 = n => String(n).padStart(2, '0');
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  const nombres = CAMPOS.map(c => c.nombre_coloquial);
+  for(let k = 1; k <= 400; k++){
+    const f = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 12);
+    const iso = f.getFullYear() + '-' + p2(f.getMonth() + 1) + '-' + p2(f.getDate());
+    const ev = _calProgramadasDe(iso, _calParadoDia(iso), prog, hechas.filter(x => x.iso === iso))
+      .find(x => x.src && CTX_INFO[x.src] && cuentaParaHCP(x.src) && !x.cancelado);
+    if(!ev) continue;
+    const txt = ev.txt || '';
+    const campo = nombres.find(n => txt === n) || nombres.find(n => txt.split(' · ').pop() === n) || null;
+    return { iso, fecha:f, src:ev.src, campo, txt };
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// 🔢 CALCULADORA (20/12/2026, Capi) — qué tiene que pasar en el próximo partido
+// del calendario para que un jugador adelante a otro en el HCP Global. Usa el
+// cálculo real (calcHandicapGlobal) con una vuelta simulada en esa cita.
+// ══════════════════════════════════════════════════════════════════
+var _SIM_ACTS = null;   // var: calcHandicapGlobal puede ejecutarse antes de llegar aquí
+const CALC_DELTA_BASE = 6;      // golpes sobre par del rival en la simulación (solo importa la diferencia)
+const CALC_RANGO = 30;          // golpes de diferencia que se exploran
+function _calcHcps(cita, jugadas, jugadores){
+  const fin = new Date(cita.fecha.getFullYear(), cita.fecha.getMonth(), cita.fecha.getDate(), 23, 59, 59, 999);
+  _SIM_ACTS = Object.keys(jugadas).map(j => ({ jugador:j, fecha:cita.fecha, delta:jugadas[j], src:cita.src, campo:cita.campo, recorrido:'FCPP' }));
+  try {
+    const r = {};
+    jugadores.forEach(j => { const g = calcHandicapGlobal(j, fin); r[j] = (g && typeof g.hcp === 'number') ? Math.round(g.hcp * 100) / 100 : null; });
+    return r;
+  } finally { _SIM_ACTS = null; }
+}
+// Juegan los dos: menor diferencia m (golpes que A le saca a B) con la que A queda por delante.
+function _calcMargen(cita, A, B){
+  const pasa = m => { const h = _calcHcps(cita, { [A]: CALC_DELTA_BASE - m, [B]: CALC_DELTA_BASE }, [A, B]); return { ok: h[A] < h[B], emp: h[A] === h[B] }; };
+  let lo = -CALC_RANGO, hi = CALC_RANGO;
+  if(!pasa(hi).ok) return null;
+  if(pasa(lo).ok) return { m: lo, siempre: true };
+  while(hi - lo > 1){ const mid = Math.floor((lo + hi) / 2); if(pasa(mid).ok) hi = mid; else lo = mid; }
+  return { m: hi, empate: pasa(hi - 1).emp ? hi - 1 : null };
+}
+// El rival no juega: peor resultado (golpes sobre par) con el que A queda por delante de B.
+function _calcSolo(cita, A, B){
+  const pasa = d => { const h = _calcHcps(cita, { [A]: d }, [A, B]); return { ok: h[A] < h[B], emp: h[A] === h[B] }; };
+  let lo = -N_HOYOS, hi = CALC_RANGO;
+  if(!pasa(lo).ok) return null;
+  if(pasa(hi).ok) return { d: hi, siempre: true };
+  while(hi - lo > 1){ const mid = Math.floor((lo + hi) / 2); if(pasa(mid).ok) lo = mid; else hi = mid; }
+  return { d: lo, empate: pasa(lo + 1).emp ? lo + 1 : null };
+}
+function renderCalculadora(el){
+  const cita = _proximaCita();
+  const ci = cita ? (CTX_INFO[cita.src] || {}) : {};
+  const fH = h => h === null ? '—' : (h > 0 ? '+' : (h < 0 ? '−' : '')) + Math.abs(h).toFixed(2);
+  const fD = d => d === 0 ? 'par' : (d > 0 ? '+' + d : String(d));
+  const hoyH = {};
+  PLAYERS.forEach(j => { const g = calcHandicapGlobal(j); hoyH[j] = (g && typeof g.hcp === 'number') ? Math.round(g.hcp * 100) / 100 : null; });
+  const conHcp = PLAYERS.filter(j => hoyH[j] !== null).sort((a, b) => hoyH[a] - hoyH[b]);
+  let h = '<div style="max-width:600px">';
+  if(!cita){ el.innerHTML = h + '<div style="font-size:12px;color:#9ca3af;padding:16px">No hay ningún partido que cuente para el HCP en el calendario.</div></div>'; return; }
+  const p = cita.iso.split('-');
+  h += '<div style="border:1px solid #1A1714;border-radius:12px;padding:10px 12px;margin-bottom:14px;background:#fff">'
+     + '<div style="font-size:10px;letter-spacing:.12em;color:#8A6A4E;font-weight:700">PRÓXIMO PARTIDO</div>'
+     + '<div style="font-size:14px;font-weight:700;margin-top:3px;text-transform:capitalize">' + DIAS_SEMANA[cita.fecha.getDay()] + ' ' + p[2] + '/' + p[1] + '/' + p[0] + '</div>'
+     + '<div style="font-size:12px;color:#374151;margin-top:2px">' + (ci.label || cita.src) + ' · ' + (cita.campo || cita.txt || 'campo sin definir') + '</div>'
+     + (cita.campo ? '' : '<div style="font-size:11px;color:#b91c1c;margin-top:4px">Esta cita no tiene campo: se calcula sin ajuste de campo.</div>')
+     + '</div>';
+  if(conHcp.length < 2){ el.innerHTML = h + '<div style="font-size:12px;color:#9ca3af;padding:16px">Hacen falta al menos dos jugadores con HCP.</div></div>'; return; }
+  const opts = sel => conHcp.map(j => '<option value="' + j + '"' + (j === sel ? ' selected' : '') + '>' + j + ' (' + fH(hoyH[j]) + ')</option>').join('');
+  const selSt = 'font-size:13px;padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;max-width:44%';
+  const bloque = (id, titulo, sub, l1, l2, d1, d2) =>
+    '<div style="border:1px solid #1A1714;border-radius:12px;padding:10px 12px;margin-bottom:14px;background:#fff">'
+    + '<div style="font-weight:700;font-size:14px">' + titulo + '</div>'
+    + '<div style="font-size:10px;color:#aaa;margin-bottom:8px">' + sub + '</div>'
+    + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+    + '<span style="font-size:11px;color:#6b7280">' + l1 + '</span><select id="calc-' + id + '-a" style="' + selSt + '">' + opts(d1) + '</select>'
+    + '<span style="font-size:11px;color:#6b7280">' + l2 + '</span><select id="calc-' + id + '-b" style="' + selSt + '">' + opts(d2) + '</select>'
+    + '</div><div id="calc-' + id + '-r" style="margin-top:10px;font-size:13px;line-height:1.5"></div></div>';
+  h += bloque('pasar', '⬆️ Para adelantar', 'juegan los dos', '', 'adelanta a', conHcp[1], conHcp[0]);
+  h += bloque('pasan', '⬇️ Para que me adelanten', 'juegan los dos', 'Yo', 'Rival', conHcp[0], conHcp[1]);
+  h += bloque('solo', '🎯 Si el rival no juega', 'solo juega el primero', 'Juega', 'No juega', conHcp[1], conHcp[0]);
+  h += '<div style="font-size:10px;color:#aaa;line-height:1.5">Cálculo real del HCP Global con una vuelta simulada en el próximo partido (' + (ci.label || cita.src) + (cita.campo ? ', ' + cita.campo : '') + ', salida FCPP): ajuste de campo y de contexto, bonus de adaptabilidad y oxidación hasta ese día. Empate de HCP = decide el desempate. Se recalcula sola con cada jornada.</div>';
+  h += '</div>';
+  el.innerHTML = h;
+  const v = id => document.getElementById(id).value;
+  const pinta = (id, html) => { document.getElementById('calc-' + id + '-r').innerHTML = html; };
+  const mismo = '<span style="color:#9ca3af">Elige dos jugadores distintos.</span>';
+  const golpes = m => m === 1 ? '1 golpe' : m + ' golpes';
+  const fraseMargen = (A, B, r, yo) => {
+    if(!r) return '<b>' + A + '</b> no puede pasar a <b>' + B + '</b> en un partido.';
+    if(r.siempre) return '<b>' + A + '</b> queda por delante pase lo que pase.';
+    const quien = yo ? 'te' : 'le';
+    let t;
+    if(r.m > 0) t = '<b>' + A + '</b> tiene que sacar' + quien + ' <b>' + golpes(r.m) + ' o más</b> a <b>' + B + '</b>.';
+    else if(r.m === 0) t = 'A <b>' + A + '</b> le basta con hacer <b>los mismos golpes</b> que <b>' + B + '</b>.';
+    else t = 'A <b>' + A + '</b> le vale aunque <b>' + B + '</b> le saque <b>hasta ' + golpes(-r.m) + '</b>.';
+    if(r.empate !== null && r.empate !== undefined) t += '<br><span style="color:#6b7280">Con ' + (r.empate > 0 ? golpes(r.empate) + ' de diferencia' : r.empate === 0 ? 'los mismos golpes' : golpes(-r.empate) + ' a favor de ' + B) + ', empatan a HCP.</span>';
+    return t;
+  };
+  const calcPasar = () => {
+    const A = v('calc-pasar-a'), B = v('calc-pasar-b');
+    if(A === B) return pinta('pasar', mismo);
+    pinta('pasar', '<div style="color:#6b7280;font-size:11px;margin-bottom:4px">Hoy: ' + A + ' ' + fH(hoyH[A]) + ' · ' + B + ' ' + fH(hoyH[B]) + '</div>' + fraseMargen(A, B, _calcMargen(cita, A, B)));
+  };
+  const calcPasan = () => {
+    const Y = v('calc-pasan-a'), R = v('calc-pasan-b');
+    if(Y === R) return pinta('pasan', mismo);
+    const r = _calcMargen(cita, R, Y);
+    let t = '<div style="color:#6b7280;font-size:11px;margin-bottom:4px">Hoy: ' + Y + ' ' + fH(hoyH[Y]) + ' · ' + R + ' ' + fH(hoyH[R]) + '</div>';
+    if(!r) t += '<b>' + R + '</b> no te puede pasar en un partido.';
+    else if(r.siempre) t += '<b>' + R + '</b> te pasa pase lo que pase.';
+    else if(r.m > 0) t += 'Si <b>' + R + '</b> te saca <b>' + golpes(r.m) + ' o más</b>, te pasa.';
+    else if(r.m === 0) t += 'Si <b>' + R + '</b> hace <b>los mismos golpes</b> que tú o menos, te pasa.';
+    else t += '<b>' + R + '</b> te pasa salvo que le saques <b>más de ' + golpes(-r.m) + '</b>.';
+    if(r && !r.siempre && r.empate !== null && r.empate !== undefined) t += '<br><span style="color:#6b7280">Con ' + (r.empate > 0 ? golpes(r.empate) + ' a su favor' : r.empate === 0 ? 'los mismos golpes' : golpes(-r.empate) + ' a tu favor') + ', empatáis a HCP.</span>';
+    pinta('pasan', t);
+  };
+  const calcSolo = () => {
+    const A = v('calc-solo-a'), B = v('calc-solo-b');
+    if(A === B) return pinta('solo', mismo);
+    const r = _calcSolo(cita, A, B);
+    const hB = _calcHcps(cita, {}, [B])[B];
+    let t = '<div style="color:#6b7280;font-size:11px;margin-bottom:4px">Hoy: ' + A + ' ' + fH(hoyH[A]) + ' · ' + B + ' ' + fH(hoyH[B]) + (hB !== hoyH[B] ? ' (ese día, con oxidación: ' + fH(hB) + ')' : '') + '</div>';
+    if(!r) t += '<b>' + A + '</b> no puede pasar a <b>' + B + '</b> en un partido.';
+    else if(r.siempre) t += '<b>' + A + '</b> queda por delante haga lo que haga.';
+    else t += '<b>' + A + '</b> necesita hacer <b>' + fD(r.d) + ' o mejor</b> (' + (PAR_CAMPO + r.d) + ' golpes o menos).'
+      + (r.empate !== null && r.empate !== undefined ? '<br><span style="color:#6b7280">Con ' + fD(r.empate) + ' (' + (PAR_CAMPO + r.empate) + ' golpes), empatan a HCP.</span>' : '');
+    pinta('solo', t);
+  };
+  ['a', 'b'].forEach(x => {
+    document.getElementById('calc-pasar-' + x).addEventListener('change', calcPasar);
+    document.getElementById('calc-pasan-' + x).addEventListener('change', calcPasan);
+    document.getElementById('calc-solo-' + x).addEventListener('change', calcSolo);
+  });
+  calcPasar(); calcPasan(); calcSolo();
+}
+
 function renderInstrucciones(el){
   // Explicación del cálculo del HCP Global (antes al pie de Hándicap G).
   let h = '<div style="max-width:600px">';
