@@ -6351,7 +6351,13 @@ function _htmlPestanasInstrucciones(){
       + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR lleva un puntito verde en la rejilla. '
       + 'Con los GIR la app calcula también los <b>tripateos</b> (green cogido y ' + GOLPES_TRIPATEO + ' golpes o más), '
       + 'las <b style="color:' + COLOR_UD + '">recuperaciones 💪</b> (sin green y ' + GOLPES_UD + ' golpes o menos) '
-      + 'y las <b style="color:' + COLOR_SUD + '">super recuperaciones</b> (sin green y birdie desde fuera).' },
+      + 'y las <b style="color:' + COLOR_SUD + '">super recuperaciones</b> (sin green y birdie desde fuera).<br><br>'
+      + '<b>Partida online</b>: para seguir el resultado en directo cuando se juega en varios grupos.<br>'
+      + '· El capitán la crea con campo, contexto, jugadores y grupos, y pasa el código de 4 cifras.<br>'
+      + '· Cada grupo entra con el código y apunta solo a los suyos; a los demás los ve hoyo a hoyo.<br>'
+      + '· Para mirar no hace falta código.<br>'
+      + '· Sin cobertura se puede seguir apuntando: se sube solo al recuperarla.<br>'
+      + '· El resultado no entra en hándicaps ni clasificaciones hasta que se pasa la tarjeta.' },
     { t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
     { t: tabTxt('recordsglobal'), d:
@@ -10978,6 +10984,50 @@ function renderRendimientoGlobal(el){
 // Escudo del club (copia reducida del de la portada, mismas proporciones).
 const ESCUDO_THE_IRONS = 'data:image/webp;base64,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';
 
+// ── Partida online (23/12/2026) ─────────────────────────────────────────
+// Firebase Realtime Database del club. Solo se carga al abrir la pestaña ➕.
+// Esta configuración es pública por diseño: lo que protege los datos son las
+// reglas de seguridad de la base de datos, no estas claves.
+const TJ_FB_CONFIG = {
+  apiKey: "AIzaSyAexOiG-Gn72YHX7HD1xt4eWKZEbOU7-NY",
+  authDomain: "the-irons-82922.firebaseapp.com",
+  databaseURL: "https://the-irons-82922-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "the-irons-82922",
+  storageBucket: "the-irons-82922.firebasestorage.app",
+  messagingSenderId: "178533860722",
+  appId: "1:178533860722:web:845b69d188abf3dbbcc9eb"
+};
+const TJ_FB_SDK    = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const TJ_GRUPOS    = 4;   // grupos como máximo en una partida online
+const TJ_DIAS_VIVA = 3;   // días que una partida sigue abierta desde su fecha
+let _tjFbPromesa = null;
+function tjFirebase(){
+  if(_tjFbPromesa) return _tjFbPromesa;
+  const carga = f => new Promise((ok,ko)=>{
+    const s=document.createElement('script');
+    s.src=TJ_FB_SDK+f; s.onload=ok; s.onerror=()=>{ s.remove(); ko(new Error('sin conexión')); };
+    document.head.appendChild(s);
+  });
+  _tjFbPromesa = carga('firebase-app-compat.js')
+    .then(()=>Promise.all([carga('firebase-auth-compat.js'), carga('firebase-database-compat.js')]))
+    .then(()=>{ if(!firebase.apps.length) firebase.initializeApp(TJ_FB_CONFIG); return firebase.database(); })
+    .catch(e=>{ _tjFbPromesa=null; throw e; });
+  return _tjFbPromesa;
+}
+// Identidad anónima del móvil: solo hace falta para crear o apuntar, no para mirar.
+let _tjUidPromesa = null;
+function tjUid(){
+  if(!_tjUidPromesa) _tjUidPromesa = tjFirebase()
+    .then(()=>firebase.auth().signInAnonymously()).then(c=>c.user.uid)
+    .catch(e=>{ _tjUidPromesa=null; throw e; });
+  return _tjUidPromesa;
+}
+// Memoria del móvil (partida abierta, hoyos sin subir). Si falla, se sigue sin ella.
+const tjLS = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('tj_'+k)); }catch(e){ return null; } },
+  set(k,v){ try{ v===null ? localStorage.removeItem('tj_'+k) : localStorage.setItem('tj_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
 function renderTarjeta(el){
   const JUGS = EQUIPO.map(j=>j.apodo);
   // Campos y recorridos: exactamente los mismos que pinta la pestaña Campos.
@@ -11003,16 +11053,23 @@ function renderTarjeta(el){
 
   JUGS.forEach(j=>{ G[j]=new Array(18).fill(null); GIR[j]=new Array(18).fill(false); });
 
+  // Partida online abierta (null = tarjeta normal, solo en este móvil).
+  let onl = null;             // {id, p: datos de la partida, grupo: el que apunta este móvil (null = mirando)}
+  const mio  = jug => !onl || (onl.grupo!==null && !!onl.p && onl.p.jugadores[jug].g===onl.grupo);
+  const mios = () => sel.filter(mio);
+  // En directo los golpes cuentan ya con el cap del contexto; la tarjeta normal, golpes reales.
+  const cuenta = v => (onl && onl.p) ? capHoyo(onl.p.ctx, v) : v;
+
   const suma = jug => {
     let s=0,n=0;
-    G[jug].forEach(v=>{ if(v!==null){s+=v;n++;} });
+    G[jug].forEach(v=>{ if(v!==null){s+=cuenta(v);n++;} });
     return n? s : null;
   };
   const completo = jug => G[jug].every(v=>v!==null);
   // Delta vs par de los hoyos ya apuntados: se va calculando hoyo a hoyo.
   const delta = jug => {
     let d=0,n=0;
-    G[jug].forEach(v=>{ if(v!==null){ d+=v-PAR_HOYO; n++; } });
+    G[jug].forEach(v=>{ if(v!==null){ d+=cuenta(v)-PAR_HOYO; n++; } });
     return n? d : null;
   };
   const fmtDelta = d => d===null ? '—' : (d>0 ? '+'+d : String(d));
@@ -11096,12 +11153,37 @@ function renderTarjeta(el){
   font-size:14px;font-weight:700;background:#e6f4ef;color:#0f766e;cursor:pointer}
 #tab-tarjeta .tj-copy:disabled{background:#eef0f4;color:#a8b0bf;cursor:default}
 #tab-tarjeta .tj-copy.done{background:#0d9488;color:#fff}
+#tab-tarjeta [hidden]{display:none!important}
+#tab-tarjeta .tj-cel.ajena{opacity:.6;cursor:default}
+#tab-tarjeta .tj-grid td.tj-gr{position:sticky;left:0;font-size:10px;letter-spacing:.12em;font-weight:700;color:#8a93a5;text-align:left;padding:4px 2px 0;white-space:nowrap}
+#tab-tarjeta .tj-btn{height:42px;padding:0 16px;border:0;border-radius:12px;background:#eef0f4;color:#1e2438;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#tab-tarjeta .tj-btn.osc{background:#1e2438;color:#fff}
+#tab-tarjeta .tj-btn.rojo{color:#b91c1c}
+#tab-tarjeta .tj-btn:disabled{opacity:.5}
+#tab-tarjeta .tj-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#tab-tarjeta .tj-in{height:42px;border:0;border-radius:12px;background:#eef0f4;font-family:inherit;font-size:16px;
+  font-weight:600;color:#1e2438;padding:0 12px;width:150px;box-sizing:border-box}
+#tab-tarjeta .tj-part{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:#eef0f4;color:#1e2438;
+  font-family:inherit;font-size:14px;font-weight:700;padding:11px 14px;margin-top:8px;cursor:pointer}
+#tab-tarjeta .tj-part small{display:block;font-size:12px;font-weight:500;color:#5b6578;margin-top:2px}
+#tab-tarjeta .tj-est{font-size:12px;font-weight:600;color:#8a93a5}
+#tab-tarjeta .tj-est.on{color:#0f766e}
+#tab-tarjeta .tj-est.off{color:#c2410c}
+#tab-tarjeta .tj-tit{font-size:17px;font-weight:700;color:#1e2438}
+#tab-tarjeta .tj-lead{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;color:#1e2438}
+#tab-tarjeta .tj-lead th{font-size:10px;letter-spacing:.08em;color:#8a93a5;font-weight:700;padding:4px;text-align:center}
+#tab-tarjeta .tj-lead td{padding:8px 4px;border-top:1px solid #eef0f4;text-align:center;font-variant-numeric:tabular-nums}
+#tab-tarjeta .tj-lead th:nth-child(2),#tab-tarjeta .tj-lead td:nth-child(2){text-align:left;font-weight:700}
+#tab-tarjeta .tj-lead td.d{font-weight:700;color:#0f766e}
 #tab-tarjeta .tj-cel:focus-visible,#tab-tarjeta button:focus-visible{outline:2px solid #1e2438;outline-offset:2px}
 </style>
 
 <div class="tj-wrap">
 
-  <div class="tj-card tj-head">
+  <div class="tj-card" id="tjLive"></div>
+
+  <div class="tj-card tj-head" id="tjHead">
     ${logo?'<img class="tj-logo" src="'+logo+'" alt="THE IRONS GOLF CLUB">':'<div class="tj-logo"></div>'}
     <div class="tj-fields">
       <input id="tjFecha" type="date" value="${isoHoy}">
@@ -11119,11 +11201,13 @@ function renderTarjeta(el){
     </div>
   </div>
 
-  <div class="tj-card">
+  <div class="tj-card" id="tjJug">
     <div class="tj-lbl">JUGADORES</div>
+    <div class="tj-chips" id="tjGrupos" style="margin-bottom:10px" hidden></div>
     <div class="tj-chips" id="tjChips">
       ${JUGS.map(j=>'<button type="button" class="tj-chip" data-j="'+j+'">'+j+'</button>').join('')}
     </div>
+    <div id="tjCrear"></div>
   </div>
 
   <div class="tj-card">
@@ -11131,7 +11215,7 @@ function renderTarjeta(el){
     <div class="tj-scroll"><table class="tj-grid" id="tjG"></table></div>
   </div>
 
-  <div class="tj-pad">
+  <div class="tj-pad" id="tjPad">
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
     <div class="tj-step">
       <button type="button" id="tjMenos">−</button>
@@ -11188,7 +11272,12 @@ function renderTarjeta(el){
       h+='<th class="tj-hh'+(act&&act.h===i?' on':'')+'">'+(i+1)+'</th>';
     }
     h+='<th class="tj-hh tot">TOT</th></tr>';
+    let gr=null;
     sel.forEach(jug=>{
+      if(onl && onl.p.jugadores[jug].g!==gr){
+        gr=onl.p.jugadores[jug].g;
+        h+='<tr><td class="tj-gr" colspan="3">GRUPO '+gr+(gr===onl.grupo?' · EL TUYO':'')+'</td></tr>';
+      }
       const col = (typeof COLORS!=='undefined' && COLORS[jug]) ? COLORS[jug] : '#eef0f4';
       h+='<tr><td class="tj-who" style="background:'+col+'">'+jug+'</td><td class="tj-sum tj-dl">'+fmtDelta(delta(jug))+'</td>';
       for(let i=0;i<18;i++){
@@ -11197,6 +11286,7 @@ function renderTarjeta(el){
         if(act && act.jug===jug && act.h===i) cls+=' act';
         if(v!==null){ if(v<=UMBRAL_BIR)cls+=' bir'; else if(v===UMBRAL_BOG)cls+=' bog'; else if(v>=UMBRAL_DBL)cls+=' dbl'; }
         if(GIR[jug][i]) cls+=' gir';
+        if(!mio(jug)) cls+=' ajena';
         h+='<td><button type="button" class="'+cls+'" data-j="'+jug+'" data-h="'+i+'">'
           +(v===null?'':String(v))+'</button></td>';
       }
@@ -11207,8 +11297,13 @@ function renderTarjeta(el){
 
   function pinta(){
     $('#tjG').innerHTML=tablaHTML();
-    el.querySelectorAll('.tj-chip').forEach(c=>c.classList.toggle('on', sel.includes(c.dataset.j)));
+    el.querySelectorAll('#tjChips .tj-chip').forEach(c=>{
+      const j=c.dataset.j, on=sel.includes(j);
+      c.classList.toggle('on', on);
+      c.textContent = j + (creando && on ? ' · '+grupoDe[j] : '');
+    });
     el.querySelectorAll('.tj-cel').forEach(b=>b.addEventListener('click',()=>{
+      if(!mio(b.dataset.j)) return;   // los del otro grupo se ven, no se tocan
       act={jug:b.dataset.j,h:+b.dataset.h}; pinta();
     }));
     $('#tjNow').innerHTML = act
@@ -11222,28 +11317,31 @@ function renderTarjeta(el){
   }
 
   function mover(d){
-    if(!act || !sel.length) return;
-    let idx=sel.indexOf(act.jug), h=act.h+d;
-    if(h>17){ h=0; idx=(idx+1)%sel.length; }
-    if(h<0){ h=17; idx=(idx-1+sel.length)%sel.length; }
-    act={jug:sel[idx],h}; pinta();
+    const S=mios();
+    if(!act || !S.length) return;
+    let idx=S.indexOf(act.jug), h=act.h+d;
+    if(h>17){ h=0; idx=(idx+1)%S.length; }
+    if(h<0){ h=17; idx=(idx-1+S.length)%S.length; }
+    act={jug:S[idx],h}; pinta();
   }
 
   // Sig →: hoyo siguiente del mismo jugador. Desde el último jugador, salta al
   // primer jugador del hoyo siguiente (del 18 vuelve al 1).
   function siguiente(){
-    if(!act || !sel.length) return;
-    if(sel.indexOf(act.jug) === sel.length-1){ act={jug:sel[0], h:(act.h+1)%N_HOYOS}; pinta(); }
+    const S=mios();
+    if(!act || !S.length) return;
+    if(S.indexOf(act.jug) === S.length-1){ act={jug:S[0], h:(act.h+1)%N_HOYOS}; pinta(); }
     else mover(1);
   }
 
   // ↓: mismo hoyo, siguiente jugador. Desde el último, primer jugador del hoyo
   // siguiente (y del 18 vuelve al 1). Así se rellena hoyo a hoyo.
   function bajar(){
-    if(!act || !sel.length) return;
-    let idx=sel.indexOf(act.jug)+1, h=act.h;
-    if(idx>=sel.length){ idx=0; h=(h+1)%N_HOYOS; }
-    act={jug:sel[idx],h}; pinta();
+    const S=mios();
+    if(!act || !S.length) return;
+    let idx=S.indexOf(act.jug)+1, h=act.h;
+    if(idx>=S.length){ idx=0; h=(h+1)%N_HOYOS; }
+    act={jug:S[idx],h}; pinta();
   }
 
   function bump(d){
@@ -11253,11 +11351,15 @@ function renderTarjeta(el){
     if(v===null){ G[act.jug][act.h] = d>0 ? PAR_HOYO : PAR_HOYO-1; }   // casilla vacía: + → par, − → birdie
     else if(d<0 && v<=1){ G[act.jug][act.h]=null; }   // − desde 1: casilla vacía
     else { G[act.jug][act.h]=Math.max(1,Math.min(TJ_MAX_GOLPES,v+d)); }
+    subeHoyo(act.jug, act.h);
     pinta();
   }
 
-  el.querySelectorAll('.tj-chip').forEach(c=>c.addEventListener('click',()=>{
+  el.querySelectorAll('#tjChips .tj-chip').forEach(c=>c.addEventListener('click',()=>{
     const j=c.dataset.j;
+    // Creando partida: tocar a uno de otro grupo lo pasa al grupo elegido.
+    if(creando && sel.includes(j) && grupoDe[j]!==grupoAct){ grupoDe[j]=grupoAct; pinta(); return; }
+    if(creando) grupoDe[j]=grupoAct;
     if(sel.includes(j)){
       sel=sel.filter(x=>x!==j);
       G[j]=new Array(18).fill(null); GIR[j]=new Array(18).fill(false);
@@ -11269,6 +11371,265 @@ function renderTarjeta(el){
     pinta();
   }));
 
+  // ── Partida online ──────────────────────────────────────────────────────
+  // Datos en Firebase: partidas/{id} (campo, contexto, jugadores y grupo),
+  // golpes/{id}/{jugador}/h{hoyo} = {v: golpes, g: GIR}. Cada hoyo se sube suelto.
+  let creando=false, grupoAct=1;
+  const grupoDe={};                 // apodo -> grupo, mientras se crea la partida
+  let lista={}, conectado=false, estadoFb='cargando';
+  let remoto={};                    // último golpes/{id} recibido
+  let base=null;                    // tarjeta normal guardada mientras se está en una online
+  let soltar=[];                    // escuchas de la partida abierta
+  let aviso='', codigo='';          // mensaje de la caja online · código de la partida (solo capitán)
+  let borrarArmado=false, ocupado=false;
+  const esc = t => String(t).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
+  const fechaCorta = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+  const caducaDe = iso => new Date(iso+'T00:00:00').getTime() + TJ_DIAS_VIVA*86400000;
+  const gruposDe = p => [...new Set(Object.values(p.jugadores).map(x=>x.g))].sort((a,b)=>a-b);
+  const delGrupo = (p,g) => Object.keys(p.jugadores).filter(j=>p.jugadores[j].g===g)
+    .sort((a,b)=>p.jugadores[a].o-p.jugadores[b].o);
+  const denegado = e => /permission/i.test((e&&(e.code||e.message))||'');
+  const errorTxt = e => /auth\/(configuration-not-found|operation-not-allowed|admin-restricted-operation)/.test((e&&e.code)||'')
+    ? 'Falta activar el acceso anónimo en Firebase.' : 'No se ha podido conectar. Prueba otra vez.';
+
+  // Hoyos apuntados en este móvil que aún no ha confirmado Firebase.
+  const pend = tjLS.get('pend') || {};
+  const pendDe = id => Object.values(pend[id]||{}).reduce((s,x)=>s+Object.keys(x).length,0);
+  function quitaPend(id,jug,k){
+    if(!pend[id] || !pend[id][jug]) return;
+    delete pend[id][jug][k];
+    if(!Object.keys(pend[id][jug]).length) delete pend[id][jug];
+    if(!Object.keys(pend[id]).length) delete pend[id];
+    tjLS.set('pend',pend);
+  }
+  function envia(id,jug,k){
+    const val=pend[id][jug][k], marca=JSON.stringify(val);
+    // Sin identidad todavía (sin cobertura): se queda pendiente y se reenvía al conectar.
+    tjUid().then(()=>firebase.database().ref('golpes/'+id+'/'+jug+'/'+k).set(val)).then(()=>{
+      // Si se ha vuelto a tocar ese hoyo mientras subía, queda pendiente el valor nuevo.
+      if(pend[id] && pend[id][jug] && JSON.stringify(pend[id][jug][k])===marca) quitaPend(id,jug,k);
+      pintaLive();
+    }).catch(e=>{
+      if(!denegado(e)) return;
+      quitaPend(id,jug,k);
+      aviso='Firebase no ha aceptado el hoyo '+k.slice(1)+' de '+jug+'. Vuelve a entrar en tu grupo con el código.';
+      if(onl && onl.id===id){ onl.grupo=null; act=null; guardaSesion(); vuelca(); }
+    });
+  }
+  const reenvia = () => Object.keys(pend).forEach(id=>Object.keys(pend[id]).forEach(j=>Object.keys(pend[id][j]).forEach(k=>envia(id,j,k))));
+  function subeHoyo(jug,h){
+    if(!onl) return;
+    const v=G[jug][h], g=GIR[jug][h], k='h'+(h+1);
+    const val = (v===null && !g) ? null : (v===null ? {g:true} : {v:v,g:g});
+    ((pend[onl.id]=pend[onl.id]||{})[jug]=pend[onl.id][jug]||{})[k]=val;
+    tjLS.set('pend',pend);
+    envia(onl.id,jug,k);
+    pintaLive();
+  }
+
+  // Pasa a la rejilla lo que hay en Firebase, con lo pendiente de este móvil encima.
+  function vuelca(){
+    if(!onl || !onl.p) return;
+    sel=[]; gruposDe(onl.p).forEach(g=>sel.push(...delGrupo(onl.p,g)));
+    sel.forEach(j=>{
+      G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false);
+      const r=remoto[j]||{}, p=(pend[onl.id]||{})[j]||{};
+      for(let i=0;i<N_HOYOS;i++){
+        const k='h'+(i+1), x=(k in p) ? p[k] : r[k];
+        if(x){ if(typeof x.v==='number') G[j][i]=x.v; GIR[j][i]=!!x.g; }
+      }
+    });
+    const S=mios();
+    if(act && !S.includes(act.jug)) act=null;
+    if(!act && S.length){
+      const h=G[S[0]].findIndex((v,i)=>S.some(j=>G[j][i]===null));   // primer hoyo sin completar
+      act={jug:S[0], h:Math.max(0,h)};
+    }
+    pinta(); pintaLive();
+  }
+  const guardaSesion = () => tjLS.set('sesion', onl ? {id:onl.id, grupo:onl.grupo} : null);
+
+  function abre(id, grupo){
+    if(onl) cierra();
+    base={sel:[...sel], act, G:{...G}, GIR:{...GIR}};
+    creando=false; pintaCrear();
+    out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
+    onl={id, p:lista[id], grupo}; remoto={}; act=null; codigo=''; aviso=''; borrarArmado=false;
+    const ref=firebase.database().ref('golpes/'+id);
+    const f=ref.on('value', s=>{ remoto=s.val()||{}; vuelca(); });
+    soltar=[()=>ref.off('value',f)];
+    if(tjLS.get('capi')){
+      tjUid().then(()=>firebase.database().ref('claves/'+id).once('value'))
+        .then(s=>{ if(onl && onl.id===id){ codigo=s.val()||''; pintaLive(); } }).catch(()=>{});
+    }
+    guardaSesion(); vuelca();
+  }
+  function cierra(){
+    soltar.forEach(f=>f()); soltar=[];
+    onl=null; guardaSesion();
+    if(base){ sel=base.sel; act=base.act; Object.assign(G,base.G); Object.assign(GIR,base.GIR); base=null; }
+    out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
+    pinta(); pintaLive();
+  }
+
+  // Entrar a apuntar: el código lo comprueban las reglas de Firebase, no la app.
+  function entra(g){
+    const c=codigo || ($('#tjCod') ? $('#tjCod').value.trim() : '');
+    if(!/^\d{4}$/.test(c)){ aviso='Pon el código de 4 cifras.'; pintaLive(c); return; }
+    const id=onl.id; ocupado=true; aviso='Entrando…'; pintaLive(c);
+    tjUid().then(uid=>firebase.database().ref('accesos/'+id+'/'+uid).set({c,g}))
+      .then(()=>{ ocupado=false; aviso='';
+        if(onl && onl.id===id){ onl.grupo=g; act=null; guardaSesion(); vuelca(); } })
+      .catch(e=>{ ocupado=false; aviso=denegado(e)?'Ese código no es de esta partida.':errorTxt(e); pintaLive(c); });
+  }
+
+  function creaPartida(){
+    const cv=$('#tjCampo').value, ctx=$('#tjCtx').value, fecha=$('#tjFecha').value;
+    const di=t=>{ $('#tjCrearMsg').textContent=t; };
+    if(!fecha) return di('Pon la fecha.');
+    if(!cv) return di('Elige el campo.');
+    if(!ctx) return di('Elige el contexto.');
+    if(!sel.length) return di('Elige los jugadores.');
+    if(caducaDe(fecha)<=Date.now()) return di('Esa fecha ya ha pasado.');
+    const capi=tjLS.get('capi'), clave=capi ? '' : $('#tjClave').value.trim().toUpperCase();
+    if(!capi && !clave) return di('Pon la clave de capitán.');
+    const [campo,recorrido]=cv.split('|'), jugadores={};
+    sel.forEach((j,i)=>{ jugadores[j]={g:grupoDe[j],o:i}; });
+    const cod=String(1000+Math.floor(Math.random()*9000));
+    $('#tjCrearOk').disabled=true; di('Creando…');
+    let paso='clave';
+    tjUid().then(uid=>{
+      const db=firebase.database();
+      return (capi ? Promise.resolve() : db.ref('capitanes/'+uid).set(clave).then(()=>tjLS.set('capi',true)))
+        .then(()=>{
+          paso='crear';
+          const id=db.ref('partidas').push().key;
+          const datos={fecha,campo,recorrido,ctx,caduca:caducaDe(fecha),jugadores};
+          return db.ref().update({['partidas/'+id]:datos, ['claves/'+id]:cod}).then(()=>{ lista[id]=datos; abre(id,null); });
+        });
+    }).catch(e=>{
+      if(denegado(e) && paso==='crear'){ tjLS.set('capi',null); pintaCrear(); }
+      const t=denegado(e) ? (paso==='clave'?'Clave de capitán incorrecta.':'Vuelve a poner la clave de capitán.') : errorTxt(e);
+      if($('#tjCrearOk')) $('#tjCrearOk').disabled=false;
+      if($('#tjCrearMsg')) di(t);
+    });
+  }
+
+  function pintaCrear(){
+    const gs=$('#tjGrupos'), c=$('#tjCrear');
+    gs.hidden=!creando;
+    if(!creando){
+      c.innerHTML='<div class="tj-fila"><button type="button" class="tj-btn" id="tjCrearIni">Crear partida online</button></div>';
+      $('#tjCrearIni').addEventListener('click',()=>{
+        creando=true; grupoAct=1; sel.forEach(j=>{ grupoDe[j]=1; }); pintaCrear(); pinta();
+      });
+      return;
+    }
+    gs.innerHTML=Array.from({length:TJ_GRUPOS},(_,i)=>'<button type="button" class="tj-chip'+(i+1===grupoAct?' on':'')+'" data-g="'+(i+1)+'">Grupo '+(i+1)+'</button>').join('');
+    gs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      grupoAct=+b.dataset.g;
+      gs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    }));
+    c.innerHTML='<div class="tj-est" style="margin-top:10px">Elige grupo y toca a sus jugadores. Arriba, campo y contexto.</div>'
+      +'<div class="tj-fila">'
+      +(tjLS.get('capi')?'':'<input class="tj-in" id="tjClave" placeholder="Clave capitán" autocomplete="off" autocapitalize="characters">')
+      +'<button type="button" class="tj-btn osc" id="tjCrearOk">Crear</button>'
+      +'<button type="button" class="tj-btn" id="tjCrearNo">Cancelar</button></div>'
+      +'<div class="tj-msg" id="tjCrearMsg" style="text-align:left"></div>';
+    $('#tjCrearOk').addEventListener('click',creaPartida);
+    $('#tjCrearNo').addEventListener('click',()=>{ creando=false; pintaCrear(); pinta(); });
+  }
+
+  function clasifHTML(){
+    const F=sel.map(j=>({j, d:delta(j), t:suma(j), n:G[j].filter(v=>v!==null).length}))
+      .sort((a,b)=>(a.d===null)-(b.d===null) || a.d-b.d || b.n-a.n);
+    return '<table class="tj-lead"><tr><th></th><th>JUGADOR</th><th>+/−</th><th>GOLPES</th><th>HOYOS</th></tr>'
+      +F.map(x=>'<tr><td>'+(x.d===null?'':1+F.filter(y=>y.d!==null && y.d<x.d).length)+'</td><td>'+esc(x.j)+'</td><td class="d">'
+        +fmtDelta(x.d)+'</td><td>'+(x.t===null?'—':x.t)+'</td><td>'+x.n+'/'+N_HOYOS+'</td></tr>').join('')+'</table>';
+  }
+
+  // `cod` = lo que hubiera escrito en la casilla del código, para no perderlo al repintar.
+  function pintaLive(cod){
+    const box=$('#tjLive');
+    const previo=$('#tjCod'), foco=!!previo && document.activeElement===previo;
+    if(cod===undefined && previo) cod=previo.value;
+    $('#tjHead').hidden=$('#tjJug').hidden=!!onl;
+    $('#tjPad').hidden=!!onl && onl.grupo===null;
+    out.hidden=btnCopy.hidden=!!onl && onl.grupo===null;
+    $('#tjNew').hidden=!!onl;
+    if(!onl){
+      const ids=Object.keys(lista).filter(id=>lista[id].caduca>Date.now()).sort((a,b)=>lista[b].fecha.localeCompare(lista[a].fecha) || b.localeCompare(a));
+      box.innerHTML='<div class="tj-lbl" style="margin-bottom:0">PARTIDAS ONLINE</div>'
+        +(estadoFb==='error' ? '<div class="tj-fila"><span class="tj-est off">Sin conexión con las partidas online.</span><button type="button" class="tj-btn" id="tjRe">Reintentar</button></div>'
+          : estadoFb==='cargando' ? '<div class="tj-est" style="margin-top:8px">Conectando…</div>'
+          : ids.length ? ids.map(id=>{ const p=lista[id], c=CTX_INFO[p.ctx];
+              return '<button type="button" class="tj-part" data-id="'+esc(id)+'">'+esc(p.campo)+' · '+esc(p.recorrido)
+                +'<small>'+fechaCorta(p.fecha)+' · '+(c?c.label:esc(p.ctx))+' · '+Object.keys(p.jugadores).map(esc).join(', ')+'</small></button>'; }).join('')
+          : '<div class="tj-est" style="margin-top:8px">Ahora mismo no hay ninguna.</div>')
+        +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'');
+      box.querySelectorAll('.tj-part').forEach(b=>b.addEventListener('click',()=>abre(b.dataset.id,null)));
+      if($('#tjRe')) $('#tjRe').addEventListener('click',arrancaOnline);
+      return;
+    }
+    const p=onl.p, c=CTX_INFO[p.ctx], n=pendDe(onl.id), capi=!!tjLS.get('capi');
+    let h='<div class="tj-tit">'+esc(p.campo)+' · '+esc(p.recorrido)+'</div>'
+      +'<div class="tj-est">'+fechaCorta(p.fecha)+' · '+(c?c.label:esc(p.ctx))+'</div>'
+      +'<div class="tj-est '+(conectado?'on':'off')+'" style="margin-top:4px">'
+      +(conectado?'● En directo':'● Sin conexión')+(n?' · '+n+(n===1?' hoyo':' hoyos')+' por subir':'')+'</div>'
+      +(codigo?'<div class="tj-est" style="margin-top:4px">Código para apuntar: <b style="color:#1e2438;font-size:15px">'+esc(codigo)+'</b></div>':'')
+      +clasifHTML();
+    if(onl.grupo===null){
+      h+='<div class="tj-lbl" style="margin:16px 0 0">APUNTAR</div><div class="tj-fila">'
+        +(codigo?'':'<input class="tj-in" id="tjCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Código" value="'+esc(cod||'')+'">')
+        +'<span class="tj-est">'+(codigo?'Toca tu grupo':'y toca tu grupo')+'</span></div>'
+        +gruposDe(p).map(g=>'<button type="button" class="tj-part" data-g="'+g+'"'+(ocupado?' disabled':'')+'>Grupo '+g+'<small>'+delGrupo(p,g).map(esc).join(', ')+'</small></button>').join('');
+    }
+    h+=aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'';
+    h+='<div class="tj-fila"><button type="button" class="tj-btn" id="tjSalir">← Volver</button>'
+      +(onl.grupo!==null?'<button type="button" class="tj-btn" id="tjCambia">Cambiar de grupo</button>':'')
+      +(capi?'<button type="button" class="tj-btn rojo" id="tjBorra">'+(borrarArmado?'¿Seguro? Toca otra vez':'Borrar partida')+'</button>':'')+'</div>';
+    box.innerHTML=h;
+    if(foco && $('#tjCod')){ const i=$('#tjCod'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+    box.querySelectorAll('.tj-part').forEach(b=>b.addEventListener('click',()=>entra(+b.dataset.g)));
+    $('#tjSalir').addEventListener('click',()=>{ aviso=''; cierra(); });
+    if($('#tjCambia')) $('#tjCambia').addEventListener('click',()=>{ onl.grupo=null; act=null; aviso=''; guardaSesion(); vuelca(); });
+    if($('#tjBorra')) $('#tjBorra').addEventListener('click',()=>{
+      if(!borrarArmado){ borrarArmado=true; pintaLive(); return; }
+      const id=onl.id;
+      tjUid().then(()=>firebase.database().ref().update({['partidas/'+id]:null,['golpes/'+id]:null,['accesos/'+id]:null,['claves/'+id]:null}))
+        .catch(e=>{ borrarArmado=false; aviso=denegado(e)?'Solo puede borrarla el capitán.':errorTxt(e); pintaLive(); });
+    });
+  }
+
+  function arrancaOnline(){
+    estadoFb='cargando'; pintaLive();
+    let primera=true;
+    tjFirebase().then(db=>{
+      db.ref('.info/connected').on('value',s=>{ conectado=!!s.val(); if(conectado && !primera) reenvia(); pintaLive(); });
+      db.ref('partidas').on('value',s=>{
+        lista=s.val()||{}; estadoFb='ok';
+        if(onl){
+          if(lista[onl.id]){ onl.p=lista[onl.id]; vuelca(); }
+          else { delete pend[onl.id]; tjLS.set('pend',pend); aviso='Esa partida se ha borrado.'; cierra(); }
+        }
+        if(primera){
+          primera=false;
+          // Hoyos que se quedaron sin subir (sin cobertura y el móvil cerró la página).
+          const ids=Object.keys(pend);
+          ids.filter(id=>!lista[id]).forEach(id=>{ delete pend[id]; }); tjLS.set('pend',pend);
+          reenvia();
+          // Si este móvil estaba en una partida, vuelve a ella directamente.
+          const ses=tjLS.get('sesion');
+          if(ses && !onl && !creando && lista[ses.id] && lista[ses.id].caduca>Date.now()){
+            if(ses.grupo!==null) tjUid().catch(()=>{});
+            abre(ses.id, ses.grupo);
+          }
+        }
+        pintaLive();
+      },()=>{ estadoFb='error'; pintaLive(); });
+    }).catch(()=>{ estadoFb='error'; pintaLive(); });
+  }
+
   $('#tjMas').addEventListener('click',()=>bump(1));
   $('#tjMenos').addEventListener('click',()=>bump(-1));
   $('#tjAnt').addEventListener('click',()=>mover(-1));
@@ -11279,6 +11640,7 @@ function renderTarjeta(el){
     if(!act){ msg.className='tj-msg'; msg.textContent='Toca primero una casilla.'; return; }
     msg.textContent='';
     GIR[act.jug][act.h] = !GIR[act.jug][act.h];
+    subeHoyo(act.jug, act.h);
     pinta();
   });
 
@@ -11289,10 +11651,10 @@ function renderTarjeta(el){
 
   $('#tjFin').addEventListener('click',()=>{
     if(!sel.length){ msg.className='tj-msg'; msg.textContent='No hay ningún jugador en la tarjeta.'; out.value=''; btnCopy.disabled=true; return; }
-    const campoVal=$('#tjCampo').value;
+    const campoVal=onl ? onl.p.campo+'|'+onl.p.recorrido : $('#tjCampo').value;
     if(!campoVal){ msg.className='tj-msg'; msg.textContent='Elige el campo.'; out.value=''; btnCopy.disabled=true; return; }
     const [campo, recorrido] = campoVal.split('|');
-    const ctx=$('#tjCtx').value;
+    const ctx=onl ? onl.p.ctx : $('#tjCtx').value;
     if(!ctx){ msg.className='tj-msg'; msg.textContent='Elige el contexto.'; out.value=''; btnCopy.disabled=true; return; }
     const faltan=sel.filter(j=>!completo(j));
     if(faltan.length){
@@ -11300,7 +11662,7 @@ function renderTarjeta(el){
       msg.textContent='Faltan hoyos: '+faltan.map(j=>j+' ('+G[j].filter(v=>v===null).length+')').join(', ');
       out.value=''; btnCopy.disabled=true; return;
     }
-    const iso=$('#tjFecha').value;
+    const iso=onl ? onl.p.fecha : $('#tjFecha').value;
     const fecha = iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '';
     const orden=[...sel].sort((a,b)=>suma(a)-suma(b));
     const L=['=== TARJETA INICIO ===','fecha='+fecha,'campo='+campo,'recorrido='+recorrido,'contexto='+ctx,''];
@@ -11314,6 +11676,8 @@ function renderTarjeta(el){
   });
 
   pinta();
+  pintaCrear();
+  arrancaOnline();
 }
 
 
