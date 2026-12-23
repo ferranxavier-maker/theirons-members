@@ -11000,6 +11000,7 @@ const TJ_FB_CONFIG = {
 const TJ_FB_SDK    = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const TJ_GRUPOS    = 4;   // grupos como máximo en una partida online
 const TJ_DIAS_VIVA = 3;   // días que una partida sigue abierta desde su fecha
+const TJ_MS_AVISO  = 500; // el aviso de borrar no hace caso a los toques durante este tiempo
 const TJ_DIAS_PAPELERA = 3; // días que una partida borrada se puede recuperar
 let _tjFbPromesa = null;
 function tjFirebase(){
@@ -11174,6 +11175,9 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-est.on{color:#0f766e}
 #tab-tarjeta .tj-est.off{color:#c2410c}
 #tab-tarjeta .tj-tit{font-size:17px;font-weight:700;color:#1e2438}
+#tab-tarjeta .tj-pop{position:fixed;inset:0;z-index:9999;background:rgba(16,24,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#tab-tarjeta .tj-pop>div{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:340px;text-align:center;box-sizing:border-box}
+#tab-tarjeta .tj-pop .tj-btn{flex:1;height:48px}
 #tab-tarjeta .tj-gs{display:flex;gap:6px}
 #tab-tarjeta .tj-gb{flex:1;border:0;border-radius:12px;background:#eef0f4;color:#5b6578;font-family:inherit;font-size:13px;font-weight:700;padding:9px 2px;cursor:pointer}
 #tab-tarjeta .tj-gb small{display:block;font-size:12px;font-weight:500;margin-top:1px}
@@ -11379,7 +11383,7 @@ function renderTarjeta(el){
   let base=null;                    // tarjeta normal guardada mientras se está en una online
   let soltar=[];                    // escuchas de la partida abierta
   let aviso='', codigos=null;       // mensaje de la caja online · número de cada grupo (solo capitán)
-  let borrarArmado=false, ocupado=false;
+  let ocupado=false;
   const esc = t => String(t).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
   const fechaCorta = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
   const caducaDe = iso => new Date(iso+'T00:00:00').getTime() + TJ_DIAS_VIVA*86400000;
@@ -11461,7 +11465,7 @@ function renderTarjeta(el){
     base={sel:[...sel], act, G:{...G}, GIR:{...GIR}, cab:['#tjFecha','#tjCampo','#tjCtx'].map(q=>$(q).value)};
     creando=false;
     out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
-    onl={id, p:lista[id], grupo:esCapi()?'todos':grupo}; remoto={}; act=null; codigos=null; aviso=''; borrarArmado=false;
+    onl={id, p:lista[id], grupo:esCapi()?'todos':grupo}; remoto={}; act=null; codigos=null; aviso='';
     editando=onl.grupo==='todos' && !completa(onl.p); grupoAct='g1';
     const ref=firebase.database().ref('golpes/'+id);
     const f=ref.on('value', s=>{ remoto=s.val()||{}; vuelca(); });
@@ -11562,9 +11566,22 @@ function renderTarjeta(el){
     });
   }
 
+  // Aviso en medio de la pantalla. Medio segundo sin hacer caso, para que un doble toque no lo conteste solo.
+  function confirma(titulo, texto, si, hacer){
+    const m=document.createElement('div'), t0=Date.now();
+    m.className='tj-pop';
+    m.innerHTML='<div role="alertdialog" aria-modal="true"><div class="tj-tit">'+titulo+'</div><div class="tj-est" style="margin-top:6px">'+texto+'</div>'
+      +'<div class="tj-fila" style="margin-top:16px"><button type="button" class="tj-btn osc" data-r="no">No</button><button type="button" class="tj-btn rojo" data-r="si">'+si+'</button></div></div>';
+    m.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b || Date.now()-t0<TJ_MS_AVISO) return;
+      m.remove(); if(b.dataset.r==='si') hacer();
+    });
+    el.appendChild(m);
+  }
   // Borrar no borra: marca la partida. Deja de verse y el capitán la puede recuperar.
   const capiEscribe = (cambios, mal) => tjUid().then(()=>firebase.database().ref().update(cambios))
-    .catch(e=>{ borrarArmado=false; aviso=denegado(e)?mal:errorTxt(e); pintaLive(); });
+    .catch(e=>{ aviso=denegado(e)?mal:errorTxt(e); pintaLive(); });
 
   // `cod` = lo que hubiera escrito en la casilla del número, para no perderlo al repintar.
   function pintaLive(cod){
@@ -11624,7 +11641,7 @@ function renderTarjeta(el){
     h+=aviso && !editando?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'';
     h+='<div class="tj-fila"><button type="button" class="tj-btn" id="tjSalir">← Volver</button>'
       +(onl.grupo==='todos' && !editando?'<button type="button" class="tj-btn" id="tjEdita">Cambiar jugadores o grupos</button>':'')
-      +(onl.grupo==='todos'?'<button type="button" class="tj-btn rojo" id="tjBorra">'+(borrarArmado?'¿Seguro? Toca otra vez':'Borrar partida')+'</button>':'')+'</div>';
+      +(onl.grupo==='todos'?'<button type="button" class="tj-btn rojo" id="tjBorra">Borrar partida</button>':'')+'</div>';
     box.innerHTML=h;
     if(mirando){
       if(foco){ const i=$('#tjCod'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
@@ -11632,11 +11649,12 @@ function renderTarjeta(el){
       $('#tjCod').addEventListener('keydown',e=>{ if(e.key==='Enter') entra(); });
     }
     if(editando) pintaEd();
-    if($('#tjEdita')) $('#tjEdita').addEventListener('click',()=>{ editando=true; aviso=''; borrarArmado=false; pintaLive(); });
+    if($('#tjEdita')) $('#tjEdita').addEventListener('click',()=>{ editando=true; aviso=''; pintaLive(); });
     $('#tjSalir').addEventListener('click',()=>{ aviso=''; cierra(); });
     if($('#tjBorra')) $('#tjBorra').addEventListener('click',()=>{
-      if(!borrarArmado){ borrarArmado=true; pintaLive(); return; }
-      capiEscribe({['partidas/'+onl.id+'/borrada']:Date.now()},'Solo puede borrarla el capitán.');
+      const id=onl.id;
+      confirma('Vas a borrar la partida', nombreDe(onl.p)+' · '+fechaCorta(onl.p.fecha), 'Sí, borrar',
+        ()=>capiEscribe({['partidas/'+id+'/borrada']:Date.now()},'Solo puede borrarla el capitán.'));
     });
   }
 
