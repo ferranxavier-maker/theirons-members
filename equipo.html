@@ -6353,7 +6353,7 @@ function _htmlPestanasInstrucciones(){
       + 'las <b style="color:' + COLOR_UD + '">recuperaciones 💪</b> (sin green y ' + GOLPES_UD + ' golpes o menos) '
       + 'y las <b style="color:' + COLOR_SUD + '">super recuperaciones</b> (sin green y birdie desde fuera).<br><br>'
       + '<b>Partida online</b>: para seguir el resultado en directo cuando se juega en varios grupos.<br>'
-      + '· El capitán la crea: campo, contexto, jugadores y luego los grupos. Puede apuntar en todos.<br>'
+      + '· El capitán la crea y pone campo, contexto y los jugadores de cada grupo; lo puede cambiar en cualquier momento. Puede apuntar en todos.<br>'
       + '· Cada grupo tiene su número de 4 cifras. El marcador lo pone y apunta solo a los suyos; a los demás los ve hoyo a hoyo.<br>'
       + '· Para mirar no hace falta número.<br>'
       + '· Sin cobertura se puede seguir apuntando: se sube solo al recuperarla.<br>'
@@ -10999,7 +10999,6 @@ const TJ_FB_CONFIG = {
 };
 const TJ_FB_SDK    = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const TJ_GRUPOS    = 4;   // grupos como máximo en una partida online
-const TJ_POR_GRUPO = 4;   // reparto de salida: los primeros 4 al grupo 1, los siguientes al 2…
 const TJ_DIAS_VIVA = 3;   // días que una partida sigue abierta desde su fecha
 const TJ_DIAS_PAPELERA = 3; // días que una partida borrada se puede recuperar
 let _tjFbPromesa = null;
@@ -11175,7 +11174,10 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-est.on{color:#0f766e}
 #tab-tarjeta .tj-est.off{color:#c2410c}
 #tab-tarjeta .tj-tit{font-size:17px;font-weight:700;color:#1e2438}
-#tab-tarjeta .tj-gbox{background:#f7f8fa;border-radius:14px;padding:12px;margin-top:10px}
+#tab-tarjeta .tj-gs{display:flex;gap:6px}
+#tab-tarjeta .tj-gb{flex:1;border:0;border-radius:12px;background:#eef0f4;color:#5b6578;font-family:inherit;font-size:13px;font-weight:700;padding:9px 2px;cursor:pointer}
+#tab-tarjeta .tj-gb small{display:block;font-size:12px;font-weight:500;margin-top:1px}
+#tab-tarjeta .tj-gb.on{background:#0d9488;color:#fff}
 #tab-tarjeta .tj-num{display:flex;align-items:center;gap:12px;background:#e6f4ef;border-radius:12px;padding:8px 14px;margin-top:6px;font-size:14px;font-weight:700;color:#1e2438}
 #tab-tarjeta .tj-num b{font-size:22px;letter-spacing:.06em;color:#0f766e}
 #tab-tarjeta .tj-num small{display:block;font-size:12px;font-weight:500;color:#5b6578}
@@ -11208,6 +11210,8 @@ function renderTarjeta(el){
       </select>
     </div>
   </div>
+
+  <div class="tj-card" id="tjEd" hidden></div>
 
   <div class="tj-card" id="tjJug">
     <div class="tj-lbl">JUGADORES</div>
@@ -11375,8 +11379,8 @@ function renderTarjeta(el){
   // ── Partida online ──────────────────────────────────────────────────────
   // Datos en Firebase: partidas/{id} (campo, contexto, jugadores y grupo),
   // golpes/{id}/{jugador}/h{hoyo} = {v: golpes, g: GIR}. Cada hoyo se sube suelto.
-  let creando=0;                    // 0 = no · 1 = campo, contexto y jugadores · 2 = grupos
-  let grupoDe={}, nGrupos=2;        // apodo -> 'g1', 'g2'…, mientras se crea la partida
+  let creando=false;                // pidiendo la clave de capitán para crear
+  let editando=false, grupoAct='g1'; // el capitán está poniendo campo, contexto y grupos
   let lista={}, conectado=false, estadoFb='cargando';
   let remoto={};                    // último golpes/{id} recibido
   let base=null;                    // tarjeta normal guardada mientras se está en una online
@@ -11391,7 +11395,11 @@ function renderTarjeta(el){
     .sort((a,b)=>p.jugadores[a].o-p.jugadores[b].o);
   const esCapi = () => !!tjLS.get('capi');
   // Las partidas de la primera versión (grupo numérico) ya no valen.
-  const valida = p => !!p && !!p.jugadores && Object.values(p.jugadores).every(x=>typeof x.g==='string');
+  const valida = p => !!p && !!p.fecha && Object.values(p.jugadores||{}).every(x=>typeof x.g==='string');
+  const completa = p => !!p.campo && !!p.ctx && Object.keys(p.jugadores).length>0;
+  const nombreDe = p => p.campo ? esc(p.campo)+' · '+esc(p.recorrido) : 'Partida nueva';
+  // Una partida recién creada no tiene aún jugadores y Firebase no guarda listas vacías.
+  const conJug = l => { Object.values(l).forEach(p=>{ if(p && !p.jugadores) p.jugadores={}; }); return l; };
   const denegado = e => /permission/i.test((e&&(e.code||e.message))||'');
   const errorTxt = e => /auth\/(configuration-not-found|operation-not-allowed|admin-restricted-operation)/.test((e&&e.code)||'')
     ? 'Falta activar el acceso anónimo en Firebase.' : 'No se ha podido conectar. Prueba otra vez.';
@@ -11457,10 +11465,11 @@ function renderTarjeta(el){
 
   function abre(id, grupo){
     if(onl) cierra();
-    base={sel:[...sel], act, G:{...G}, GIR:{...GIR}};
-    creando=0;
+    base={sel:[...sel], act, G:{...G}, GIR:{...GIR}, cab:['#tjFecha','#tjCampo','#tjCtx'].map(q=>$(q).value)};
+    creando=false;
     out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
     onl={id, p:lista[id], grupo:esCapi()?'todos':grupo}; remoto={}; act=null; codigos=null; aviso=''; borrarArmado=false;
+    editando=onl.grupo==='todos' && !completa(onl.p); grupoAct='g1';
     const ref=firebase.database().ref('golpes/'+id);
     const f=ref.on('value', s=>{ remoto=s.val()||{}; vuelca(); });
     soltar=[()=>ref.off('value',f)];
@@ -11473,7 +11482,8 @@ function renderTarjeta(el){
   function cierra(){
     soltar.forEach(f=>f()); soltar=[];
     onl=null; guardaSesion();
-    if(base){ sel=base.sel; act=base.act; Object.assign(G,base.G); Object.assign(GIR,base.GIR); base=null; }
+    editando=false;
+    if(base){ ['#tjFecha','#tjCampo','#tjCtx'].forEach((q,i)=>{ $(q).value=base.cab[i]; }); sel=base.sel; act=base.act; Object.assign(G,base.G); Object.assign(GIR,base.GIR); base=null; }
     out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
     pinta(); pintaLive();
   }
@@ -11496,32 +11506,17 @@ function renderTarjeta(el){
     .catch(e=>{ ocupado=false; aviso=denegado(e)?'Ese número no es de ningún grupo de esta partida.':errorTxt(e); pintaLive(c); });
   }
 
-  // Paso 1 → 2: comprueba los datos y propone un reparto de 4 en 4.
-  function aGrupos(){
-    aviso = !$('#tjFecha').value ? 'Pon la fecha.' : caducaDe($('#tjFecha').value)<=Date.now() ? 'Esa fecha ya ha pasado.'
-      : !$('#tjCampo').value ? 'Elige el campo.' : !$('#tjCtx').value ? 'Elige el contexto.' : !sel.length ? 'Elige los jugadores.' : '';
-    if(!aviso){
-      nGrupos=Math.min(TJ_GRUPOS, Math.max(2, Math.ceil(sel.length/TJ_POR_GRUPO)));
-      grupoDe={}; sel.forEach((j,i)=>{ grupoDe[j]='g'+Math.min(nGrupos, 1+Math.floor(i/TJ_POR_GRUPO)); });
-      creando=2;
-    }
-    pintaLive();
-  }
-
+  // Crear: la partida existe desde el primer toque; campo, contexto y grupos se ponen dentro.
   function creaPartida(){
-    const cv=$('#tjCampo').value, ctx=$('#tjCtx').value, fecha=$('#tjFecha').value;
-    const di=t=>{ if($('#tjCrearMsg')) $('#tjCrearMsg').textContent=t; };
-    const capi=esCapi(), clave=capi ? '' : $('#tjClave').value.trim().toUpperCase();
-    if(!capi && !clave) return di('Pon la clave de capitán.');
-    // Los grupos vacíos no cuentan: se renumeran seguidos.
-    const usados=[...new Set(sel.map(j=>grupoDe[j]))].sort(), jugadores={}, cods={};
-    sel.forEach((j,i)=>{ jugadores[j]={g:'g'+(usados.indexOf(grupoDe[j])+1), o:i}; });
-    usados.forEach((_,i)=>{
+    const capi=esCapi(), clave=capi ? '' : ($('#tjClave') ? $('#tjClave').value.trim().toUpperCase() : '');
+    if(!capi && !clave){ aviso=creando?'Pon la clave de capitán.':''; creando=true; pintaLive(); return; }
+    if(ocupado) return;
+    const cods={};
+    for(let i=1;i<=TJ_GRUPOS;i++){
       let c; do{ c=String(1000+Math.floor(Math.random()*9000)); }while(Object.values(cods).includes(c));
-      cods['g'+(i+1)]=c;
-    });
-    const [campo,recorrido]=cv.split('|');
-    $('#tjCrearOk').disabled=true; di('Creando…');
+      cods['g'+i]=c;
+    }
+    ocupado=true; aviso='Creando…'; pintaLive();
     let paso='clave';
     tjUid().then(uid=>{
       const db=firebase.database();
@@ -11529,44 +11524,49 @@ function renderTarjeta(el){
         .then(()=>{
           paso='crear';
           const id=db.ref('partidas').push().key;
-          const datos={fecha,campo,recorrido,ctx,caduca:caducaDe(fecha),jugadores};
-          return db.ref().update({['partidas/'+id]:datos, ['claves/'+id]:cods}).then(()=>{ lista[id]=datos; abre(id,null); });
+          const datos={fecha:isoHoy,campo:'',recorrido:'',ctx:'',caduca:caducaDe(isoHoy)};
+          return db.ref().update({['partidas/'+id]:datos, ['claves/'+id]:cods})
+            .then(()=>{ ocupado=false; lista[id]={...datos,jugadores:{}}; abre(id,null); });
         });
     }).catch(e=>{
-      if($('#tjCrearOk')) $('#tjCrearOk').disabled=false;
-      di(denegado(e) ? (paso==='clave'?'Clave de capitán incorrecta.':'Firebase no ha dejado crearla.') : errorTxt(e));
+      ocupado=false;
+      aviso=denegado(e) ? (paso==='clave'?'Clave de capitán incorrecta.':'Firebase no ha dejado crearla.') : errorTxt(e);
+      pintaLive();
     });
   }
 
-  function pintaCrear(box){
-    if(creando===1){
-      box.innerHTML='<div class="tj-tit">Crear partida online</div>'
-        +'<div class="tj-est" style="margin-top:4px">1 de 2 · Elige campo, contexto y todos los jugadores.</div>'
-        +'<div class="tj-fila"><button type="button" class="tj-btn osc" id="tjPaso2">Siguiente: grupos</button>'
-        +'<button type="button" class="tj-btn" id="tjCrearNo">Cancelar</button></div>'
-        +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'');
-      $('#tjPaso2').addEventListener('click',aGrupos);
-      $('#tjCrearNo').addEventListener('click',()=>{ creando=0; aviso=''; pintaLive(); });
-      return;
-    }
-    const clave=$('#tjClave') ? $('#tjClave').value : '';
-    box.innerHTML='<div class="tj-tit">Crear partida online</div>'
-      +'<div class="tj-est" style="margin-top:4px">2 de 2 · Toca un nombre para pasarlo al otro grupo.</div>'
-      +Array.from({length:nGrupos},(_,i)=>'<div class="tj-gbox"><div class="tj-lbl" style="margin-bottom:8px">GRUPO '+(i+1)+'</div><div class="tj-chips">'
-        +(sel.filter(j=>grupoDe[j]==='g'+(i+1)).map(j=>'<button type="button" class="tj-chip on" data-j="'+esc(j)+'">'+esc(j)+'</button>').join('') || '<span class="tj-est">Vacío</span>')
-        +'</div></div>').join('')
-      +(nGrupos<TJ_GRUPOS?'<div class="tj-fila"><button type="button" class="tj-btn" id="tjMasG">+ Grupo</button></div>':'')
-      +'<div class="tj-fila">'
-      +(esCapi()?'':'<input class="tj-in" id="tjClave" placeholder="Clave capitán" autocomplete="off" autocapitalize="characters" value="'+esc(clave)+'">')
-      +'<button type="button" class="tj-btn osc" id="tjCrearOk">Crear</button>'
-      +'<button type="button" class="tj-btn" id="tjAtras">Atrás</button></div>'
-      +'<div class="tj-msg" id="tjCrearMsg" style="text-align:left"></div>';
-    box.querySelectorAll('.tj-gbox .tj-chip').forEach(b=>b.addEventListener('click',()=>{
-      const j=b.dataset.j; grupoDe[j]='g'+(+grupoDe[j].slice(1)%nGrupos+1); pintaLive();
+  // Cada cambio del capitán se guarda al momento; los demás lo ven en directo.
+  const guardaP = c => { const u={}; Object.keys(c).forEach(k=>{ u['partidas/'+onl.id+'/'+k]=c[k]; }); capiEscribe(u,'Solo puede cambiarla el capitán.'); };
+  $('#tjFecha').addEventListener('change',()=>{
+    if(!editando) return;
+    const f=$('#tjFecha').value;
+    if(!f || caducaDe(f)<=Date.now()){ aviso='Esa fecha no vale.'; pintaLive(); return; }
+    aviso=''; guardaP({fecha:f, caduca:caducaDe(f)});
+  });
+  $('#tjCampo').addEventListener('change',()=>{ if(editando){ aviso=''; const [c,rec]=($('#tjCampo').value||'|').split('|'); guardaP({campo:c, recorrido:rec}); } });
+  $('#tjCtx').addEventListener('change',()=>{ if(editando){ aviso=''; guardaP({ctx:$('#tjCtx').value}); } });
+
+  // Editor de grupos: con un grupo marcado salen los suyos y los que aún no están en ninguno.
+  function pintaEd(){
+    const p=onl.p, pon=(q,v)=>{ if($(q).value!==v) $(q).value=v; };
+    pon('#tjFecha',p.fecha); pon('#tjCampo',p.campo?p.campo+'|'+p.recorrido:''); pon('#tjCtx',p.ctx);
+    const visibles=JUGS.filter(j=>!p.jugadores[j] || p.jugadores[j].g===grupoAct);
+    $('#tjEd').innerHTML='<div class="tj-gs">'+Array.from({length:TJ_GRUPOS},(_,i)=>{ const g='g'+(i+1), n=delGrupo(p,g).length;
+        return '<button type="button" class="tj-gb'+(g===grupoAct?' on':'')+'" data-g="'+g+'">Grupo '+(i+1)+'<small>'+(n||'—')+'</small></button>'; }).join('')+'</div>'
+      +'<div class="tj-est" style="margin:12px 0 8px">Toca a los del Grupo '+grupoAct.slice(1)+':</div>'
+      +'<div class="tj-chips">'+(visibles.map(j=>'<button type="button" class="tj-chip'+(p.jugadores[j]?' on':'')+'" data-j="'+esc(j)+'">'+esc(j)+'</button>').join('')||'<span class="tj-est">Ya están todos en algún grupo.</span>')+'</div>'
+      +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'')
+      +'<div class="tj-fila"><button type="button" class="tj-btn osc" id="tjListo">Listo</button></div>';
+    $('#tjEd').querySelectorAll('.tj-gb').forEach(b=>b.addEventListener('click',()=>{ grupoAct=b.dataset.g; aviso=''; pintaLive(); }));
+    $('#tjEd').querySelectorAll('.tj-chip').forEach(b=>b.addEventListener('click',()=>{
+      const j=b.dataset.j; aviso='';
+      guardaP({['jugadores/'+j]: p.jugadores[j] ? null : {g:grupoAct, o:1+Math.max(-1,...Object.values(p.jugadores).map(x=>x.o))}});
     }));
-    if($('#tjMasG')) $('#tjMasG').addEventListener('click',()=>{ nGrupos++; pintaLive(); });
-    $('#tjCrearOk').addEventListener('click',creaPartida);
-    $('#tjAtras').addEventListener('click',()=>{ creando=1; aviso=''; pintaLive(); });
+    $('#tjListo').addEventListener('click',()=>{
+      aviso=!p.campo?'Elige el campo.':!p.ctx?'Elige el contexto.':!Object.keys(p.jugadores).length?'Elige los jugadores.':'';
+      if(!aviso) editando=false;
+      vuelca();
+    });
   }
 
   function clasifHTML(){
@@ -11587,31 +11587,29 @@ function renderTarjeta(el){
     const previo=$('#tjCod'), foco=!!previo && document.activeElement===previo;
     if(cod===undefined && previo) cod=previo.value;
     const mirando=!!onl && onl.grupo===null;
-    $('#tjHead').hidden=$('#tjJug').hidden=!!onl || creando===2;
-    $('#tjHoles').hidden=creando>0;
-    $('#tjPad').hidden=out.hidden=btnCopy.hidden=mirando || creando>0;
+    $('#tjHead').hidden=!!onl && !editando;
+    $('#tjJug').hidden=!!onl;
+    $('#tjEd').hidden=!editando;
+    $('#tjHoles').hidden=editando;
+    $('#tjPad').hidden=out.hidden=btnCopy.hidden=mirando || editando;
     $('#tjNew').hidden=!!onl;
-    $('#tjClas').hidden=!onl;
+    $('#tjClas').hidden=!onl || editando;
     $('#tjClas').style.order=$('#tjLive').style.order=mirando ? -1 : '';   // mirando: la clasificación va antes que la rejilla
-    if(creando){
-      // Si llega algo de Firebase mientras se escribe la clave, no se repinta encima.
-      if($('#tjClave') && document.activeElement===$('#tjClave')) return;
-      if($('#tjCrearOk') && $('#tjCrearOk').disabled) return;
-      pintaCrear(box); return;
-    }
     if(!onl){
+      const claveIn=$('#tjClave'), clave=claveIn?claveIn.value:'', enClave=!!claveIn && document.activeElement===claveIn;
       const ahora=Date.now(), todas=Object.keys(lista).filter(id=>valida(lista[id]))
         .sort((a,b)=>lista[b].fecha.localeCompare(lista[a].fecha) || b.localeCompare(a));
       const ids=todas.filter(id=>!lista[id].borrada && lista[id].caduca>ahora);
       const pap=esCapi() ? todas.filter(id=>lista[id].borrada && lista[id].borrada+TJ_DIAS_PAPELERA*86400000>ahora) : [];
       const ficha=id=>{ const p=lista[id], c=CTX_INFO[p.ctx];
-        return esc(p.campo)+' · '+esc(p.recorrido)+'<small>'+fechaCorta(p.fecha)+' · '+(c?c.label:esc(p.ctx))+' · '+Object.keys(p.jugadores).map(esc).join(', ')+'</small>'; };
+        return nombreDe(p)+'<small>'+[fechaCorta(p.fecha), c?c.label:'', Object.keys(p.jugadores).map(esc).join(', ')||'Preparándose'].filter(Boolean).join(' · ')+'</small>'; };
       box.innerHTML='<div class="tj-lbl" style="margin-bottom:0">PARTIDAS ONLINE</div>'
         +(estadoFb==='error' ? '<div class="tj-fila"><span class="tj-est off">Sin conexión con las partidas online.</span><button type="button" class="tj-btn" id="tjRe">Reintentar</button></div>'
           : estadoFb==='cargando' ? '<div class="tj-est" style="margin-top:8px">Conectando…</div>'
           : (ids.length ? '<div class="tj-est" style="margin-top:6px">Toca la partida para entrar.</div>'+ids.map(id=>'<button type="button" class="tj-part" data-id="'+esc(id)+'">'+ficha(id)+'</button>').join('')
               : '<div class="tj-est" style="margin-top:8px">Ahora mismo no hay ninguna.</div>')
-            +'<div class="tj-fila"><button type="button" class="tj-btn osc" id="tjCrearIni">Crear partida online</button></div>')
+            +'<div class="tj-fila">'+(creando?'<input class="tj-in" id="tjClave" placeholder="Clave capitán" autocomplete="off" autocapitalize="characters" value="'+esc(clave)+'">':'')
+            +'<button type="button" class="tj-btn osc" id="tjCrearIni"'+(ocupado?' disabled':'')+'>Crear partida</button></div>')
         +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'')
         +(pap.length?'<div class="tj-lbl" style="margin:16px 0 0">PARTIDAS BORRADAS</div>'+pap.map(id=>'<div class="tj-part" style="cursor:default;opacity:.8">'+ficha(id)
             +'<button type="button" class="tj-btn tj-rec" data-id="'+esc(id)+'" style="background:#fff;margin-top:8px">Recuperar</button></div>').join(''):'');
@@ -11621,13 +11619,14 @@ function renderTarjeta(el){
         // Al recuperarla queda abierta al menos un día más.
         capiEscribe({['partidas/'+id+'/borrada']:null, ['partidas/'+id+'/caduca']:Math.max(lista[id].caduca, Date.now()+86400000)},'Solo puede recuperarla el capitán.');
       }));
-      if($('#tjCrearIni')) $('#tjCrearIni').addEventListener('click',()=>{ creando=1; aviso=''; pintaLive(); });
+      if($('#tjCrearIni')) $('#tjCrearIni').addEventListener('click',creaPartida);
+      if(enClave && $('#tjClave')){ const i=$('#tjClave'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
       if($('#tjRe')) $('#tjRe').addEventListener('click',arrancaOnline);
       return;
     }
     const p=onl.p, c=CTX_INFO[p.ctx], n=pendDe(onl.id);
-    let h='<div class="tj-tit">'+esc(p.campo)+' · '+esc(p.recorrido)+'</div>'
-      +'<div class="tj-est">'+fechaCorta(p.fecha)+' · '+(c?c.label:esc(p.ctx))+'</div>'
+    let h='<div class="tj-tit">'+nombreDe(p)+'</div>'
+      +'<div class="tj-est">'+fechaCorta(p.fecha)+(c?' · '+c.label:'')+'</div>'
       +'<div class="tj-est '+(conectado?'on':'off')+'" style="margin-top:4px">'
       +(conectado?'● En directo':'● Sin conexión')+(n?' · '+n+(n===1?' hoyo':' hoyos')+' por subir':'')+'</div>';
     if(mirando){
@@ -11635,12 +11634,13 @@ function renderTarjeta(el){
         +'<input class="tj-in" id="tjCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Tu número" value="'+esc(cod||'')+'">'
         +'<button type="button" class="tj-btn osc" id="tjEntra"'+(ocupado?' disabled':'')+'>Apuntar</button></div>';
     }
-    if(onl.grupo==='todos' && codigos){
+    if(onl.grupo==='todos' && codigos && !editando){
       h+='<div class="tj-lbl" style="margin:14px 0 4px">NÚMERO PARA CADA MARCADOR</div>'
         +gruposDe(p).map(g=>'<div class="tj-num"><b>'+esc(codigos[g]||'—')+'</b><span>Grupo '+g.slice(1)+'<small>'+delGrupo(p,g).map(esc).join(', ')+'</small></span></div>').join('');
     }
-    h+=aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'';
+    h+=aviso && !editando?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'';
     h+='<div class="tj-fila"><button type="button" class="tj-btn" id="tjSalir">← Volver</button>'
+      +(onl.grupo==='todos' && !editando?'<button type="button" class="tj-btn" id="tjEdita">Cambiar jugadores o grupos</button>':'')
       +(onl.grupo==='todos'?'<button type="button" class="tj-btn rojo" id="tjBorra">'+(borrarArmado?'¿Seguro? Toca otra vez':'Borrar partida')+'</button>':'')+'</div>';
     box.innerHTML=h;
     $('#tjClas').innerHTML='<div class="tj-lbl" style="margin-bottom:0">CLASIFICACIÓN EN DIRECTO</div>'+clasifHTML();
@@ -11649,6 +11649,8 @@ function renderTarjeta(el){
       $('#tjEntra').addEventListener('click',entra);
       $('#tjCod').addEventListener('keydown',e=>{ if(e.key==='Enter') entra(); });
     }
+    if(editando) pintaEd();
+    if($('#tjEdita')) $('#tjEdita').addEventListener('click',()=>{ editando=true; aviso=''; borrarArmado=false; pintaLive(); });
     $('#tjSalir').addEventListener('click',()=>{ aviso=''; cierra(); });
     if($('#tjBorra')) $('#tjBorra').addEventListener('click',()=>{
       if(!borrarArmado){ borrarArmado=true; pintaLive(); return; }
@@ -11662,9 +11664,9 @@ function renderTarjeta(el){
     tjFirebase().then(db=>{
       db.ref('.info/connected').on('value',s=>{ conectado=!!s.val(); if(conectado && !primera) reenvia(); pintaLive(); });
       db.ref('partidas').on('value',s=>{
-        lista=s.val()||{}; estadoFb='ok';
+        lista=conJug(s.val()||{}); estadoFb='ok';
         if(onl){
-          if(lista[onl.id] && !lista[onl.id].borrada){ onl.p=lista[onl.id]; vuelca(); }
+          if(lista[onl.id] && !lista[onl.id].borrada){ onl.p=lista[onl.id]; if(act && !onl.p.jugadores[act.jug]) act=null; vuelca(); }
           else { aviso='Esa partida se ha borrado.'; cierra(); }
         }
         if(primera){
@@ -11681,7 +11683,7 @@ function renderTarjeta(el){
           }
           // Si este móvil estaba en una partida, vuelve a ella directamente.
           const ses=tjLS.get('sesion');
-          if(ses && !onl && !creando && valida(lista[ses.id]) && !lista[ses.id].borrada && lista[ses.id].caduca>Date.now()){
+          if(ses && !onl && !creando && !ocupado && valida(lista[ses.id]) && !lista[ses.id].borrada && lista[ses.id].caduca>Date.now()){
             if(ses.grupo!==null) tjUid().catch(()=>{});
             abre(ses.id, ses.grupo);
           }
