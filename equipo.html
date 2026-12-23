@@ -11181,11 +11181,6 @@ function renderTarjeta(el){
 #tab-tarjeta .tj-num{display:flex;align-items:center;gap:12px;background:#e6f4ef;border-radius:12px;padding:8px 14px;margin-top:6px;font-size:14px;font-weight:700;color:#1e2438}
 #tab-tarjeta .tj-num b{font-size:22px;letter-spacing:.06em;color:#0f766e}
 #tab-tarjeta .tj-num small{display:block;font-size:12px;font-weight:500;color:#5b6578}
-#tab-tarjeta .tj-lead{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;color:#1e2438}
-#tab-tarjeta .tj-lead th{font-size:10px;letter-spacing:.08em;color:#8a93a5;font-weight:700;padding:4px;text-align:center}
-#tab-tarjeta .tj-lead td{padding:8px 4px;border-top:1px solid #eef0f4;text-align:center;font-variant-numeric:tabular-nums}
-#tab-tarjeta .tj-lead th:nth-child(2),#tab-tarjeta .tj-lead td:nth-child(2){text-align:left;font-weight:700}
-#tab-tarjeta .tj-lead td.d{font-weight:700;color:#0f766e}
 #tab-tarjeta .tj-cel:focus-visible,#tab-tarjeta button:focus-visible{outline:2px solid #1e2438;outline-offset:2px}
 </style>
 
@@ -11224,8 +11219,6 @@ function renderTarjeta(el){
     <div class="tj-lbl">HOLES 1–18</div>
     <div class="tj-scroll"><table class="tj-grid" id="tjG"></table></div>
   </div>
-
-  <div class="tj-card" id="tjClas" hidden></div>
 
   <div class="tj-pad" id="tjPad">
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
@@ -11569,14 +11562,6 @@ function renderTarjeta(el){
     });
   }
 
-  function clasifHTML(){
-    const F=sel.map(j=>({j, d:delta(j), t:suma(j), n:G[j].filter(v=>v!==null).length}))
-      .sort((a,b)=>(a.d===null)-(b.d===null) || a.d-b.d || b.n-a.n);
-    return '<table class="tj-lead"><tr><th></th><th>JUGADOR</th><th>+/−</th><th>GOLPES</th><th>HOYOS</th></tr>'
-      +F.map(x=>'<tr><td>'+(x.d===null?'':1+F.filter(y=>y.d!==null && y.d<x.d).length)+'</td><td>'+esc(x.j)+'</td><td class="d">'
-        +fmtDelta(x.d)+'</td><td>'+(x.t===null?'—':x.t)+'</td><td>'+x.n+'/'+N_HOYOS+'</td></tr>').join('')+'</table>';
-  }
-
   // Borrar no borra: marca la partida. Deja de verse y el capitán la puede recuperar.
   const capiEscribe = (cambios, mal) => tjUid().then(()=>firebase.database().ref().update(cambios))
     .catch(e=>{ borrarArmado=false; aviso=denegado(e)?mal:errorTxt(e); pintaLive(); });
@@ -11593,8 +11578,6 @@ function renderTarjeta(el){
     $('#tjHoles').hidden=editando;
     $('#tjPad').hidden=out.hidden=btnCopy.hidden=mirando || editando;
     $('#tjNew').hidden=!!onl;
-    $('#tjClas').hidden=!onl || editando;
-    $('#tjClas').style.order=$('#tjLive').style.order=mirando ? -1 : '';   // mirando: la clasificación va antes que la rejilla
     if(!onl){
       const claveIn=$('#tjClave'), clave=claveIn?claveIn.value:'', enClave=!!claveIn && document.activeElement===claveIn;
       const ahora=Date.now(), todas=Object.keys(lista).filter(id=>valida(lista[id]))
@@ -11643,7 +11626,6 @@ function renderTarjeta(el){
       +(onl.grupo==='todos' && !editando?'<button type="button" class="tj-btn" id="tjEdita">Cambiar jugadores o grupos</button>':'')
       +(onl.grupo==='todos'?'<button type="button" class="tj-btn rojo" id="tjBorra">'+(borrarArmado?'¿Seguro? Toca otra vez':'Borrar partida')+'</button>':'')+'</div>';
     box.innerHTML=h;
-    $('#tjClas').innerHTML='<div class="tj-lbl" style="margin-bottom:0">CLASIFICACIÓN EN DIRECTO</div>'+clasifHTML();
     if(mirando){
       if(foco){ const i=$('#tjCod'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
       $('#tjEntra').addEventListener('click',entra);
