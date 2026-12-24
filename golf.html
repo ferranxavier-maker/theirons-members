@@ -777,6 +777,53 @@ function renderCampos(el){
   el.innerHTML = h;
 }
 
+// ── Partida online (24/12/2026), la misma que la de pitch & putt ─────────────────────────────────────────
+// Firebase Realtime Database del club. Solo se carga al abrir la pestaña ➕.
+// Esta configuración es pública por diseño: lo que protege los datos son las
+// reglas de seguridad de la base de datos, no estas claves.
+const TJ_FB_CONFIG = {
+  apiKey: "AIzaSyAexOiG-Gn72YHX7HD1xt4eWKZEbOU7-NY",
+  authDomain: "the-irons-82922.firebaseapp.com",
+  databaseURL: "https://the-irons-82922-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "the-irons-82922",
+  storageBucket: "the-irons-82922.firebasestorage.app",
+  messagingSenderId: "178533860722",
+  appId: "1:178533860722:web:845b69d188abf3dbbcc9eb"
+};
+const TJ_FB_SDK    = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const TJ_CTX_GOLF  = 'golf'; // marca de las partidas de golf: comparten base de datos con las de pitch & putt
+const TJ_GRUPOS    = 4;   // grupos como máximo en una partida online
+const TJ_DIAS_VIVA = 3;   // días que una partida sigue abierta desde su fecha
+const TJ_MS_AVISO  = 500; // el aviso de borrar no hace caso a los toques durante este tiempo
+const TJ_DIAS_PAPELERA = 3; // días que una partida borrada se puede recuperar
+let _tjFbPromesa = null;
+function tjFirebase(){
+  if(_tjFbPromesa) return _tjFbPromesa;
+  const carga = f => new Promise((ok,ko)=>{
+    const s=document.createElement('script');
+    s.src=TJ_FB_SDK+f; s.onload=ok; s.onerror=()=>{ s.remove(); ko(new Error('sin conexión')); };
+    document.head.appendChild(s);
+  });
+  _tjFbPromesa = carga('firebase-app-compat.js')
+    .then(()=>Promise.all([carga('firebase-auth-compat.js'), carga('firebase-database-compat.js')]))
+    .then(()=>{ if(!firebase.apps.length) firebase.initializeApp(TJ_FB_CONFIG); return firebase.database(); })
+    .catch(e=>{ _tjFbPromesa=null; throw e; });
+  return _tjFbPromesa;
+}
+// Identidad anónima del móvil: solo hace falta para crear o apuntar, no para mirar.
+let _tjUidPromesa = null;
+function tjUid(){
+  if(!_tjUidPromesa) _tjUidPromesa = tjFirebase()
+    .then(()=>firebase.auth().signInAnonymously()).then(c=>c.user.uid)
+    .catch(e=>{ _tjUidPromesa=null; throw e; });
+  return _tjUidPromesa;
+}
+// Memoria del móvil (partida abierta, hoyos sin subir). Si falla, se sigue sin ella.
+const tjLS = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('tj_'+k)); }catch(e){ return null; } },
+  set(k,v){ try{ v===null ? localStorage.removeItem('tj_'+k) : localStorage.setItem('tj_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
 function renderTarjeta(el){
   // Misma tarjeta que la app de pitch & putt, adaptada a golf: par por hoyo,
   // campo + barras en vez de campo + contexto, tope de juego par + 3.
@@ -794,7 +841,13 @@ function renderTarjeta(el){
   const GIR = {};   // 19/12/2026: apodo -> array de N_HOYOS (true = green en regulación)
   JUGS.forEach(j=>{ G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false); });
 
-  const campo = () => campoPorId(el.querySelector('#tjCampo').value) || GOLF_CAMPOS[0];
+  // Partida online abierta (null = tarjeta normal, solo en este móvil).
+  let onl = null;             // {id, p: datos de la partida, grupo: el que apunta este móvil 'todos' = capitán, null = mirando)}
+  const mio  = jug => !onl || (!!onl.p && (onl.grupo==='todos' || onl.p.jugadores[jug].g===onl.grupo));
+  const mios = () => sel.filter(mio);
+  // Con ↓ y Sig → se recorre solo el grupo de la casilla activa (el capitán apunta en todos).
+  const turno = () => mios().filter(j=>!onl || !act || onl.p.jugadores[j].g===onl.p.jugadores[act.jug].g);
+  const campo = () => campoPorId(onl ? onl.p.campo : el.querySelector('#tjCampo').value) || GOLF_CAMPOS[0];
   const parH = h => campo().hoyos[h].par;
   const topeH = h => parH(h) + WHS.TOPE_JUEGO;
   const suma = jug => { let s=0,n=0; G[jug].forEach(v=>{ if(v!==null){s+=v;n++;} }); return n? s : null; };
@@ -883,17 +936,48 @@ function renderTarjeta(el){
   font-size:14px;font-weight:700;background:#e6f4ef;color:#0f766e;cursor:pointer}
 #tab-tarjeta .tj-copy:disabled{background:#eef0f4;color:#a8b0bf;cursor:default}
 #tab-tarjeta .tj-copy.done{background:#0d9488;color:#fff}
+#tab-tarjeta [hidden]{display:none!important}
+#tab-tarjeta .tj-cel.ajena{opacity:.6;cursor:default}
+#tab-tarjeta .tj-grid td.tj-gr{position:sticky;left:0;font-size:10px;letter-spacing:.12em;font-weight:700;color:#8a93a5;text-align:left;padding:4px 2px 0;white-space:nowrap}
+#tab-tarjeta .tj-btn{height:42px;padding:0 16px;border:0;border-radius:12px;background:#eef0f4;color:#1e2438;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#tab-tarjeta .tj-btn.osc{background:#1e2438;color:#fff}
+#tab-tarjeta .tj-btn.rojo{color:#b91c1c}
+#tab-tarjeta .tj-btn:disabled{opacity:.5}
+#tab-tarjeta .tj-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#tab-tarjeta .tj-in{height:42px;border:0;border-radius:12px;background:#eef0f4;font-family:inherit;font-size:16px;
+  font-weight:600;color:#1e2438;padding:0 12px;width:150px;box-sizing:border-box}
+#tab-tarjeta .tj-part{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:#eef0f4;color:#1e2438;
+  font-family:inherit;font-size:14px;font-weight:700;padding:11px 14px;margin-top:8px;cursor:pointer}
+#tab-tarjeta .tj-part small{display:block;font-size:12px;font-weight:500;color:#5b6578;margin-top:2px}
+#tab-tarjeta .tj-est{font-size:12px;font-weight:600;color:#8a93a5}
+#tab-tarjeta .tj-est.on{color:#0f766e}
+#tab-tarjeta .tj-est.off{color:#c2410c}
+#tab-tarjeta .tj-tit{font-size:17px;font-weight:700;color:#1e2438}
+#tab-tarjeta .tj-pop{position:fixed;inset:0;z-index:9999;background:rgba(16,24,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#tab-tarjeta .tj-pop>div{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:340px;text-align:center;box-sizing:border-box}
+#tab-tarjeta .tj-pop .tj-btn{flex:1;height:48px}
+#tab-tarjeta .tj-gs{display:flex;gap:6px}
+#tab-tarjeta .tj-gb{flex:1;border:0;border-radius:12px;background:#eef0f4;color:#5b6578;font-family:inherit;font-size:13px;font-weight:700;padding:9px 2px;cursor:pointer}
+#tab-tarjeta .tj-gb small{display:block;font-size:12px;font-weight:500;margin-top:1px}
+#tab-tarjeta .tj-gb.on{background:#0d9488;color:#fff}
+#tab-tarjeta .tj-num{display:flex;align-items:center;gap:12px;background:#e6f4ef;border-radius:12px;padding:8px 14px;margin-top:6px;font-size:14px;font-weight:700;color:#1e2438}
+#tab-tarjeta .tj-num b{font-size:22px;letter-spacing:.06em;color:#0f766e}
+#tab-tarjeta .tj-num small{display:block;font-size:12px;font-weight:500;color:#5b6578}
 #tab-tarjeta .tj-cel:focus-visible,#tab-tarjeta button:focus-visible{outline:2px solid #1e2438;outline-offset:2px}
 </style>
 
 <div class="tj-wrap">
 
-  <div class="tj-card tj-head">
+  <div class="tj-card" id="tjLive"></div>
+
+  <div class="tj-card tj-head" id="tjHead">
     ${logo?'<img class="tj-logo" src="'+logo+'" alt="THE IRONS GOLF CLUB">':'<div class="tj-logo"></div>'}
     <div class="tj-fields">
       <input id="tjFecha" type="date" value="${isoHoy}">
       <select id="tjCampo">
-        ${GOLF_CAMPOS.map(c=>'<option value="'+c.id+'">'+c.nombre+' · par '+parCampo(c)+'</option>').join('')}
+        <option value="" hidden>Campo…</option>
+        ${GOLF_CAMPOS.map((c,i)=>'<option value="'+c.id+'"'+(i===0?' selected':'')+'>'+c.nombre+' · par '+parCampo(c)+'</option>').join('')}
       </select>
       <select id="tjBarras">
         ${BARRAS.map(b=>'<option value="'+b+'"'+(b===BARRAS_DEFECTO?' selected':'')+'>'+BARRAS_NOMBRE[b]+'</option>').join('')}
@@ -901,19 +985,21 @@ function renderTarjeta(el){
     </div>
   </div>
 
-  <div class="tj-card">
+  <div class="tj-card" id="tjEd" hidden></div>
+
+  <div class="tj-card" id="tjJug">
     <div class="tj-lbl">JUGADORES</div>
     <div class="tj-chips" id="tjChips">
       ${JUGS.map(j=>'<button type="button" class="tj-chip" data-j="'+j+'">'+j+'</button>').join('')}
     </div>
   </div>
 
-  <div class="tj-card">
+  <div class="tj-card" id="tjHoles">
     <div class="tj-lbl">HOLES 1–18</div>
     <div class="tj-scroll"><table class="tj-grid" id="tjG"></table></div>
   </div>
 
-  <div class="tj-pad">
+  <div class="tj-pad" id="tjPad">
     <div class="tj-now" id="tjNow">Elige jugadores para empezar</div>
     <div class="tj-step">
       <button type="button" id="tjMenos">−</button>
@@ -970,7 +1056,12 @@ function renderTarjeta(el){
     h+='<tr><td class="tj-corner p">Par</td><td class="tj-par tj-dl"></td>';
     for(let i=0;i<N_HOYOS;i++) h+='<td class="tj-par">'+c.hoyos[i].par+'</td>';
     h+='<td class="tj-par">'+parCampo(c)+'</td></tr>';
+    let gr=null;
     sel.forEach(jug=>{
+      if(onl && onl.p.jugadores[jug].g!==gr){
+        gr=onl.p.jugadores[jug].g;
+        h+='<tr><td class="tj-gr" colspan="3">GRUPO '+gr.slice(1)+(gr===onl.grupo?' · EL TUYO':'')+'</td></tr>';
+      }
       const col = COL[jug] || '#eef0f4';
       h+='<tr><td class="tj-who" style="background:'+col+'">'+jug+'</td><td class="tj-sum tj-dl">'+fmtDelta(delta(jug))+'</td>';
       for(let i=0;i<N_HOYOS;i++){
@@ -979,6 +1070,7 @@ function renderTarjeta(el){
         if(act && act.jug===jug && act.h===i) cls+=' act';
         if(v!==null){ const d=v-c.hoyos[i].par; if(d<=-1)cls+=' bir'; else if(d===1)cls+=' bog'; else if(d>=2)cls+=' dbl'; }
         if(GIR[jug][i]) cls+=' gir';
+        if(!mio(jug)) cls+=' ajena';
         h+='<td><button type="button" class="'+cls+'" data-j="'+jug+'" data-h="'+i+'">'+(v===null?'':String(v))+'</button></td>';
       }
       const tot=suma(jug); h+='<td class="tj-sum">'+(tot===null?'—':tot)+'</td></tr>';   // al final: golpes totales (el delta va al principio)
@@ -988,8 +1080,11 @@ function renderTarjeta(el){
 
   function pinta(){
     $('#tjG').innerHTML=tablaHTML();
-    el.querySelectorAll('.tj-chip').forEach(c=>c.classList.toggle('on', sel.includes(c.dataset.j)));
-    el.querySelectorAll('.tj-cel').forEach(b=>b.addEventListener('click',()=>{ act={jug:b.dataset.j,h:+b.dataset.h}; pinta(); }));
+    el.querySelectorAll('#tjChips .tj-chip').forEach(c=>c.classList.toggle('on', sel.includes(c.dataset.j)));
+    el.querySelectorAll('.tj-cel').forEach(b=>b.addEventListener('click',()=>{
+      if(!mio(b.dataset.j)) return;   // los del otro grupo se ven, no se tocan
+      act={jug:b.dataset.j,h:+b.dataset.h}; pinta();
+    }));
     $('#tjNow').innerHTML = act
       ? '<b>'+act.jug+'</b> · hoyo <b>'+(act.h+1)+'</b> · par <b>'+parH(act.h)+'</b>'
       : (sel.length ? 'Toca una casilla para empezar' : 'Elige jugadores para empezar');
@@ -1001,22 +1096,25 @@ function renderTarjeta(el){
   }
 
   function mover(d){
-    if(!act || !sel.length) return;
-    let idx=sel.indexOf(act.jug), h=act.h+d;
-    if(h>N_HOYOS-1){ h=0; idx=(idx+1)%sel.length; }
-    if(h<0){ h=N_HOYOS-1; idx=(idx-1+sel.length)%sel.length; }
-    act={jug:sel[idx],h}; pinta();
+    const S=turno();
+    if(!act || !S.length) return;
+    let idx=S.indexOf(act.jug), h=act.h+d;
+    if(h>N_HOYOS-1){ h=0; idx=(idx+1)%S.length; }
+    if(h<0){ h=N_HOYOS-1; idx=(idx-1+S.length)%S.length; }
+    act={jug:S[idx],h}; pinta();
   }
   function siguiente(){
-    if(!act || !sel.length) return;
-    if(sel.indexOf(act.jug) === sel.length-1){ act={jug:sel[0], h:(act.h+1)%N_HOYOS}; pinta(); }
+    const S=turno();
+    if(!act || !S.length) return;
+    if(S.indexOf(act.jug) === S.length-1){ act={jug:S[0], h:(act.h+1)%N_HOYOS}; pinta(); }
     else mover(1);
   }
   function bajar(){
-    if(!act || !sel.length) return;
-    let idx=sel.indexOf(act.jug)+1, h=act.h;
-    if(idx>=sel.length){ idx=0; h=(h+1)%N_HOYOS; }
-    act={jug:sel[idx],h}; pinta();
+    const S=turno();
+    if(!act || !S.length) return;
+    let idx=S.indexOf(act.jug)+1, h=act.h;
+    if(idx>=S.length){ idx=0; h=(h+1)%N_HOYOS; }
+    act={jug:S[idx],h}; pinta();
   }
   // Casilla vacía: + → par, − → birdie. Tope de juego: par + 3 (triple bogey).
   function bump(d){
@@ -1026,10 +1124,11 @@ function renderTarjeta(el){
     if(v===null){ G[act.jug][act.h] = d>0 ? p : p-1; }
     else if(d<0 && v<=1){ G[act.jug][act.h]=null; }   // − desde 1: casilla vacía
     else { G[act.jug][act.h]=Math.max(1,Math.min(topeH(act.h),v+d)); }
+    subeHoyo(act.jug, act.h);
     pinta();
   }
 
-  el.querySelectorAll('.tj-chip').forEach(c=>c.addEventListener('click',()=>{
+  el.querySelectorAll('#tjChips .tj-chip').forEach(c=>c.addEventListener('click',()=>{
     const j=c.dataset.j;
     if(sel.includes(j)){
       sel=sel.filter(x=>x!==j);
@@ -1042,8 +1141,322 @@ function renderTarjeta(el){
     pinta();
   }));
 
+  // ── Partida online ──────────────────────────────────────────────────────
+  // Datos en Firebase: partidas/{id} (campo, barras en `recorrido`, ctx 'golf', jugadores y grupo),
+  // golpes/{id}/{jugador}/h{hoyo} = {v: golpes, g: GIR}. Cada hoyo se sube suelto.
+  let creando=false;                // pidiendo la clave de capitán para crear
+  let editando=false, grupoAct='g1'; // el capitán está poniendo campo, barras y grupos
+  let lista={}, conectado=false, estadoFb='cargando';
+  let remoto={};                    // último golpes/{id} recibido
+  let base=null;                    // tarjeta normal guardada mientras se está en una online
+  let soltar=[];                    // escuchas de la partida abierta
+  let aviso='', codigos=null;       // mensaje de la caja online · número de cada grupo (solo capitán)
+  let ocupado=false;
+  const esc = t => String(t).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
+  const fechaCorta = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+  const caducaDe = iso => new Date(iso+'T00:00:00').getTime() + TJ_DIAS_VIVA*86400000;
+  const gruposDe = p => [...new Set(Object.values(p.jugadores).map(x=>x.g))].sort();
+  const delGrupo = (p,g) => Object.keys(p.jugadores).filter(j=>p.jugadores[j].g===g)
+    .sort((a,b)=>p.jugadores[a].o-p.jugadores[b].o);
+  const esCapi = () => !!tjLS.get('capi');
+  const valida = p => !!p && !!p.fecha && Object.values(p.jugadores||{}).every(x=>typeof x.g==='string');
+  const completa = p => !!p.campo && Object.keys(p.jugadores).length>0;
+  const nombreDe = p => p.campo ? esc((campoPorId(p.campo)||{corto:p.campo}).corto)+' · '+esc(BARRAS_NOMBRE[p.recorrido]||p.recorrido) : 'Partida nueva';
+  // Una partida recién creada no tiene aún jugadores y Firebase no guarda listas vacías.
+  const conJug = l => { Object.values(l).forEach(p=>{ if(p && !p.jugadores) p.jugadores={}; }); return l; };
+  const denegado = e => /permission/i.test((e&&(e.code||e.message))||'');
+  const errorTxt = e => /auth\/(configuration-not-found|operation-not-allowed|admin-restricted-operation)/.test((e&&e.code)||'')
+    ? 'Falta activar el acceso anónimo en Firebase.' : 'No se ha podido conectar. Prueba otra vez.';
+
+  // Hoyos apuntados en este móvil que aún no ha confirmado Firebase.
+  const pend = tjLS.get('golf_pend') || {};
+  const pendDe = id => Object.values(pend[id]||{}).reduce((s,x)=>s+Object.keys(x).length,0);
+  function quitaPend(id,jug,k){
+    if(!pend[id] || !pend[id][jug]) return;
+    delete pend[id][jug][k];
+    if(!Object.keys(pend[id][jug]).length) delete pend[id][jug];
+    if(!Object.keys(pend[id]).length) delete pend[id];
+    tjLS.set('golf_pend',pend);
+  }
+  function envia(id,jug,k){
+    const val=pend[id][jug][k], marca=JSON.stringify(val);
+    // Sin identidad todavía (sin cobertura): se queda pendiente y se reenvía al conectar.
+    tjUid().then(()=>firebase.database().ref('golpes/'+id+'/'+jug+'/'+k).set(val)).then(()=>{
+      // Si se ha vuelto a tocar ese hoyo mientras subía, queda pendiente el valor nuevo.
+      if(pend[id] && pend[id][jug] && JSON.stringify(pend[id][jug][k])===marca) quitaPend(id,jug,k);
+      pintaLive();
+    }).catch(e=>{
+      if(!denegado(e)) return;
+      quitaPend(id,jug,k);
+      aviso='Firebase no ha aceptado el hoyo '+k.slice(1)+' de '+jug+'. Vuelve a poner el número de tu grupo.';
+      if(onl && onl.id===id && onl.grupo==='todos'){ tjLS.set('capi',null); codigos=null; }
+      if(onl && onl.id===id){ onl.grupo=null; act=null; guardaSesion(); vuelca(); }
+    });
+  }
+  const reenvia = () => Object.keys(pend).forEach(id=>Object.keys(pend[id]).forEach(j=>Object.keys(pend[id][j]).forEach(k=>envia(id,j,k))));
+  function subeHoyo(jug,h){
+    if(!onl) return;
+    const v=G[jug][h], g=GIR[jug][h], k='h'+(h+1);
+    const val = (v===null && !g) ? null : (v===null ? {g:true} : {v:v,g:g});
+    ((pend[onl.id]=pend[onl.id]||{})[jug]=pend[onl.id][jug]||{})[k]=val;
+    tjLS.set('golf_pend',pend);
+    envia(onl.id,jug,k);
+    pintaLive();
+  }
+
+  // Pasa a la rejilla lo que hay en Firebase, con lo pendiente de este móvil encima.
+  function vuelca(){
+    if(!onl || !onl.p) return;
+    sel=[]; gruposDe(onl.p).forEach(g=>sel.push(...delGrupo(onl.p,g)));
+    sel.forEach(j=>{
+      G[j]=new Array(N_HOYOS).fill(null); GIR[j]=new Array(N_HOYOS).fill(false);
+      const r=remoto[j]||{}, p=(pend[onl.id]||{})[j]||{};
+      for(let i=0;i<N_HOYOS;i++){
+        const k='h'+(i+1), x=(k in p) ? p[k] : r[k];
+        if(x){ if(typeof x.v==='number') G[j][i]=Math.min(x.v,topeH(i)); GIR[j][i]=!!x.g; }
+      }
+    });
+    const S=mios();
+    if(act && !S.includes(act.jug)) act=null;
+    if(!act && S.length){
+      act={jug:S[0], h:0};
+      const T=turno();
+      act.h=Math.max(0, G[S[0]].findIndex((v,i)=>T.some(j=>G[j][i]===null)));   // primer hoyo sin completar
+    }
+    pinta(); pintaLive();
+  }
+  const guardaSesion = () => tjLS.set('golf_sesion', onl ? {id:onl.id, grupo:onl.grupo} : null);
+
+  function abre(id, grupo){
+    if(onl) cierra();
+    base={sel:[...sel], act, G:{...G}, GIR:{...GIR}, cab:['#tjFecha','#tjCampo','#tjBarras'].map(q=>$(q).value)};
+    creando=false;
+    out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
+    onl={id, p:lista[id], grupo:esCapi()?'todos':grupo}; remoto={}; act=null; codigos=null; aviso='';
+    editando=onl.grupo==='todos' && !completa(onl.p); grupoAct='g1';
+    const ref=firebase.database().ref('golpes/'+id);
+    const f=ref.on('value', s=>{ remoto=s.val()||{}; vuelca(); });
+    soltar=[()=>ref.off('value',f)];
+    if(esCapi()){
+      tjUid().then(()=>firebase.database().ref('claves/'+id).once('value'))
+        .then(s=>{ if(onl && onl.id===id){ codigos=s.val(); pintaLive(); } }).catch(()=>{});
+    }
+    guardaSesion(); vuelca();
+  }
+  function cierra(){
+    soltar.forEach(f=>f()); soltar=[];
+    onl=null; guardaSesion();
+    editando=false;
+    if(base){ ['#tjFecha','#tjCampo','#tjBarras'].forEach((q,i)=>{ $(q).value=base.cab[i]; }); sel=base.sel; act=base.act; Object.assign(G,base.G); Object.assign(GIR,base.GIR); base=null; }
+    out.value=''; btnCopy.disabled=true; msg.className='tj-msg'; msg.textContent='';
+    pinta(); pintaLive();
+  }
+
+  // Entrar a apuntar: el número dice el grupo. Lo comprueban las reglas de Firebase,
+  // no la app: se prueba grupo a grupo y solo acepta el que le corresponde.
+  function entra(){
+    const c=$('#tjCod').value.trim(), id=onl.id, gs=gruposDe(onl.p);
+    if(!/^\d{4}$/.test(c)){ aviso='Pon el número de 4 cifras de tu grupo.'; pintaLive(c); return; }
+    ocupado=true; aviso='Entrando…'; pintaLive(c);
+    tjUid().then(uid=>{
+      const ref=firebase.database().ref('accesos/'+id+'/'+uid);
+      const prueba=i=>ref.set({c,g:gs[i]}).then(()=>gs[i]).catch(e=>{
+        if(denegado(e) && i+1<gs.length) return prueba(i+1);
+        throw e;
+      });
+      return prueba(0);
+    }).then(g=>{ ocupado=false; aviso='';
+      if(onl && onl.id===id){ onl.grupo=g; act=null; guardaSesion(); vuelca(); } })
+    .catch(e=>{ ocupado=false; aviso=denegado(e)?'Ese número no es de ningún grupo de esta partida.':errorTxt(e); pintaLive(c); });
+  }
+
+  // Crear: la partida existe desde el primer toque; campo, barras y grupos se ponen dentro.
+  function creaPartida(){
+    const capi=esCapi(), clave=capi ? '' : ($('#tjClave') ? $('#tjClave').value.trim().toUpperCase() : '');
+    if(!capi && !clave){ aviso=creando?'Pon la clave de capitán.':''; creando=true; pintaLive(); return; }
+    if(ocupado) return;
+    const cods={};
+    for(let i=1;i<=TJ_GRUPOS;i++){
+      let c; do{ c=String(1000+Math.floor(Math.random()*9000)); }while(Object.values(cods).includes(c));
+      cods['g'+i]=c;
+    }
+    ocupado=true; aviso='Creando…'; pintaLive();
+    let paso='clave';
+    tjUid().then(uid=>{
+      const db=firebase.database();
+      return (capi ? Promise.resolve() : db.ref('capitanes/'+uid).set(clave).then(()=>tjLS.set('capi',true)))
+        .then(()=>{
+          paso='crear';
+          const id=db.ref('partidas').push().key;
+          const datos={fecha:isoHoy,campo:'',recorrido:BARRAS_DEFECTO,ctx:TJ_CTX_GOLF,caduca:caducaDe(isoHoy)};
+          return db.ref().update({['partidas/'+id]:datos, ['claves/'+id]:cods})
+            .then(()=>{ ocupado=false; lista[id]={...datos,jugadores:{}}; abre(id,null); });
+        });
+    }).catch(e=>{
+      ocupado=false;
+      aviso=denegado(e) ? (paso==='clave'?'Clave de capitán incorrecta.':'Firebase no ha dejado crearla.') : errorTxt(e);
+      pintaLive();
+    });
+  }
+
+  // Cada cambio del capitán se guarda al momento; los demás lo ven en directo.
+  const guardaP = c => { const u={}; Object.keys(c).forEach(k=>{ u['partidas/'+onl.id+'/'+k]=c[k]; }); capiEscribe(u,'Solo puede cambiarla el capitán.'); };
+  $('#tjFecha').addEventListener('change',()=>{
+    if(!editando) return;
+    const f=$('#tjFecha').value;
+    if(!f || caducaDe(f)<=Date.now()){ aviso='Esa fecha no vale.'; pintaLive(); return; }
+    aviso=''; guardaP({fecha:f, caduca:caducaDe(f)});
+  });
+  $('#tjCampo').addEventListener('change',()=>{ if(editando){ aviso=''; guardaP({campo:$('#tjCampo').value}); } });
+  $('#tjBarras').addEventListener('change',()=>{ if(editando){ aviso=''; guardaP({recorrido:$('#tjBarras').value}); } });
+
+  // Editor de grupos: con un grupo marcado salen los suyos y los que aún no están en ninguno.
+  function pintaEd(){
+    const p=onl.p, pon=(q,v)=>{ if($(q).value!==v) $(q).value=v; };
+    pon('#tjFecha',p.fecha); pon('#tjCampo',p.campo); pon('#tjBarras',p.recorrido);
+    const visibles=JUGS.filter(j=>!p.jugadores[j] || p.jugadores[j].g===grupoAct);
+    $('#tjEd').innerHTML='<div class="tj-gs">'+Array.from({length:TJ_GRUPOS},(_,i)=>{ const g='g'+(i+1), n=delGrupo(p,g).length;
+        return '<button type="button" class="tj-gb'+(g===grupoAct?' on':'')+'" data-g="'+g+'">Grupo '+(i+1)+'<small>'+(n||'—')+'</small></button>'; }).join('')+'</div>'
+      +'<div class="tj-est" style="margin:12px 0 8px">Toca a los del Grupo '+grupoAct.slice(1)+':</div>'
+      +'<div class="tj-chips">'+(visibles.map(j=>'<button type="button" class="tj-chip'+(p.jugadores[j]?' on':'')+'" data-j="'+esc(j)+'">'+esc(j)+'</button>').join('')||'<span class="tj-est">Ya están todos en algún grupo.</span>')+'</div>'
+      +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'')
+      +'<div class="tj-fila"><button type="button" class="tj-btn osc" id="tjListo">Listo</button></div>';
+    $('#tjEd').querySelectorAll('.tj-gb').forEach(b=>b.addEventListener('click',()=>{ grupoAct=b.dataset.g; aviso=''; pintaLive(); }));
+    $('#tjEd').querySelectorAll('.tj-chip').forEach(b=>b.addEventListener('click',()=>{
+      const j=b.dataset.j; aviso='';
+      guardaP({['jugadores/'+j]: p.jugadores[j] ? null : {g:grupoAct, o:1+Math.max(-1,...Object.values(p.jugadores).map(x=>x.o))}});
+    }));
+    $('#tjListo').addEventListener('click',()=>{
+      aviso=!p.campo?'Elige el campo.':!Object.keys(p.jugadores).length?'Elige los jugadores.':'';
+      if(!aviso) editando=false;
+      vuelca();
+    });
+  }
+
+  // Aviso en medio de la pantalla. Medio segundo sin hacer caso, para que un doble toque no lo conteste solo.
+  function confirma(titulo, texto, si, hacer){
+    const m=document.createElement('div'), t0=Date.now();
+    m.className='tj-pop';
+    m.innerHTML='<div role="alertdialog" aria-modal="true"><div class="tj-tit">'+titulo+'</div><div class="tj-est" style="margin-top:6px">'+texto+'</div>'
+      +'<div class="tj-fila" style="margin-top:16px"><button type="button" class="tj-btn osc" data-r="no">No</button><button type="button" class="tj-btn rojo" data-r="si">'+si+'</button></div></div>';
+    m.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b || Date.now()-t0<TJ_MS_AVISO) return;
+      m.remove(); if(b.dataset.r==='si') hacer();
+    });
+    el.appendChild(m);
+  }
+  // Borrar no borra: marca la partida. Deja de verse y el capitán la puede recuperar.
+  const capiEscribe = (cambios, mal) => tjUid().then(()=>firebase.database().ref().update(cambios))
+    .catch(e=>{ aviso=denegado(e)?mal:errorTxt(e); pintaLive(); });
+
+  // `cod` = lo que hubiera escrito en la casilla del número, para no perderlo al repintar.
+  function pintaLive(cod){
+    const box=$('#tjLive');
+    const previo=$('#tjCod'), foco=!!previo && document.activeElement===previo;
+    if(cod===undefined && previo) cod=previo.value;
+    const mirando=!!onl && onl.grupo===null;
+    $('#tjHead').hidden=!!onl && !editando;
+    $('#tjJug').hidden=!!onl;
+    $('#tjEd').hidden=!editando;
+    $('#tjHoles').hidden=editando;
+    $('#tjPad').hidden=out.hidden=btnCopy.hidden=mirando || editando;
+    $('#tjNew').hidden=!!onl;
+    if(!onl){
+      const claveIn=$('#tjClave'), clave=claveIn?claveIn.value:'', enClave=!!claveIn && document.activeElement===claveIn;
+      const ahora=Date.now(), todas=Object.keys(lista).filter(id=>valida(lista[id]))
+        .sort((a,b)=>lista[b].fecha.localeCompare(lista[a].fecha) || b.localeCompare(a));
+      const ids=todas.filter(id=>!lista[id].borrada && lista[id].caduca>ahora);
+      const pap=esCapi() ? todas.filter(id=>lista[id].borrada && lista[id].borrada+TJ_DIAS_PAPELERA*86400000>ahora) : [];
+      const ficha=id=>{ const p=lista[id];
+        return nombreDe(p)+'<small>'+[fechaCorta(p.fecha), Object.keys(p.jugadores).map(esc).join(', ')||'Preparándose'].filter(Boolean).join(' · ')+'</small>'; };
+      box.innerHTML='<div class="tj-lbl" style="margin-bottom:0">PARTIDAS ONLINE</div>'
+        +(estadoFb==='error' ? '<div class="tj-fila"><span class="tj-est off">Sin conexión con las partidas online.</span><button type="button" class="tj-btn" id="tjRe">Reintentar</button></div>'
+          : estadoFb==='cargando' ? '<div class="tj-est" style="margin-top:8px">Conectando…</div>'
+          : (ids.length ? '<div class="tj-est" style="margin-top:6px">Toca la partida para entrar.</div>'+ids.map(id=>'<button type="button" class="tj-part" data-id="'+esc(id)+'">'+ficha(id)+'</button>').join('')
+              : '<div class="tj-est" style="margin-top:8px">Ahora mismo no hay ninguna.</div>')
+            +'<div class="tj-fila">'+(creando?'<input class="tj-in" id="tjClave" placeholder="Clave capitán" autocomplete="off" autocapitalize="characters" value="'+esc(clave)+'">':'')
+            +'<button type="button" class="tj-btn osc" id="tjCrearIni"'+(ocupado?' disabled':'')+'>Crear partida</button></div>')
+        +(aviso?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'')
+        +(pap.length?'<div class="tj-lbl" style="margin:16px 0 0">PARTIDAS BORRADAS</div>'+pap.map(id=>'<div class="tj-part" style="cursor:default;opacity:.8">'+ficha(id)
+            +'<button type="button" class="tj-btn tj-rec" data-id="'+esc(id)+'" style="background:#fff;margin-top:8px">Recuperar</button></div>').join(''):'');
+      box.querySelectorAll('button.tj-part').forEach(b=>b.addEventListener('click',()=>{ aviso=''; abre(b.dataset.id,null); }));
+      box.querySelectorAll('.tj-rec').forEach(b=>b.addEventListener('click',()=>{
+        const id=b.dataset.id; aviso='';
+        // Al recuperarla queda abierta al menos un día más.
+        capiEscribe({['partidas/'+id+'/borrada']:null, ['partidas/'+id+'/caduca']:Math.max(lista[id].caduca, Date.now()+86400000)},'Solo puede recuperarla el capitán.');
+      }));
+      if($('#tjCrearIni')) $('#tjCrearIni').addEventListener('click',creaPartida);
+      if(enClave && $('#tjClave')){ const i=$('#tjClave'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+      if($('#tjRe')) $('#tjRe').addEventListener('click',arrancaOnline);
+      return;
+    }
+    const p=onl.p, n=pendDe(onl.id);
+    let h='<div class="tj-tit">'+nombreDe(p)+'</div>'
+      +'<div class="tj-est">'+fechaCorta(p.fecha)+'</div>'
+      +'<div class="tj-est '+(conectado?'on':'off')+'" style="margin-top:4px">'
+      +(conectado?'● En directo':'● Sin conexión')+(n?' · '+n+(n===1?' hoyo':' hoyos')+' por subir':'')+'</div>';
+    if(mirando){
+      h+='<div class="tj-lbl" style="margin:14px 0 0">¿ERES EL MARCADOR?</div><div class="tj-fila">'
+        +'<input class="tj-in" id="tjCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Tu número" value="'+esc(cod||'')+'">'
+        +'<button type="button" class="tj-btn osc" id="tjEntra"'+(ocupado?' disabled':'')+'>Apuntar</button></div>';
+    }
+    if(onl.grupo==='todos' && codigos && !editando){
+      h+='<div class="tj-lbl" style="margin:14px 0 4px">NÚMERO PARA CADA MARCADOR</div>'
+        +gruposDe(p).map(g=>'<div class="tj-num"><b>'+esc(codigos[g]||'—')+'</b><span>Grupo '+g.slice(1)+'<small>'+delGrupo(p,g).map(esc).join(', ')+'</small></span></div>').join('');
+    }
+    h+=aviso && !editando?'<div class="tj-msg" style="text-align:left">'+esc(aviso)+'</div>':'';
+    h+='<div class="tj-fila"><button type="button" class="tj-btn" id="tjSalir">← Volver</button>'
+      +(onl.grupo==='todos' && !editando?'<button type="button" class="tj-btn" id="tjEdita">Cambiar jugadores o grupos</button>':'')
+      +(onl.grupo==='todos'?'<button type="button" class="tj-btn rojo" id="tjBorra">Borrar partida</button>':'')+'</div>';
+    box.innerHTML=h;
+    if(mirando){
+      if(foco){ const i=$('#tjCod'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+      $('#tjEntra').addEventListener('click',entra);
+      $('#tjCod').addEventListener('keydown',e=>{ if(e.key==='Enter') entra(); });
+    }
+    if(editando) pintaEd();
+    if($('#tjEdita')) $('#tjEdita').addEventListener('click',()=>{ editando=true; aviso=''; pintaLive(); });
+    $('#tjSalir').addEventListener('click',()=>{ aviso=''; cierra(); });
+    if($('#tjBorra')) $('#tjBorra').addEventListener('click',()=>{
+      const id=onl.id;
+      confirma('Vas a borrar la partida', nombreDe(onl.p)+' · '+fechaCorta(onl.p.fecha), 'Sí, borrar',
+        ()=>capiEscribe({['partidas/'+id+'/borrada']:Date.now()},'Solo puede borrarla el capitán.'));
+    });
+  }
+
+  function arrancaOnline(){
+    estadoFb='cargando'; pintaLive();
+    let primera=true;
+    tjFirebase().then(db=>{
+      db.ref('.info/connected').on('value',s=>{ conectado=!!s.val(); if(conectado && !primera) reenvia(); pintaLive(); });
+      db.ref('partidas').on('value',s=>{
+        lista=conJug(Object.fromEntries(Object.entries(s.val()||{}).filter(([,p])=>p && p.ctx===TJ_CTX_GOLF))); estadoFb='ok';
+        if(onl){
+          if(lista[onl.id] && !lista[onl.id].borrada){ onl.p=lista[onl.id]; if(act && !onl.p.jugadores[act.jug]) act=null; vuelca(); }
+          else { aviso='Esa partida se ha borrado.'; cierra(); }
+        }
+        if(primera){
+          primera=false;
+          // Hoyos que se quedaron sin subir (sin cobertura y el móvil cerró la página).
+          const ids=Object.keys(pend);
+          ids.filter(id=>!lista[id]).forEach(id=>{ delete pend[id]; }); tjLS.set('golf_pend',pend);
+          reenvia();
+          // Si este móvil estaba en una partida, vuelve a ella directamente.
+          const ses=tjLS.get('golf_sesion');
+          if(ses && !onl && !creando && !ocupado && valida(lista[ses.id]) && !lista[ses.id].borrada && lista[ses.id].caduca>Date.now()){
+            if(ses.grupo!==null) tjUid().catch(()=>{});
+            abre(ses.id, ses.grupo);
+          }
+        }
+        pintaLive();
+      },()=>{ estadoFb='error'; pintaLive(); });
+    }).catch(()=>{ estadoFb='error'; pintaLive(); });
+  }
+
   // Al cambiar de campo, los golpes por encima del nuevo tope se recortan.
   $('#tjCampo').addEventListener('change',()=>{
+    if(onl) return;   // en una partida online lo guarda su propio aviso de cambio
     sel.forEach(j=>G[j]=G[j].map((v,h)=>v===null?null:Math.min(v,topeH(h))));
     out.value=''; btnCopy.disabled=true; pinta();
   });
@@ -1057,6 +1470,7 @@ function renderTarjeta(el){
     if(!act){ msg.className='tj-msg'; msg.textContent='Toca primero una casilla.'; return; }
     msg.textContent='';
     GIR[act.jug][act.h] = !GIR[act.jug][act.h];
+    subeHoyo(act.jug, act.h);
     pinta();
   });
 
@@ -1073,10 +1487,10 @@ function renderTarjeta(el){
       msg.textContent='Faltan hoyos: '+faltan.map(j=>j+' ('+G[j].filter(v=>v===null).length+')').join(', ');
       out.value=''; btnCopy.disabled=true; return;
     }
-    const c=campo(), iso=$('#tjFecha').value;
+    const c=campo(), iso=onl ? onl.p.fecha : $('#tjFecha').value;
     const fecha = iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '';
     const orden=[...sel].sort((a,b)=>suma(a)-suma(b));
-    const L=['=== TARJETA GOLF INICIO ===','fecha='+fecha,'campo='+c.id,'barras='+$('#tjBarras').value,''];
+    const L=['=== TARJETA GOLF INICIO ===','fecha='+fecha,'campo='+c.id,'barras='+(onl ? onl.p.recorrido : $('#tjBarras').value),''];
     // gir = hoyos con green en regulación, separados por comas (vacío = ninguno); va a GOLF_RONDAS[].gir
     orden.forEach(j=>L.push('jugador='+j+' hoyos='+G[j].join(' ')+' total='+suma(j)+' gir='+GIR[j].map((x,i)=>x?i+1:null).filter(Boolean).join(',')));
     L.push('=== TARJETA GOLF FIN ===');
@@ -1087,6 +1501,7 @@ function renderTarjeta(el){
   });
 
   pinta();
+  arrancaOnline();
 }
 
 

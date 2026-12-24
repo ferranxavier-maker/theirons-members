@@ -11666,7 +11666,8 @@ function renderTarjeta(el){
     tjFirebase().then(db=>{
       db.ref('.info/connected').on('value',s=>{ conectado=!!s.val(); if(conectado && !primera) reenvia(); pintaLive(); });
       db.ref('partidas').on('value',s=>{
-        lista=conJug(s.val()||{}); estadoFb='ok';
+        // Las partidas de golf (ctx 'golf') comparten base de datos y van en golf.html.
+        lista=conJug(Object.fromEntries(Object.entries(s.val()||{}).filter(([,p])=>!p || p.ctx!=='golf'))); estadoFb='ok';
         if(onl){
           if(lista[onl.id] && !lista[onl.id].borrada){ onl.p=lista[onl.id]; if(act && !onl.p.jugadores[act.jug]) act=null; vuelca(); }
           else { aviso='Esa partida se ha borrado.'; cierra(); }
