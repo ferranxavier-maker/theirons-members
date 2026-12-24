@@ -468,14 +468,84 @@ function renderHandicap(el){
   enlazarCasillas(el);
 }
 
+// ============================================================
+// TABLA de vueltas: mismos filtros, orden y aspecto que Global → Tabla de pitch & putt
+// (renderTablaGlobal). Una sola función para golf ('c18') y Executive ('exec').
+// Sin contexto ni ajustes, que en golf no existen; el Executive no lleva Campo (solo hay uno).
+// ============================================================
+function renderTablaVueltas(el, tipo){
+  const exec = tipo === 'exec', F = fuenteGolf(tipo), id = el.id + '-tg';
+  const filas = (exec ? EXEC_DATOS.vueltas : ACTS).map(v => {
+    const pars = exec ? v.hoyos.map(x=>x.par) : v.campo.hoyos.map(x=>x.par);
+    return {...v, campoN: exec ? '' : v.campo.corto, pars, dpar:v.bruto-v.par,
+            bir:v.golpes.filter((g,i)=>g-pars[i]<=-1).length, hcpTras: exec ? v.hcpDespues : v.hiDespues}; });
+  // Jornada: nº de día jugado, en orden cronológico
+  const dias = [...new Set(filas.map(a=>a.fecha))].sort(), numDia = {};
+  dias.forEach((f,i)=>{ numDia[f] = i+1; });
+  // Las vueltas que forman la ventana del hándicap de cada jugador
+  EQUIPO.forEach(j=>filas.filter(a=>a.apodo===j.apodo).slice(-F.ventana).forEach(a=>{ a.enVentana = true; }));
+  const cuenta = {}; filas.forEach(a=>{ if(a.campoN) cuenta[a.campoN] = (cuenta[a.campoN]||0)+1; });
+  const campos = Object.keys(cuenta).sort((a,b)=>cuenta[b]-cuenta[a]||a.localeCompare(b));
+
+  // Columnas propias de golf, detrás de las comunes
+  const EXTRA = exec ? [] : [
+    ['Barras','Barras de salida',62,a=>BARRAS_NOMBRE[a.barras]], ['Bruto','Golpes brutos',40,a=>a.bruto],
+    ['Ajust.','Resultado ajustado (WHS)',42,a=>a.ags], ['Dif.','Diferencial de la vuelta',40,a=>fmt1(a.dif)],
+    ['Antes','Hándicap antes de la vuelta',42,a=>fmt1(a.hiAntes)], ['HJ','Hándicap de juego del día (95 % del hándicap de campo)',30,a=>a.ph??'—'],
+    ['Neto','Bruto menos hándicap de juego',36,a=>a.neto??'—'], ['Stb','Stableford',30,a=>a.stb??'—']];
+  const th = (t, st, title) => `<th style="padding:3px 4px;background:#f9fafb;border:1px solid #e5e7eb;${st||''}"${title?` title="${title}"`:''}>${t}</th>`;
+  const anchos = [30,78].concat(exec?[]:[90],[80],Array(18).fill(22),[42,28,28,28,28,28,28],EXTRA.map(x=>x[2]),[50]);
+  let h = '<div><div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;align-items:center">'
+    + `<input id="${id}-buscar" type="text" placeholder="Buscar…" style="width:100px;font-size:11px;padding:3px 6px;border-radius:5px;height:26px">`
+    + `<select id="${id}-jugador" style="width:110px;font-size:11px;padding:3px 6px;border-radius:5px;height:26px"><option value="">Todos</option>${EQUIPO.map(j=>`<option>${j.apodo}</option>`).join('')}</select>`
+    + (exec ? '' : `<select id="${id}-campo" style="width:130px;font-size:11px;padding:3px 6px;border-radius:5px;height:26px"><option value="">Todos campos</option>${campos.map(c=>`<option value="${c}">${c} (${cuenta[c]})</option>`).join('')}</select>`)
+    + `<select id="${id}-orden" style="width:140px;font-size:11px;padding:3px 6px;border-radius:5px;height:26px"><option value="fecha-desc" selected>Fecha ↓</option><option value="fecha-asc">Fecha ↑</option><option value="res-asc">Mejor resultado</option><option value="res-desc">Peor resultado</option><option value="bir-desc">Más birdies</option></select>`
+    + `<span id="${id}-count" style="font-size:10px;color:#888;margin-left:auto"></span></div>`;
+  h += `<div style="overflow-x:auto"><table style="table-layout:fixed;border-collapse:collapse;font-size:11px;width:${anchos.reduce((s,x)=>s+x,0)}px"><colgroup>${anchos.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>`
+    + th('#','padding:3px 2px','Jornada: nº de día jugado') + th('Fecha','text-align:left') + (exec?'':th('Campo','text-align:left'))
+    + `<th class="fx0" style="padding:3px 4px;background:#f9fafb;border:1px solid #e5e7eb;text-align:left">Jugador</th>`
+    + Array.from({length:18},(_,i)=>`<th style="${TH_HOYO_PP}">${i+1}</th>`).join('')
+    + `<th style="padding:3px 2px;background:#1e40af;color:#fff;font-size:11px;font-weight:600;border:1px solid #1e3a8a">Tot</th>`
+    + `<th style="${TH_STAT_PP}" title="Birdies o mejor">🐦</th><th style="${TH_STAT_PP}" title="Pares">✅</th><th style="${TH_STAT_PP}" title="Bogeys">❌</th><th style="${TH_STAT_PP}" title="Dobles o peor">❌❌</th>`
+    + `<th style="${TH_STAT_PP};font-weight:700;color:#16a34a" title="Greens en regulación">GIR</th><th style="${TH_STAT_PP};font-weight:700;color:#dc2626" title="Tripateos (GIR y par + 1 o más)">3P</th>`
+    + EXTRA.map(x=>`<th style="${TH_STAT_PP}" title="${x[1]}">${x[0]}</th>`).join('')
+    + `<th style="padding:3px 2px;background:#1a1714;color:#fff;font-size:11px;font-weight:600;border:1px solid #1a1714" title="${F.hcpLbl} con el que quedó el jugador tras esa vuelta">HCP</th>`
+    + `</tr></thead><tbody id="${id}-body"></tbody></table></div>`
+    + `<p class="nota"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span> GIR (green en regulación) · <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#dc2626"></span> GIR con tripateo (par + 1 o más).${exec?'':' HJ = hándicap de juego del día (95 % del hándicap de campo). Neto y stableford solo cuando el jugador ya tenía índice antes de la vuelta.'}</p></div>`;
+  el.innerHTML = h;
+
+  const $ = k => document.getElementById(id+'-'+k);
+  const td = (t, st) => `<td style="text-align:center;padding:2px 1px;font-size:11px;border:1px solid #e5e7eb;${st||''}">${t}</td>`;
+  const tdN = (v, c) => typeof v==='number' ? td(v, `font-weight:${v>0?700:400};color:${v>0?c:'#bbb'}`) : td('·','color:#ddd');
+  function pintar(){
+    const fJ = $('jugador').value, fC = exec ? '' : $('campo').value, q = $('buscar').value.trim().toLowerCase(), o = $('orden').value;
+    const d = filas.filter(a => (!fJ || a.apodo===fJ) && (!fC || a.campoN===fC)
+      && (!q || a.apodo.toLowerCase().includes(q) || a.campoN.toLowerCase().includes(q) || fmtFecha(a.fecha).includes(q)));
+    const porFecha = (a,b) => b.fecha.localeCompare(a.fecha) || a.dpar-b.dpar;
+    d.sort(o==='fecha-asc' ? (a,b)=>a.fecha.localeCompare(b.fecha)||a.dpar-b.dpar : o==='res-asc' ? (a,b)=>a.dpar-b.dpar||porFecha(a,b)
+      : o==='res-desc' ? (a,b)=>b.dpar-a.dpar||porFecha(a,b) : o==='bir-desc' ? (a,b)=>b.bir-a.bir||porFecha(a,b) : porFecha);
+    const nD = new Set(d.map(a=>a.fecha)).size;
+    $('count').textContent = nD+(nD===1?' jornada':' jornadas')+' · '+d.length+(d.length===1?' registro':' registros');
+    $('body').innerHTML = !d.length
+      ? `<tr><td colspan="${anchos.length}" style="text-align:left;padding:14px 8px;color:#888">${filas.length?'Ninguna vuelta con esos filtros.':'Aún no hay vueltas registradas.'}</td></tr>`
+      : d.map((a,i)=>`<tr style="background:${i%2===0?'#fff':'#fafafa'};${i>0&&d[i-1].fecha!==a.fecha?'border-top:2px solid #d1d5db;':''}${fJ&&a.enVentana?'box-shadow:inset 3px 0 0 #16a34a':''}">`
+        + td(numDia[a.fecha],'font-weight:700;color:#374151')
+        + `<td style="color:#555;padding:3px 4px;font-size:11px;border:1px solid #e5e7eb;text-align:left">${fmtFecha(a.fecha)}</td>`
+        + (exec?'':`<td style="color:#666;padding:3px 5px;font-size:10px;border:1px solid #e5e7eb;text-align:left;overflow:hidden;text-overflow:ellipsis">${a.campoN}</td>`)
+        + `<td class="fx0" style="background:${jugador(a.apodo).color||'#eee'};font-weight:500;color:#333;padding:3px 5px;font-size:11px;border:1px solid #e5e7eb;overflow:hidden;text-overflow:ellipsis;text-align:left">${a.apodo}</td>`
+        + a.golpes.map((g,k)=>celdaHoyoPP(g, a.pars[k], a.G&&a.G.gir[k], a.G&&a.G.tp[k])).join('')
+        + celdaTotalPP(a.dpar) + celdasStatsPP(a.golpes, a.pars)
+        + tdN(a.G?a.G.nGir:null,'#16a34a') + tdN(a.G?a.G.n3p:null,'#dc2626')
+        + EXTRA.map(x=>td(x[3](a),'color:#555')).join('')
+        + td(F.fmtHcp(a.hcpTras),'background:#f3f4f6;color:#1a1714;font-weight:700;font-size:12px') + '</tr>').join('');
+  }
+  $('buscar').addEventListener('input', pintar);
+  ['jugador','orden'].concat(exec?[]:['campo']).forEach(k=>$(k).addEventListener('change', pintar));
+  pintar();
+}
 function renderTabla(el){
-  let h = `<h2>Tabla de vueltas</h2>`;
-  if(!ACTS.length) return el.innerHTML = h + vacio('Aún no hay vueltas registradas.');
-  h += `<div class="wrap"><table><tr><th class="izq fx0">Jugador</th><th>Fecha</th><th class="izq">Campo</th><th>Barras</th><th>Bruto</th><th>+/- par</th><th>GIR</th><th>3P</th><th>Ajustado</th><th>Dif.</th><th>Hcp antes</th><th>HJ</th><th>Neto</th><th>Stb</th><th>Hcp después</th></tr>`;
-  ACTS.slice().reverse().forEach(a=>{
-    h+=`<tr><td class="izq fx0">${jugHTML(a.apodo)}</td><td>${fmtFecha(a.fecha)}</td><td class="izq">${a.campo.corto}</td><td>${BARRAS_NOMBRE[a.barras]}</td><td class="big num">${a.bruto}</td><td class="num">${fmtD(a.bruto-a.par)}</td><td class="num">${a.G?a.G.nGir:'—'}</td><td class="num">${a.G?a.G.n3p:'—'}</td><td class="num">${a.ags}</td><td class="num">${fmt1(a.dif)}</td><td class="num">${fmt1(a.hiAntes)}</td><td class="num">${a.ph??'—'}</td><td class="num">${a.neto??'—'}</td><td class="num">${a.stb??'—'}</td><td class="num">${fmt1(a.hiDespues)}</td></tr>`;
-  });
-  el.innerHTML = h + `</table></div><p class="nota">HJ = hándicap de juego del día (95 % del hándicap de campo). Neto y stableford solo cuando el jugador ya tenía índice antes de la vuelta. GIR = greens en regulación; 3P = tripateos (GIR y par + 1 o más).</p>`;
+  el.innerHTML = `<h2>Tabla de vueltas</h2><div id="tabla-c18"></div>`;
+  renderTablaVueltas(document.getElementById('tabla-c18'), 'c18');
 }
 
 function contarTipos(a){
@@ -1531,23 +1601,8 @@ function renderExecutive(el){
   const fmtEx = x => (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1).replace('.',',');
   h += `<h3>Hándicap Executive</h3>` + casillasHcp(itemsEx, EXEC.VENTANA, fmtEx, 'exec');
   h += `</div>`;
-  // Tabla de vueltas
-  h += `<div class="exsec" data-sec="tabla" style="display:none"><h3>Tabla de vueltas</h3><div style="overflow-x:auto"><table style="table-layout:fixed;border-collapse:collapse;font-size:11px">`
-    + `<colgroup><col style="width:80px"><col style="width:70px">${hv.map(()=>'<col style="width:22px">').join('')}<col style="width:36px"><col style="width:28px"><col style="width:28px"><col style="width:28px"><col style="width:28px"><col style="width:32px"><col style="width:28px"><col style="width:44px"></colgroup>`
-    + `<thead><tr><th class="fx0" style="padding:3px 4px;background:#f9fafb;border:1px solid #e5e7eb;text-align:left">Jugador</th><th style="padding:3px 4px;background:#f9fafb;border:1px solid #e5e7eb">Fecha</th>`
-    + hv.map((_,i)=>`<th style="${TH_HOYO_PP}">${i+1}</th>`).join('')
-    + `<th style="padding:3px 2px;background:#1e40af;color:#fff;font-size:11px;font-weight:600;border:1px solid #1e3a8a">Tot</th>`
-    + `<th style="${TH_STAT_PP}" title="Birdies o mejor">🐦</th><th style="${TH_STAT_PP}" title="Pares">✅</th><th style="${TH_STAT_PP}" title="Bogeys">❌</th><th style="${TH_STAT_PP}" title="Dobles o peor">❌❌</th>`
-    + `<th style="${TH_STAT_PP}" title="Greens en regulación">GIR</th><th style="${TH_STAT_PP}" title="Tripateos">3P</th><th style="${TH_STAT_PP}" title="HCP Executive después de la vuelta">HCP</th></tr></thead><tbody>`;
-  // Más recientes arriba; dentro de cada día, de mejor a peor resultado (como pitch & putt).
-  vueltas.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||a.dpar-b.dpar).forEach((v,i)=>{
-    const pars = hv.map(x=>x.par), j = jugador(v.apodo);
-    h+=`<tr style="background:${i%2===0?'#fff':'#fafafa'}"><td class="fx0" style="background:${j.color||'#eee'};font-weight:500;color:#333;padding:3px 5px;font-size:11px;border:1px solid #e5e7eb;overflow:hidden;text-overflow:ellipsis;text-align:left">${v.apodo}</td>`
-      + `<td style="padding:3px 4px;font-size:11px;border:1px solid #e5e7eb">${fmtFecha(v.fecha)}</td>`
-      + v.golpes.map((g,k)=>celdaHoyoPP(g, pars[k], v.G&&v.G.gir[k], v.G&&v.G.tp[k])).join('')
-      + celdaTotalPP(v.dpar) + celdasStatsPP(v.golpes, pars)
-      + `<td style="text-align:center;font-size:11px;border:1px solid #e5e7eb">${v.G?v.G.nGir:'—'}</td><td style="text-align:center;font-size:11px;border:1px solid #e5e7eb;color:${v.G&&v.G.n3p?'#991b1b':'#555'}">${v.G?v.G.n3p:'—'}</td><td style="text-align:center;font-size:11px;border:1px solid #e5e7eb">${fmt1(v.hcpDespues)}</td></tr>`; });
-  h += `</tbody></table></div><p class="nota"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a"></span> GIR (green en regulación) · <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#dc2626"></span> GIR con tripateo (par + 1 o más).</p></div>`;
+  // Tabla de vueltas: misma función que en golf (renderTablaVueltas)
+  h += `<div class="exsec" data-sec="tabla" style="display:none"><h3>Tabla de vueltas</h3><div id="ex-tabla"></div></div>`;
   // Records: mismas secciones y estética que los Records de pitch & putt
   h += `<div class="exsec" data-sec="records" style="display:none">` + recordsPP(vueltasJugadorTodas('exec'), 'Executive') + `</div>`;
   // Rendimiento · Stats · Versus · Prime · Bitácora: mismas funciones que en golf, con la fuente del Executive
@@ -1556,7 +1611,7 @@ function renderExecutive(el){
   el.innerHTML = h;
   enlazarCasillas(el);
   _postRecordsGolf(el.querySelector('.exsec[data-sec="records"]'));
-  if(!sinVueltas){ const FX = fuenteGolf('exec'); Object.entries(SUB_PP).forEach(([k,fn])=>fn(document.getElementById('ex-'+k), FX)); }
+  if(!sinVueltas){ renderTablaVueltas(document.getElementById('ex-tabla'), 'exec'); const FX = fuenteGolf('exec'); Object.entries(SUB_PP).forEach(([k,fn])=>fn(document.getElementById('ex-'+k), FX)); }
   el.querySelectorAll('.exsub').forEach(b=>b.addEventListener('click',()=>{
     el.querySelectorAll('.exsub').forEach(x=>x.classList.toggle('active',x===b));
     el.querySelectorAll('.exsec').forEach(x=>x.style.display = x.dataset.sec===b.dataset.sub ? '' : 'none');
