@@ -6313,7 +6313,6 @@ function _parseFechaGlobal(str){
 // barra de pestañas; ajustes y caps de CTX_INFO; puntos y umbrales de sus constantes.
 function _htmlPestanasInstrucciones(){
   const tabTxt = id => { const b = document.querySelector('.tabs .tab[data-tab="'+id+'"], .subtabs .subtab[data-tab="'+id+'"]'); return b ? b.textContent.trim() : id; };
-  const subTabs = [...document.querySelectorAll('#subtabs-handicapglobal .subtab')].map(s => s.textContent.trim()).filter(t => !/Hándicap G/.test(t));
   const num = n => String(n).replace('.', ',');
   const ctxTxt = src => {
     const c = (typeof CTX_INFO !== 'undefined') ? CTX_INFO[src] : null;
@@ -6330,13 +6329,11 @@ function _htmlPestanasInstrucciones(){
   const fichaV = [VENTANA].concat(typeof VENTANAS_FICHA !== 'undefined' ? VENTANAS_FICHA : []);
 
   const tarjetas = [
-    { t: tabTxt('handicapglobal'), d:
+    { k:'handicapglobal', t: document.querySelector('#subtabs-handicapglobal .subtab[data-tab="handicapglobal"]').textContent.trim(), d:
       'El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus <b>' + VENTANA + ' últimas actuaciones</b>' + (DESCARTES_HCP > 0 ? ', se quitan ' + (DESCARTES_HCP === 1 ? 'la mejor y la peor' : 'las ' + DESCARTES_HCP + ' mejores y las ' + DESCARTES_HCP + ' peores') + ', y se hace la media de las ' + (VENTANA - 2 * DESCARTES_HCP) + ' restantes' : ' y se hace la media') + ' con los ajustes explicados arriba. '
-      + 'Dentro tienes: ' + subTabs.join(' · ') + '. '
       + 'Arriba, con la foto de cada domingo a las 23:59 (desde el 01/01/2027): el <b>nº 1 actual</b>, el <b>histórico</b> de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), '
-      + 'y las <b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º). '
-      + 'En <b>Versus</b>, además de los duelos, el <b>cara a cara en números</b>: juego, palmarés y récords de toda la trayectoria de cada uno; en verde, el que manda en cada apartado.' },
-    { t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
+      + 'y las <b>semanas en el top 3</b> (solo los 3 que más llevan, más los empatados con el 3º).' },
+    { k:'puntos', t: ICONO_LAUREL + ' Puntos leyenda', d: (function(){
         const pts = id => String(Math.round(_goatPuntosTitulo(id) * 100) / 100).replace('.', ',');
         const tit = titulos.slice().sort((a,b) => _goatPuntosTitulo(b.id) - _goatPuntosTitulo(a.id))   // de más a menos puntos
           .map(x => x.icon + ' ' + x.label + ' <b>' + pts(x.id) + '</b>').join(' · ');
@@ -6358,30 +6355,30 @@ function _htmlPestanasInstrucciones(){
           + '<b>4. Partidos</b> ⛳ · <b>' + String(GOAT_POR_PARTIDO).replace('.', ',') + '</b> por cada partido jugado, de cualquier competición; en ' + GOAT_PARTIDO_DOBLE.map(k => CTX_INFO[k] ? CTX_INFO[k].label : k).join(' e ') + ' (cada vuelta) vale el doble, <b>' + String(GOAT_POR_PARTIDO * 2).replace('.', ',') + '</b>.<br>'
           + '<b>5. Birdies</b> 🐦 · <b>' + String(GOAT_POR_BIRDIE).replace('.', ',') + '</b> por cada birdie y <b>' + String(GOAT_POR_HIO).replace('.', ',') + '</b> por cada hole in one, en cualquier competición menos Interclubs.<br>'
           + 'Se ven en Records → El Olimpo → Soy Leyenda: pulsando la tarjeta salen todos los jugadores con sus puntos, y pulsando cada jugador, de dónde salen.'; })() },
-    { t: tabTxt('ironrace'), d:
+    { k:'ironrace', t: tabTxt('ironrace'), d:
       'El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten <b>' + RACE.reduce((s, p) => s + p, 0) + ' puntos</b> entre los ' + RACE.length + ' primeros del hándicap global: <b>' + RACE.join('-') + '</b>. '
       + 'Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. '
       + 'Desempate: hándicap → nº de campos distintos en esas ' + VENTANA + ' actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados. '
       + '<b>Parón de agosto:</b> del 1 al ' + (PARON_FIN.dia - 1) + ' de agosto no hay foto de domingo y todo queda congelado (Iron Race, semanas nº 1, 2 y 3, semanas seguidas nº 1, puntos leyenda y Bitácora). Vuelve el domingo ' + PARON_FIN.dia + ' de agosto.' },
-    { t: tabTxt('liga'), d:
+    { k:'liga', t: tabTxt('liga'), d:
       SL_JORNADAS + ' jornadas, los ' + SL_DIAS_TXT + ', en campo variable. Puntúa el <b>puesto del día</b>, '
       + SL_PUNTOS.join('-') + ' del 1º al ' + SL_PUNTOS.length + 'º y ' + SL_PUNTOS_RESTO + ' punto a todos los demás. Se suman todas las jornadas, sin descartes. '
       + 'En un empate se reparten los puntos de los puestos ocupados. La temporada es el año natural (enero a diciembre). Mínimo 4 jugadores; con menos, la jornada se suspende.' + ctxTxt('sl') },
-    { t: tabTxt('tour'), d:
+    { k:'tour', t: tabTxt('tour'), d:
       'Torneo oficial del club: ' + ((typeof CAL_MENSUALES !== 'undefined' && CAL_MENSUALES.find(e => e.src === 'sptr')) ? CAL_MENSUALES.find(e => e.src === 'sptr').n : 10) + ' pruebas en fin de semana, en otros tantos campos distintos. Puntúa el <b>puesto del día</b> con el mismo baremo que la Liga ('
       + SL_PUNTOS.join('-') + ' y ' + SL_PUNTOS_RESTO + ' punto a todos los demás) y gana quien más suma. <b>' + SERIES_DESCARTES + ' descartes</b>: a cada uno le cuentan sus mejores jornadas menos ' + SERIES_DESCARTES + ' (no venir cuenta como 0). En un empate se reparten los puntos de los puestos ocupados. Mínimo 4 jugadores; con menos, la jornada se suspende.' + ctxTxt('sptr') },
-    { t: tabTxt('matchplay'), d:
+    { k:'matchplay', t: tabTxt('matchplay'), d:
       'Cuadro de eliminatorias entre los mejores del club (8, 16 o 32). Duelos uno contra uno, hoyo a hoyo: gana el hoyo quien hace menos golpes y gana el partido quien se lleva más hoyos. Quien pierde, fuera; solo queda uno.' },
-    { t: tabTxt('copa'), d:
+    { k:'copa', t: ICONO_CHAQUETA + ' ' + tabTxt('copa'), d:
       'El torneo individual del año, nuestro Augusta particular. Viernes, sábado y domingo seguidos, una vez al año, a golpes (stroke play): gana quien menos golpes hace. Si hay empate, desempate a muerte súbita.' + ctxTxt('copa') },
-    { t: ICONO_BOLA_ORO + ' ' + tabTxt('bolaoro'), d: (function(){
+    { k:'bolaoro', t: ICONO_BOLA_ORO + ' ' + tabTxt('bolaoro'), d: (function(){
       const l = BOLA_CONTEXTOS.map(k => CTX_INFO[k].label);
       return 'El premio al jugador con más <b>birdies o mejor</b> de la temporada, sumando ' + l.slice(0,-1).join(', ') + ' y ' + l[l.length-1] + '. '
         + '<b>No cuentan el Interclubs</b> (se juega en equipo) <b>ni el Match Play.</b> Solo suman los hoyos realmente jugados: los que se rellenan por abandono no. '
         + 'Si hay empate, gana quien tenga más <b>hole in ones</b>; si siguen empatados, quien haya hecho birdie en <b>más campos distintos</b>; y si aún persiste, <b>muerte súbita</b>.'; })() },
-    { t: '🦾 Iron Man', d:
+    { k:'ironman', t: '🦾 Iron Man', d:
       'Prueba especial de una vez al año: 3 vueltas (54 hoyos) el mismo día. Gana el que más aguanta, el que menos golpes hace en las 3 vueltas. <b>Empate:</b> muerte súbita.' },
-    { t: tabTxt('interclubs'), d:
+    { k:'interclubs', t: tabTxt('interclubs'), d:
       'La competición por equipos de la Federació, donde THE IRONS representa al club. Se juega a golpes reales con individuales y parejas; no todos los resultados puntúan (el peor individual y la peor pareja se descartan). '
       + '<br><br><b>Alineación</b> (solo jugadores de equipo)<br>'
       + '<b>1. Quién entra</b><br>'
@@ -6395,7 +6392,7 @@ function _htmlPestanasInstrucciones(){
       + '<b>3. Puestos</b><br>'
       + '· Indis 1-3 · Pareja fuerte · 4º indi · Pareja débil.<br>'
       + '· Sin trials no se puede ir de individual.' + ctxTxt('ic') },
-    { t: 'Los hándicaps', d:
+    { k:'hcps', t: 'Los hándicaps', d:
       'La app trabaja con tres hándicaps.<br><br>'
       + '<b>1. Hándicap global</b> (el de la tabla). Media normal de tus ' + VENTANA + ' últimas vueltas, con los ajustes de campo y de contexto, la oxidación y el premio de adaptabilidad. Es el oficial: el de la tabla, la Iron Race y las semanas nº 1.<br><br>'
       + '<b>2. HCP exponencial</b>. Las mismas ' + VENTANA + ' vueltas y los mismos ajustes, pero <b>no es una media normal</b>: cada vuelta pesa un ' + Math.round((1 - ALPHA_HCP_EXP) * 100) + ' % menos que la siguiente, más reciente (la última pesa 1; la anterior, ' + String(ALPHA_HCP_EXP).replace('.', ',') + '; la de antes, ' + String(Math.round(ALPHA_HCP_EXP * ALPHA_HCP_EXP * 100) / 100).replace('.', ',') + '…). '
@@ -6405,17 +6402,17 @@ function _htmlPestanasInstrucciones(){
       + '(trials jugados × media en trials + ' + REGRESION_K + ' × HCP exponencial) ÷ (trials jugados + ' + REGRESION_K + '). '
       + 'Es como si el HCP exponencial contara como <b>' + REGRESION_K + ' vueltas imaginarias</b> en ese campo: con 1 trial, el trial pesa un ' + Math.round(100 / (1 + REGRESION_K)) + ' %; con ' + TOPE_TRIALS + ', un ' + Math.round(100 * TOPE_TRIALS / (TOPE_TRIALS + REGRESION_K)) + ' %. Así un trial de suerte o de desastre no decide solo. '
       + 'Se usa en «Trials, cómo jugaste» (<b>' + PESO_PREVIAS_JUEGO + '</b> puntos) y para elegir los 3 indis. Si no tienes HCP exponencial, cuenta tu media en los trials tal cual.' },
-    { t: tabTxt('ranking'), d:
+    { k:'ranking', t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
       + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
-    { t: tabTxt('entrenamiento'), d:
+    { k:'entrenamiento', t: tabTxt('entrenamiento'), d:
       'Dos tipos de entrenamiento. Los dos cuentan para el hándicap y para el Compromiso de la alineación.<br><br>'
       + '<b>Trials</b>: ' + TOPE_TRIALS + ' en el campo de cada prueba de Interclubs, en las semanas de antes y el mismo día de la semana que la prueba.<br>'
       + '· Son la base de la alineación: quien va entra antes que quien no va.<br>'
       + '· Sin trials no se puede ir de individual.<br><br>'
       + '<b>Entrenamientos libres</b>: en cualquier campo, sin selección.<br>'
       + '· No cuentan como trials para la alineación.' + ctxTxt('ent') },
-    { t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
+    { k:'tarjeta', t: tabTxt('tarjeta') + ' Nueva tarjeta', d:
       'Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los ' + N_HOYOS + ' hoyos y con <b>Copiar tarjeta</b> la pasas para que entre en la base de datos. '
       + 'Tocando la casilla grande del resultado se pone en <b style="color:' + COLOR_GIR + '">verde</b>: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR lleva un puntito verde en la rejilla. '
       + 'Con los GIR la app calcula también los <b>tripateos</b> (green cogido y ' + GOLPES_TRIPATEO + ' golpes o más), '
@@ -6426,10 +6423,11 @@ function _htmlPestanasInstrucciones(){
       + '· Cada grupo tiene su número de 4 cifras. El marcador lo pone y apunta solo a los suyos; a los demás los ve hoyo a hoyo.<br>'
       + '· Para mirar no hace falta número.<br>'
       + '· Sin cobertura se puede seguir apuntando: se sube solo al recuperarla.<br>'
-      + '· El resultado no entra en hándicaps ni clasificaciones hasta que se pasa la tarjeta.' },
-    { t: tabTxt('palmares'), d:
+      + '· El resultado no entra en hándicaps ni clasificaciones hasta que se pasa la tarjeta.<br>'
+      + '· Si el capitán borra una partida, tiene ' + (TJ_DIAS_PAPELERA * 24) + ' horas para recuperarla.' },
+    { k:'palmares', t: tabTxt('palmares'), d:
       'Los campeones de cada temporada: ' + titulos.map(x => x.icon + ' ' + x.label).join(' · ') + '. Cada temporada es un año natural, de enero a diciembre.' },
-    { t: tabTxt('recordsglobal'), d:
+    { k:'recordsglobal', t: tabTxt('recordsglobal'), d:
       // 07/12/2026: El Olimpo de los dioses y la lista completa de récords.
       'Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.<br><br>'
       + '<b>' + ICONO_LAUREL + ' El Olimpo de los dioses</b>. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). '
@@ -6465,23 +6463,61 @@ function _htmlPestanasInstrucciones(){
       + '27. Recuperaciones seguidas: en un mismo partido (los hoyos con GIR ni suman ni cortan)<br>'
       + '28. Hole in one: más hoyos en uno<br><br>'
       + 'Abajo del todo están los Abandonos (💩), que no son un récord.' },
-    { t: ICONO_HONOR + ' Honor Coins', d:   // 07/12/2026
+    { k:'honors', t: ICONO_HONOR + ' Honor Coins', d:   // 07/12/2026
       'Puntos de honor que los jugadores se juegan entre ellos. Cada apuesta sale con lo que ha ganado uno (<b>+</b>) y perdido el otro (<b>−</b>); el saldo de cada uno está en su ficha (Equipo).' },
-    { t: tabTxt('equipo'), d:
+    { k:'equipo', t: tabTxt('equipo'), d:
       'La plantilla del club: los jugadores de equipo (los que pueden jugar Interclubs) y los socios. Pulsando un apodo se abre su ficha: hándicap de '
       + fichaV.join(', ') + ' vueltas, semanas como nº 1, nº 2 y nº 3 del hándicap global, títulos y distribución de golpes.' },
-    { t: tabTxt('campos'), d:
-      'Todos los campos donde se ha jugado, ordenados por vueltas. Pulsando uno ves su radiografía: media hoyo a hoyo, tramos (Amen Corner, Camino de rosas…) y la clasificación de jugadores en ese campo.' }
+    { k:'campos', t: tabTxt('campos'), d:
+      'Todos los campos registrados, por orden alfabético, con los metros de cada hoyo y sus recorridos: FCPP siempre el primero y eppa el último; al lado de cada uno, las vueltas jugadas. Pulsando uno ves su radiografía: media hoyo a hoyo, tramos (Amen Corner, Camino de rosas…) y la clasificación de jugadores en ese campo.' },
+    { k:'primeglobal', t:'⭐ Prime', d:
+      'El mejor hándicap global que ha tenido cada jugador, tras cualquier partido. Está dentro de Hándicap G: se cambia con el botón <b>⭐ Prime</b> de arriba. '
+      + 'Cuenta desde la primera partida, para quien tenga ' + VENTANA + '. Pulsando un jugador se ven esos ' + VENTANA + ' partidos y sus birdies, pares, bogeys, GIR y tripateos.' },
+    { k:'tablaglobal', t: tabTxt('tablaglobal'), d:
+      'Todas las vueltas jugadas, hoyo a hoyo, con filtros. Δ ef es el resultado con los ajustes de campo y contexto, y HCP, el hándicap global que le quedó al jugador tras ese partido.' },
+    { k:'statsglobal', t: tabTxt('statsglobal'), d:
+      'Arriba, los totales del club. Debajo, la tabla <b>Por jugador</b>, con filtros de campo, contexto y temporada, y botones de Histórico o últimas 10, 20 o 30 vueltas. '
+      + 'En cada casilla: el %, la media por partido y el total. Las últimas columnas son GIR, tripateos (3P), recuperaciones (💪) y super recuperaciones (S💪): en el móvil hay que deslizar la tabla. '
+      + 'El % de recuperaciones va sobre los hoyos en los que no se coge green.' },
+    { k:'calculadora', t: tabTxt('calculadora'), d:
+      'Eliges dos jugadores y te dice qué tiene que pasar en el próximo partido del calendario para que uno adelante al otro en el hándicap, jueguen los dos o solo uno.' },
+    { k:'versus', t: tabTxt('versus'), d:
+      'El cara a cara entre dos jugadores: los días que han jugado juntos (gana el que hace menos golpes) y la comparación de toda su trayectoria en hándicap, juego, palmarés y récords. En verde, el que manda en cada apartado.' },
+    { k:'miscelania', t: tabTxt('miscelania'), d:
+      '· <b>Partidos jugados</b>: los de cada uno y su casta, de Morralla a Leyendas.<br>'
+      + '· <b>Reinados</b>: quién ha tenido cada récord y cuántos días.<br>'
+      + '· <b>La Sequía</b>: jornadas desde la última victoria.<br>'
+      + '· <b>El Conquistador</b>: campos distintos pisados.<br>'
+      + '· <b>Desviación</b>: cuánto varían tus resultados. Número alto, irregular; bajo, constante.<br>'
+      + '· <b>Salto de cadena</b>: cada cuántas partidas haces +10 o peor.<br>'
+      + '· <b>Progresión</b> del equipo y de cada jugador.' },
+    { k:'bitacoraglobal', t: tabTxt('bitacoraglobal'), d:
+      'El diario del club, con lo más reciente arriba.<br>'
+      + '· <b>Una tarjeta por domingo</b>, desde el 03/01/2027: el hándicap de todos a las 23:59 y los puntos leyenda que ha sumado cada uno esa semana. Pulsando un jugador se ven sus ' + VENTANA + ' partidos.<br>'
+      + '· <b>📌 Hitos</b>: cosas que han pasado en el club, en su fecha, entre las tarjetas.' },
+    { k:'calendario', t: tabTxt('calendario'), d:
+      'Lo jugado y lo que viene, mes a mes. Se abre en el mes en curso y se cambia con las flechas. Cada competición sale con su icono y el campo. '
+      + CAL_ICONO_TRIAL + ' es un trial, ' + CTX_INFO.ent.icon + ' un entrenamiento libre, ⛳ golf, ' + ICONO_GALAXY + ' ' + GALAXY_TXT + ' y 🚫 un día cancelado.' }
   ];
 
   let h = '<div style="display:flex;align-items:center;gap:10px;margin:26px 12px 14px">'
         + '<div style="flex:1;height:1px;background:#d1d5db"></div>'
         + '<div style="font-size:13px;font-weight:700;color:#1a1a1a;letter-spacing:0.3px">📖 Qué es cada pestaña</div>'
         + '<div style="flex:1;height:1px;background:#d1d5db"></div></div>';
-  tarjetas.forEach(x => {
+  const pinta = x => {
     h += '<div style="margin:0 12px 10px;background:#fafaf5;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;font-size:12px;color:#374151;line-height:1.55;box-sizing:border-box">'
        + '<div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:6px">' + x.t + '</div>'
        + '<div>' + x.d + '</div></div>';
+  };
+  // 25/12/2026: mismos bloques y mismo orden que la barra de pestañas (sale de ella). DETRAS = tarjetas
+  // sin pestaña propia, que van detrás de la que se indica.
+  const DETRAS = { primeglobal:['hcps'], bolaoro:['ironman'], recordsglobal:['puntos'] };
+  document.querySelectorAll('.tabs .tab').forEach(b => {
+    const ids = (GRUPOS_TABS[b.dataset.tab] || [b.dataset.tab]).flatMap(id => [id].concat(DETRAS[id] || []));
+    const suyas = ids.map(id => tarjetas.find(x => x.k === id)).filter(Boolean);
+    if(!suyas.length) return;
+    h += '<div style="margin:20px 12px 8px;padding-bottom:4px;border-bottom:2px solid #8A6A4E;font-size:14px;font-weight:700;color:#8A6A4E">' + b.innerHTML + '</div>';
+    suyas.forEach(pinta);
   });
   return h;
 }
