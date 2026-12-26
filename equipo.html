@@ -2204,7 +2204,7 @@ function _ironCasilla(){
     + '<form onsubmit="_ironEntra(this);return false" style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input name="c" aria-label="Tu código" placeholder="Tu código" maxlength="8" autocomplete="off" autocapitalize="characters" style="' + caja + ';width:150px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button style="' + bot + '">Entrar</button></form>' + aviso;
   if(tope) return '<div style="font-size:20px;font-weight:700;color:#1a1a1a;line-height:1.35">' + IRON_FRASES_TOPE[h.frase || 0] + '</div>'
     + '<div style="font-size:13px;color:#6b7280;margin-top:6px">Has gastado tus 10 preguntas de hoy</div>' + (chat ? '<div style="margin-top:20px">' + chat + '</div>' : '');
-  return '<div style="font-size:19px;font-weight:700;color:#1a1a1a;line-height:1.35">' + (tjLS.get('ironJugador') ? _ironEsc(tjLS.get('ironJugador')) + ', pregúntame' : 'Pregúntame') + '</div>' + (chat ? '<div style="margin:10px 0 4px">' + chat + '</div>' : '')
+  return (chat ? '<div style="margin:10px 0 4px">' + chat + '</div>' : '')
     + '<form onsubmit="_ironPregunta(this);return false" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><textarea name="p" aria-label="Tu pregunta" rows="2" maxlength="500" placeholder="¿Cuándo jugamos en Teià?" ' + (_ironPensando ? 'disabled ' : '') + 'oninput="_ironBorra(this.value)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}" style="' + caja + ';flex:1;min-width:0;resize:none">' + _ironEsc(_ironBorrador) + '</textarea><button ' + (_ironPensando ? 'disabled ' : '') + 'style="' + bot + (_ironPensando ? ';opacity:.45' : '') + '">Preguntar</button></form>' + aviso;
 }
 const _ironPinta = () => renderIronsito(document.getElementById('tab-ironsito'));
@@ -6730,7 +6730,7 @@ function _htmlPestanasInstrucciones(){
       + 'Se usa en «Trials, cómo jugaste» (<b>' + PESO_PREVIAS_JUEGO + '</b> puntos) y para elegir los 3 indis. Si no tienes HCP exponencial, cuenta tu media en los trials tal cual.' },
     { k:'ranking', t: tabTxt('ranking'), d:
       'Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. '
-      + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
+      + 'Gana la mejor media de las ' + RANKING_JORNADAS + ' pruebas, con ' + RANKING_DESCARTES + ' descartes. No ir a una prueba gasta un descarte. <b>Mínimo ' + (RANKING_JORNADAS - RANKING_DESCARTES) + ' pruebas jugadas:</b> con ' + (RANKING_DESCARTES + 1) + ' ausencias quedas descalificado, sin media ni puesto en la clasificación. <b>Empate:</b> gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.' + ctxTxt('rkg') },
     { k:'entrenamiento', t: tabTxt('entrenamiento'), d:
       'Dos tipos de entrenamiento. Los dos cuentan para el hándicap y para el Compromiso de la alineación.<br><br>'
       + '<b>Trials</b>: ' + TOPE_TRIALS + ' en el campo de cada prueba de Interclubs, en las semanas de antes y el mismo día de la semana que la prueba.<br>'
