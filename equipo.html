@@ -2250,7 +2250,7 @@ function _ironCodigos(el, cambia){
     .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar los códigos. Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).</div>'; });
 }
 // ❓ Preguntas: lo que ha preguntado el equipo, sin decir quién. La ve quien haya entrado con su código.
-// El intermediario solo manda la fecha y la pregunta; al capitán (con su clave), también las de antes de abrir la lista.
+// El intermediario manda la fecha, la pregunta y la respuesta (se abre al pulsar), sin el saludo a quien preguntó; al capitán (con su clave), también las de antes de abrir la lista.
 function _ironPreguntas(el){
   el.innerHTML = '<div style="padding:20px 0;color:#6b7280">Cargando…</div>';
   (tjLS.get('capi') ? tjUid().then(() => firebase.auth().currentUser.getIdToken()).then(token => ({ token })) : Promise.resolve({ codigo:tjLS.get('ironCodigo') }))
@@ -2259,7 +2259,7 @@ function _ironPreguntas(el){
       if(!r.preguntas) throw r;
       el.innerHTML = '<div style="font-size:19px;font-weight:700;color:#1a1a1a">Lo que preguntan</div>'
         + '<div style="font-size:14px;color:#6b7280;margin:6px 0 14px">' + (!r.total ? 'Todavía no hay ninguna.' : r.total === 1 ? '1 pregunta' : r.total + ' preguntas') + (r.total > r.preguntas.length ? ' (aquí, las ' + r.preguntas.length + ' últimas)' : '') + '</div>'
-        + r.preguntas.map(x => '<div style="text-align:left;border-bottom:1px solid #eee;padding:10px 0;font-size:15px;line-height:1.4;color:#1a1a1a;overflow-wrap:anywhere"><span style="color:#767676;font-size:13px">' + x.dia.slice(8) + '/' + x.dia.slice(5,7) + '</span><br>' + _ironEsc(x.p) + '</div>').join('');
+        + r.preguntas.map(x => '<details style="text-align:left;border-bottom:1px solid #eee;padding:10px 0"><summary style="cursor:pointer;font-size:15px;line-height:1.4;color:#1a1a1a;overflow-wrap:anywhere"><span style="color:#767676;font-size:13px">' + x.dia.slice(8) + '/' + x.dia.slice(5,7) + '</span><br>' + _ironEsc(x.p) + '</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45;background:#f5f2ec;border-radius:10px;padding:9px 12px;margin-top:8px">' + _ironEsc(x.r || '') + '</div></details>').join('');
     })
     .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar las preguntas. ' + (tjLS.get('capi') ? 'Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).' : 'Mira la conexión y prueba otra vez.') + '</div>'; });
 }
