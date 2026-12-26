@@ -4583,14 +4583,15 @@ function _popupHIO(id, hio){
 
 // _tarjetaHIO(hio, popupId) — tarjeta KPI "Holes in one".
 // Clicable solo si hay alguno; si no, comportamiento idéntico al de siempre.
-function _tarjetaHIO(hio, popupId){
+function _tarjetaHIO(hio, popupId, cada){
   const clicable = hio.n > 0;
   const sub = clicable ? _subtituloHIO(hio)+' · ver detalle' : _subtituloHIO(hio);
   return '<div'+(clicable ? ' onclick="document.getElementById(\''+popupId+'\').style.display=\'flex\'"' : '')
     +' style="background:#fff7ed;border-radius:12px;padding:14px 16px;border:1px solid #fed7aa'+(clicable?';cursor:pointer':'')+'">'
     +'<div style="font-size:11px;color:#555;margin-bottom:4px">Holes in one</div>'
     +'<div style="font-size:32px;font-weight:700;color:#ea580c;line-height:1">'+hio.n+'</div>'
-    +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+sub+'</div>'
+    +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(clicable || !cada ? sub : cada)+'</div>'
+    +(clicable && cada ? '<div style="font-size:10px;color:#aaa;margin-top:2px">'+cada+'</div>' : '')
     +'</div>';
 }
 
@@ -4600,6 +4601,13 @@ function _tarjetaHIO(hio, popupId){
 // Misma estructura: 6 tarjetas KPI + Media por jugador + Media por fecha.
 // Nada hardcoded: jugadores desde PLAYERS, colores desde COLORS.
 // ══════════════════════════════════════════════════════════════════════
+// 26/12/2026 (Capi): los cuadraditos de Stats dicen «1 cada X hoyos», todos con la misma cuenta
+// (hoyos jugados; GIR, tripateos y recuperaciones, sobre los hoyos con GIR apuntado).
+function _cadaTxt(n, total, uno, unidad){
+  const num = x => { const r = x >= 100 ? Math.round(x) : Math.round(x*10)/10; return String(r).replace('.', ',').replace(/\B(?=(\d{3})+$)/g, r >= 1000 ? '.' : ''); };
+  if(!total) return 'sin ' + unidad + ' todavía';
+  return n ? '1 ' + uno + ' ' + num(total/n) + ' ' + unidad : (unidad === 'vueltas' ? 'ninguna' : 'ninguno') + ' en ' + num(total) + ' ' + unidad;
+}
 function renderStatsGlobal(el){
   const ACTS = _recopilarActuacionesGlobal().filter(a => a.fecha instanceof Date);
   const fmtF = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
@@ -4609,8 +4617,6 @@ function renderStatsGlobal(el){
   const totalHoyos=totalPartidos*18;
   const totalBirdies=ACTS.reduce((s,a)=>s+(a.bir||0),0);
   const totalBajopar=ACTS.filter(a=>a.delta<0).length;
-  const ratioHoyo=totalBirdies>0?(totalHoyos/totalBirdies).toFixed(1):'—';
-  const pctBajo=totalPartidos>0?((totalBajopar/totalPartidos)*100).toFixed(1):'0.0';
   const totalJornadas=[...new Set(ACTS.map(a=>a.fecha.getTime()))].length;
   const hio=_contarHIO(ACTS);
   const totalHIO=hio.n;
@@ -4640,34 +4646,34 @@ function renderStatsGlobal(el){
    +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Rondas bajo par</div>'
    +'<div style="font-size:32px;font-weight:700;color:#65d000;line-height:1">'+totalBajopar+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+pctBajo+'% de las rondas</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+_cadaTxt(totalBajopar,totalPartidos,'de cada','vueltas')+'</div>'
    +'</div>'
    +'<div style="background:#fefce8;border-radius:12px;padding:14px 16px;border:1px solid #fde68a">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total birdies</div>'
    +'<div style="font-size:32px;font-weight:700;color:#854d0e;line-height:1">'+totalBirdies+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">1 birdie cada '+ratioHoyo+' hoyos</div>'
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+_cadaTxt(totalBirdies,totalHoyos,'cada','hoyos')+'</div>'
    +'</div>'
-   +_tarjetaHIO(hio,'hio-popup-global')
+   +_tarjetaHIO(hio,'hio-popup-global',_cadaTxt(totalHIO,totalHoyos,'cada','hoyos'))
    +'<div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1px solid #bbf7d0">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total GIR</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_GIR+';line-height:1">'+_gs.nG+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?(_gs.nG/_gs.hG*100).toFixed(1).replace('.',',')+'% de los hoyos':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?_cadaTxt(_gs.nG,_gs.hG,'cada','hoyos'):'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'<div style="background:#fef2f2;border-radius:12px;padding:14px 16px;border:1px solid #fecaca">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total tripateos</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_TRIPATEO+';line-height:1">'+_gs.nT+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nG?(_gs.nT/_gs.nG*100).toFixed(1).replace('.',',')+'% de los GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?_cadaTxt(_gs.nT,_gs.hG,'cada','hoyos'):'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    // 20/12/2026: recuperaciones y super recuperaciones (sobre hoyos sin GIR)
    +'<div style="background:#f0f9ff;border-radius:12px;padding:14px 16px;border:1px solid #bae6fd">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total recuperaciones 💪</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_UD+';line-height:1">'+_gs.nU+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nU/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?_cadaTxt(_gs.nU,_gs.hG,'cada','hoyos'):'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'<div style="background:#fffbeb;border-radius:12px;padding:14px 16px;border:1px solid #fde68a">'
    +'<div style="font-size:11px;color:#555;margin-bottom:4px">Total super recuperaciones</div>'
    +'<div style="font-size:32px;font-weight:700;color:'+COLOR_SUD+';line-height:1">'+_gs.nS+'</div>'
-   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.nSG?(_gs.nS/_gs.nSG*100).toFixed(1).replace('.',',')+'% de los hoyos sin GIR':'sin GIR apuntados')+'</div>'+_gsDesdeTxt
+   +'<div style="font-size:10px;color:#aaa;margin-top:4px">'+(_gs.hG?_cadaTxt(_gs.nS,_gs.hG,'cada','hoyos'):'sin GIR apuntados')+'</div>'+_gsDesdeTxt
    +'</div>'
    +'</div>'
    +_popupHIO('hio-popup-global',hio);
