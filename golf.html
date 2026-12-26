@@ -2374,8 +2374,10 @@ const GRUPOS_TABS = Object.fromEntries(['global','leyenda','club'].map(g => [g, 
 // ── Visitas (26/12/2026, Capi) ── Suma 1 en Firebase (`visitas/AAAA-MM-DD/clave`) cada vez que se abre una página o una
 // pestaña. Solo totales por día: ni quién, ni qué móvil. No cuenta fuera de la web ni en los móviles con clave de capitán.
 // Las reglas de Firebase solo dejan sumar de uno en uno, y leerlo solo al capitán (Club → Visitas, en equipo.html).
+// Abrir una página con ?nocontar deja ese navegador fuera del contador para siempre (26/12/2026, Capi: su PC).
+if(/[?&]nocontar\b/.test(location.search)) try { localStorage.setItem('tj_nocuenta', 'true'); } catch(e){}
 function _cuenta(clave){
-  if(!/(^|\.)theironsgolfclub\.com$/.test(location.hostname) || navigator.webdriver || tjLS.get('capi')) return;
+  if(!/(^|\.)theironsgolfclub\.com$/.test(location.hostname) || navigator.webdriver || tjLS.get('capi') || tjLS.get('nocuenta')) return;
   fetch(TJ_FB_CONFIG.databaseURL + '/visitas/' + _hoyMadrid() + '/' + clave + '.json?print=silent',
     { method:'PUT', keepalive:true, body:'{".sv":{"increment":1}}' }).catch(() => {});
 }
