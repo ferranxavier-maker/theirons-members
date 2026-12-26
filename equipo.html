@@ -2197,7 +2197,7 @@ function _ironCasilla(){
   const aviso = _ironAviso ? '<div role="alert" style="font-size:14px;color:#a81f24;margin-top:10px">' + _ironEsc(_ironAviso) + '</div>' : '';
   const globo = (t, mia) => '<div style="text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45;border-radius:14px;padding:10px 13px;margin-top:8px;' + (mia ? 'margin-left:18%;background:#1a1a1a;color:#fff' : 'margin-right:8%;background:#f5f2ec;color:#1a1a1a') + '">' + _ironEsc(t) + '</div>';
   const ult = _ironChat[_ironChat.length - 1];
-  const chat = _ironPensando ? globo(_ironPensando, true) + globo('Pensando el palo…') : ult ? globo(ult.p, true) + globo(ult.r) : '';
+  const chat = _ironPensando ? globo(_ironPensando, true) + globo('Ironsito está pensando…') : ult ? globo(ult.p, true) + globo(ult.r) : '';
   if(!cod) return '<div style="font-size:17px;font-weight:700;color:#1a1a1a;line-height:1.35">Pregúntame lo que quieras del club</div>'
     + '<form onsubmit="_ironEntra(this);return false" style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input name="c" aria-label="Tu código" placeholder="Tu código" maxlength="8" autocomplete="off" autocapitalize="characters" style="' + caja + ';width:150px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button style="' + bot + '">Entrar</button></form>' + aviso;
   if(tope) return '<div style="font-size:20px;font-weight:700;color:#1a1a1a;line-height:1.35">' + IRON_FRASES_TOPE[h.frase || 0] + '</div>'
