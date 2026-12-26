@@ -2371,8 +2371,26 @@ const hecho={};
 const TABS_EXEC = ['handicap','tabla','stats','records','versus','prime'];
 // Botones de arriba con sub-barra (subtabs-<id>), como en pitch & putt. El orden es el de la barra.
 const GRUPOS_TABS = Object.fromEntries(['global','leyenda','club'].map(g => [g, [...document.querySelectorAll('#subtabs-'+g+' .subtab')].map(e => e.dataset.tab)]));
+// ── Visitas (26/12/2026, Capi) ── Suma 1 en Firebase (`visitas/AAAA-MM-DD/clave`) cada vez que se abre una página o una
+// pestaña. Solo totales por día: ni quién, ni qué móvil. No cuenta fuera de la web ni en los móviles con clave de capitán.
+// Las reglas de Firebase solo dejan sumar de uno en uno, y leerlo solo al capitán (Club → Visitas, en equipo.html).
+function _cuenta(clave){
+  if(!/(^|\.)theironsgolfclub\.com$/.test(location.hostname) || navigator.webdriver || tjLS.get('capi')) return;
+  fetch(TJ_FB_CONFIG.databaseURL + '/visitas/' + _hoyMadrid() + '/' + clave + '.json?print=silent',
+    { method:'PUT', keepalive:true, body:'{".sv":{"increment":1}}' }).catch(() => {});
+}
+// La página cuenta al abrirse y al volver a ella después de media hora (la app se queda abierta en el móvil).
+function _cuentaPagina(clave){
+  let ult = Date.now(); _cuenta(clave);
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden && Date.now() - ult > 30*60000) _cuenta(clave);
+    ult = Date.now();
+  });
+}
+let _visitasOn = false;   // se enciende tras abrir la primera pestaña, que sale sola
 let MODO = 'golf', TAB = 'handicap';
-function showTab(t){
+function showTab(t, sinContar){
+  if(_visitasOn && !sinContar) _cuenta((MODO==='executive' && (GRUPOS_TABS[t] ? t!=='club' : TABS_EXEC.includes(t)) ? 'exec-' : 'golf-') + (GRUPOS_TABS[t] ? 'b_' : '') + t);
   if(GRUPOS_TABS[t]) t = GRUPOS_TABS[t][0];
   TAB = t;
   const id = MODO==='executive' && TABS_EXEC.includes(t) ? 'executive' : t;
@@ -2391,8 +2409,8 @@ function showTab(t){
 document.querySelectorAll('.tab-ico-laurel').forEach(e=>{ e.innerHTML = ICONO_LAUREL; });
 document.querySelectorAll('.tab, .subtab').forEach(x=>x.addEventListener('click',()=>showTab(x.dataset.tab)));
 // Cambiar de juego deja la misma pestaña abierta.
-document.querySelectorAll('.modo').forEach(x=>x.addEventListener('click',()=>{ MODO=x.dataset.modo; showTab(TAB); }));
-showTab('handicap');
+document.querySelectorAll('.modo').forEach(x=>x.addEventListener('click',()=>{ if(MODO!=='executive' && x.dataset.modo==='executive') _cuenta('exec-b_modo'); MODO=x.dataset.modo; showTab(TAB, true); }));
+showTab('handicap'); _visitasOn = true; _cuentaPagina('web-golf');
 </script>
 </body>
 </html>

@@ -1490,6 +1490,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
   <div class="subtab" data-tab="equipo" onclick="showTab('equipo',event)">👥 Equipo</div>
   <div class="subtab" data-tab="instrucciones" onclick="showTab('instrucciones',event)">📖 Guía</div>
   <div class="subtab" data-tab="campos" onclick="showTab('campos',event)">🗺️ Campos</div>
+  <div class="subtab" data-tab="visitas" onclick="showTab('visitas',event)" style="display:none">👁️ Visitas</div>
 </div>
 <div id="tab-handicapglobal" class="content"></div>
 <div id="tab-ironsito" class="content" style="display:none"></div>
@@ -1512,6 +1513,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
 <div id="tab-palmares" class="content" style="display:none"></div>
 <div id="tab-tour" class="content" style="display:none"></div>
 <div id="tab-campos" class="content" style="display:none"></div>
+<div id="tab-visitas" class="content" style="display:none"></div>
 <div id="tab-instrucciones" class="content" style="display:none"></div>
 <div id="tab-calendario" class="content" style="display:none"></div>
 <div id="tab-equipo" class="content" style="display:none"></div>
@@ -1999,6 +2001,7 @@ const CLUB_TABS = [...document.querySelectorAll('#subtabs-club .subtab')].map(e 
 // Pestañas con sub-barra: el id es el data-tab de su botón de arriba y el de su barra (subtabs-<id>).
 const GRUPOS_TABS = { handicapglobal: HCPGLOBAL_TABS, competiciones: COMPETICIONES_TABS, leyenda: LEYENDA_TABS, club: CLUB_TABS };
 
+let _visitasOn = false;   // se enciende tras abrir la primera pestaña, que sale sola
 function showTab(t,ev){
   // Ocultar todos los content
   document.querySelectorAll('.content').forEach(el=>el.style.display='none');
@@ -2008,6 +2011,9 @@ function showTab(t,ev){
   // Mostrar el contenido pedido
   const el = document.getElementById('tab-'+t);
   if(!el) return;
+  const bot = ev && ev.currentTarget;   // los botones con sub-barra se cuentan aparte de la pestaña que abren
+  if(_visitasOn && t !== 'visitas') _cuenta('pp-' + (bot && bot.classList.contains('tab') && GRUPOS_TABS[bot.dataset.tab] ? 'b_' + bot.dataset.tab : t));
+  document.querySelector('.subtab[data-tab="visitas"]').style.display = tjLS.get('capi') ? '' : 'none';
   el.style.display='block';
   if(!el.dataset.rendered){renderTab(t);el.dataset.rendered='1';}
 
@@ -2069,7 +2075,7 @@ const _hayPartidoHoy = () => _noticiaUltima() === _hoyMadrid();
 setTimeout(() => { _puntoCumple(); _miraCumple(); }, 0);
 // Dos vistas, Ironsito | Diario, con los mismos botones que Hándicap | Prime.
 let _ironVista = 'ironsito';
-window._ironVer = v => { _ironVista = v; renderIronsito(document.getElementById('tab-ironsito')); window.scrollTo(0, 0); };
+window._ironVer = v => { if(v === 'diario') _cuenta((_soloTab ? 'golf' : 'pp') + '-ironstv'); _ironVista = v; renderIronsito(document.getElementById('tab-ironsito')); window.scrollTo(0, 0); };
 function renderIronsito(el){
   // Qué sale en portada: el día del partido, la portada del Diario; si no, el cumpleaños; si no, Ironsito.
   // Las crónicas de otros días están solo en el Diario.
@@ -2095,10 +2101,65 @@ function renderIronsito(el){
     + (partido || fiesta ? '' : '<div style="font-size:19px;font-weight:700;color:#1a1a1a;line-height:1.35">Próximamente podrás hacerme preguntas</div>') + '</div>';
   el.innerHTML = h;
 }
+// ── Visitas (26/12/2026, Capi) ── Suma 1 en Firebase (`visitas/AAAA-MM-DD/clave`) cada vez que se abre una página o una
+// pestaña. Solo totales por día: ni quién, ni qué móvil. No cuenta fuera de la web ni en los móviles con clave de capitán.
+// Las reglas de Firebase solo dejan sumar de uno en uno, y leerlo solo al capitán (Club → Visitas, en equipo.html).
+function _cuenta(clave){
+  if(!/(^|\.)theironsgolfclub\.com$/.test(location.hostname) || navigator.webdriver || tjLS.get('capi')) return;
+  fetch(TJ_FB_CONFIG.databaseURL + '/visitas/' + _hoyMadrid() + '/' + clave + '.json?print=silent',
+    { method:'PUT', keepalive:true, body:'{".sv":{"increment":1}}' }).catch(() => {});
+}
+// La página cuenta al abrirse y al volver a ella después de media hora (la app se queda abierta en el móvil).
+function _cuentaPagina(clave){
+  let ult = Date.now(); _cuenta(clave);
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden && Date.now() - ult > 30*60000) _cuenta(clave);
+    ult = Date.now();
+  });
+}
+// Club → Visitas: lo que más se abre. La pestaña solo sale en el móvil del capitán, y las reglas de Firebase solo le dejan leer a él.
+let _visDias = 7, _visDatos = null;
+window._visVer = n => { _visDias = n; _pintaVisitas(document.getElementById('tab-visitas')); };
+function renderVisitas(el){
+  el.innerHTML = '<div style="padding:28px 12px;color:#6b7280">Cargando…</div>';
+  tjUid().then(() => firebase.database().ref('visitas').once('value'))
+    .then(s => { _visDatos = s.val() || {}; _pintaVisitas(el); })
+    .catch(() => { el.innerHTML = '<div style="padding:28px 12px;color:#6b7280">No se han podido cargar las visitas. Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).</div>'; });
+}
+function _pintaVisitas(el){
+  // Nombres: los de pitch & putt salen de sus botones; los de golf, de aquí (están en golf.html).
+  const nom = {}, txt = b => b.textContent.trim() || b.title;
+  document.querySelectorAll('.subtabs .subtab').forEach(b => { nom['pp-' + b.dataset.tab] = txt(b); });
+  document.querySelectorAll('.tabs .tab').forEach(b => { const g = GRUPOS_TABS[b.dataset.tab]; nom['pp-' + (g ? 'b_' : '') + b.dataset.tab] = (b.dataset.tab === 'tarjeta' ? '➕ Tarjeta' : txt(b)) + (g ? ' (botón de arriba)' : ''); });
+  Object.assign(nom, { 'pp-primeglobal':'⭐ Prime', 'pp-ironstv':'📺 Irons TV' });
+  delete nom['pp-visitas']; delete nom['pp-comandos'];
+  const J = { b_global:'🌐 Global (botón de arriba)', b_leyenda:'Leyenda (botón de arriba)', handicap:'🏆 Hándicap', prime:'⭐ Prime', tabla:'📋 Tabla', stats:'📊 Stats', records:'📈 Records', versus:'⚡ Versus' };
+  Object.keys(J).forEach(k => { nom['golf-' + k] = J[k]; nom['exec-' + k] = J[k]; });
+  Object.assign(nom, { 'exec-b_modo':'Entran en Executive', 'golf-b_club':'🛡️ Club (botón de arriba)', 'golf-equipo':'👥 Equipo', 'golf-campos':'🗺️ Campos', 'golf-calendario':'📅 Calendario', 'golf-ironsito':'Ironsito', 'golf-ironstv':'📺 Irons TV', 'golf-tarjeta':'➕ Tarjeta',
+    'web-portada':'Portada', 'web-sponsors':'Sponsors', 'web-members':'Members', 'web-equipo':'Pitch & putt', 'web-golf':'Golf' });
+  const hoy = _hoyMadrid(), d0 = new Date(hoy + 'T12:00:00Z'); d0.setUTCDate(d0.getUTCDate() - _visDias + 1);
+  const desde = _visDias ? d0.toISOString().slice(0,10) : '', tot = {};
+  const dias = Object.keys(_visDatos).filter(d => d >= desde && d <= hoy);
+  dias.forEach(d => Object.entries(_visDatos[d]).forEach(([k,v]) => { if(nom[k] && v > 0) tot[k] = (tot[k] || 0) + Number(v); }));
+  const esc = s => s.replace(/&/g,'&amp;');
+  const bloque = (titulo, pre) => {
+    const ks = Object.keys(nom).filter(k => k.startsWith(pre + '-')), con = ks.filter(k => tot[k]).sort((a,b) => tot[b] - tot[a]), sin = ks.filter(k => !tot[k]);
+    const max = con.length ? tot[con[0]] : 1;
+    return '<div style="font-size:15px;font-weight:700;color:#1a1a1a;margin:22px 0 6px">' + titulo + '</div>'
+      + con.map(k => '<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:13px"><span style="flex:0 0 46%;color:#333">' + esc(nom[k]) + '</span>'
+        + '<span style="flex:1"><span style="display:block;height:8px;border-radius:4px;background:#8A6A4E;width:' + Math.max(2, 100*tot[k]/max) + '%"></span></span><b style="min-width:34px;text-align:right">' + tot[k] + '</b></div>').join('')
+      + (sin.length ? '<div style="font-size:12px;color:#767676;margin-top:7px;line-height:1.5">' + (con.length ? 'Sin abrir: ' + sin.map(k => esc(nom[k])).join(' · ') : 'Nada todavía.') + '</div>' : '');
+  };
+  el.innerHTML = '<div style="max-width:620px;padding:4px 12px 40px"><div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;font-size:13px">'
+    + [[1,'Hoy'],[7,'7 días'],[30,'30 días'],[0,'Todo']].map(([n,t]) => '<button type="button" onclick="_visVer(' + n + ')" style="font:inherit;cursor:pointer;border-radius:6px;padding:4px 10px;' + (n === _visDias ? 'font-weight:600;color:#1a1a1a;background:#f5f2ec;border:1px solid #1a1a1a' : 'font-weight:500;color:#767676;background:#fff;border:1px solid #ddd') + '">' + t + '</button>').join('') + '</div>'
+    + bloque('Páginas','web') + bloque('Pitch &amp; putt','pp') + bloque('Golf','golf') + bloque('Executive','exec')
+    + '<div style="font-size:12px;color:#767676;margin-top:22px;line-height:1.5">Son veces que se abre, no personas. Tus toques con clave de capitán no cuentan. Hándicap sale solo al entrar: aquí solo suma cuando lo pulsan.</div></div>';
+}
 function renderTab(t){
   const el=document.getElementById('tab-'+t);
   if(t==='equipo')renderEquipo(el);
   else if(t==='campos')renderCampos(el);
+  else if(t==='visitas'){ renderVisitas(el); setTimeout(() => { el.dataset.rendered=''; }, 0); }   // se pide cada vez que se abre
   else if(t==='instrucciones')renderInstrucciones(el);
   else if(t==='calendario')renderCalendario(el);
   else if(t==='ironsito')renderIronsito(el);
@@ -14958,7 +15019,7 @@ if(_soloTab){
   const caja = document.getElementById('tab-' + _soloTab);
   const avisa = () => window.parent.postMessage({ ironsAlto: Math.ceil(caja.getBoundingClientRect().height) }, '*');
   new ResizeObserver(avisa).observe(caja); avisa();
-} else showTab('handicapglobal');
+} else { showTab('handicapglobal'); _visitasOn = true; _cuentaPagina('web-equipo'); }
 </script>
 
 <!-- Modal Hándicap Global: 10 últimas actuaciones -->
