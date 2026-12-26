@@ -88,7 +88,6 @@ select,input{font-size:12px;padding:4px 6px;border:1px solid #d1d5db;border-radi
   <div class="subtab" data-tab="versus">⚡ Versus</div>
 </div>
 <div class="subtabs" id="subtabs-club" style="display:none">
-  <div class="subtab" data-tab="bitacora">📓 Bitácora</div>
   <div class="subtab" data-tab="equipo">👥 Equipo</div>
   <div class="subtab" data-tab="campos">🗺️ Campos</div>
 </div>
@@ -100,7 +99,6 @@ select,input{font-size:12px;padding:4px 6px;border:1px solid #d1d5db;border-radi
 <div id="tab-campos" class="content"></div>
 <div id="tab-versus" class="content"></div>
 <div id="tab-prime" class="content"></div>
-<div id="tab-bitacora" class="content"></div>
 <div id="tab-executive" class="content"></div>
 <div id="tab-equipo" class="content"></div>
 <div id="tab-calendario" class="content" style="padding:0"></div>
@@ -891,7 +889,7 @@ function renderCampos(el){
 // Firebase Realtime Database del club. Solo se carga al abrir la pestaña ➕.
 // Esta configuración es pública por diseño: lo que protege los datos son las
 // reglas de seguridad de la base de datos, no estas claves.
-// Crónicas de golf para el Diario de Ironsito (26/12/2026, Capi). El Diario vive en equipo.html:
+// Crónicas de golf para el Irons TV (26/12/2026, Capi). Irons TV vive en equipo.html:
 // PROCEDIMIENTO tras meter una tarjeta de golf: ejecutar cronicasGolf() con Node y pegar allí el
 // resultado en GOLF_CRONICAS.
 function cronicasGolf(){
@@ -1629,12 +1627,12 @@ function renderExecutive(el){
   const {vueltas, est, parV, hv} = EXEC_DATOS;
   const nota = `<p class="nota">Campo especial (9 hoyos jugados dos veces, par ${parV}), con hándicap propio que no se mezcla con el de los demás campos. Cada partida cuenta como una vuelta de ${EXEC.HOYOS_VUELTA} hoyos. HCP Executive = media de los golpes sobre el par (${parV}) de las últimas ${EXEC.VENTANA} vueltas, sin descartes; no hay HCP hasta completar ${EXEC.VENTANA}. Se juega a triple bogey: cada hoyo cuenta como máximo par + ${WHS.TOPE_JUEGO}.</p>`;
   // Mismos títulos que en golf
-  const TIT = {handicap:tituloHcpPrime('handicap')+nota, tabla:'<h2>Tabla de vueltas</h2>', stats:'<h2>Stats</h2>', records:'<h2>Records</h2>', versus:'<h2>Versus</h2>', prime:tituloHcpPrime('prime'), bitacora:'<h2>Bitácora</h2>'};
+  const TIT = {handicap:tituloHcpPrime('handicap')+nota, tabla:'<h2>Tabla de vueltas</h2>', stats:'<h2>Stats</h2>', records:'<h2>Records</h2>', versus:'<h2>Versus</h2>', prime:tituloHcpPrime('prime')};
   let h = '';
   const sinVueltas = !vueltas.length;
   const pie = v => fmtFecha(v.fecha);
   // Secciones: las elige la barra de pestañas de arriba (ver showTab)
-  const SUB_PP = {stats:renderStatsPPGolf, versus:renderVersusGolf, prime:renderPrimeGolf, bitacora:renderBitacoraGolf};
+  const SUB_PP = {stats:renderStatsPPGolf, versus:renderVersusGolf, prime:renderPrimeGolf};
   if(sinVueltas){
     h += TABS_EXEC.map(k=>`<div class="exsec" data-sec="${k}" style="display:none">${TIT[k]}${vacio('Aún no hay vueltas en el Executive.')}</div>`).join('');
   } else {
@@ -1649,7 +1647,7 @@ function renderExecutive(el){
   h += `<div class="exsec" data-sec="tabla" style="display:none">${TIT.tabla}<div id="ex-tabla"></div></div>`;
   // Records: mismas secciones y estética que los Records de pitch & putt
   h += `<div class="exsec" data-sec="records" style="display:none">` + TIT.records + recordsPP(vueltasJugadorTodas('exec'), 'Executive') + `</div>`;
-  // Stats (con Rendimiento dentro) · Versus · Prime · Bitácora: mismas funciones que en golf, con la fuente del Executive
+  // Stats (con Rendimiento dentro) · Versus · Prime: mismas funciones que en golf, con la fuente del Executive
   h += Object.keys(SUB_PP).map(k=>`<div class="exsec" data-sec="${k}" style="display:none">${TIT[k]}<div id="ex-${k}"></div></div>`).join('');
   }
   el.innerHTML = h;
@@ -1793,9 +1791,9 @@ function renderFicha(el, ap){
 }
 
 // ============================================================
-// PESTAÑAS COPIADAS DE PITCH & PUTT: Stats (con Rendimiento dentro) · Versus · Prime · Bitácora
+// PESTAÑAS COPIADAS DE PITCH & PUTT: Stats (con Rendimiento dentro) · Versus · Prime
 // Misma estética que las de pitch & putt (renderRendimientoGlobal, renderStatsGlobal,
-// renderVersus, renderPrimeGlobal, renderBitacoraGlobal). Sirven para los campos de 18
+// renderVersus, renderPrimeGlobal). Sirven para los campos de 18
 // (fuente 'c18', hándicap WHS) y para el Executive (fuente 'exec', HCP Executive).
 // Todo va sobre el par de cada hoyo. En golf no hay contextos ni oxidación,
 // así que esos filtros y columnas no existen aquí.
@@ -1846,7 +1844,7 @@ function fuenteGolf(tipo){
   return F;
 }
 
-// Foto de cada domingo a las 23:59 (como la Bitácora de pitch & putt)
+// Foto de cada domingo a las 23:59 (como en pitch & putt)
 function historicoN1Golf(F){
   if(!F.acts.length) return null;
   const primera = F.acts[0].fechaD;
@@ -1865,7 +1863,7 @@ function historicoN1Golf(F){
   return historialN1.length ? {historialN1} : null;
 }
 
-// Popup de la ventana de hándicap (Bitácora y Prime)
+// Popup de la ventana de hándicap (Prime)
 function popupVentanaGolf(F, id, titulo, jugadorAp, ts){
   const data = F.hcpEn(jugadorAp, new Date(ts));
   if(!data.used.length) return;
@@ -1893,41 +1891,6 @@ function popupVentanaHTML(id){
   return `<div id="${id}" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:20px;max-width:680px;width:94%;max-height:85vh;overflow:hidden;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25),0 0 0 1px rgba(0,0,0,0.08);z-index:9999">
     <div onclick="document.getElementById('${id}').style.display='none'" style="position:absolute;top:10px;right:14px;font-size:18px;color:#9ca3af;cursor:pointer;line-height:1;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3f4f6">×</div>
     <div id="${id}-body" style="overflow-y:auto;padding-right:4px;padding-top:4px"></div></div>`;
-}
-
-// ── 📓 BITÁCORA ──
-function renderBitacoraGolf(el, F){
-  const hist = historicoN1Golf(F);
-  let h = '<div style="max-width:720px;margin:0 auto;padding:20px 16px">';
-  h += `<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:6px">📓 Bitácora · ${F.hcpLbl}</div>`;
-  h += `<div style="font-size:14px;color:#374151;margin-bottom:18px">Foto semanal del ${F.hcpLbl}: cada <b>domingo a las 23:59</b> se toma una instantánea y se corona al nº1 de la semana. Solo cuenta si hay <b>≥${UMBRAL_N1_GOLF} jugadores</b> con hándicap.</div>`;
-  if(!hist){
-    el.innerHTML = h + `<div style="padding:24px;background:#fef9c3;border:1px solid #fde68a;border-radius:10px;text-align:center;font-size:13px;color:#854d0e">Aún no se ha alcanzado el umbral de ≥${UMBRAL_N1_GOLF} jugadores con hándicap. Sigue jugando.</div></div>`;
-    return;
-  }
-  const popId = el.id + '-pop';
-  const rows = hist.historialN1;
-  for(let k = rows.length-1; k >= 0; k--){
-    const fecha = new Date(rows[k].ts);
-    let t = '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin-bottom:14px">';
-    t += `<div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:10px">${k+1}ª semana (foto domingo ${_fF(fecha)})</div>`;
-    t += '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f9fafb;color:#6b7280;font-size:11px;text-transform:uppercase;letter-spacing:0.4px">'
-      + '<th style="text-align:center;padding:8px 6px;border-bottom:1px solid #e5e7eb;width:30px">#</th>'
-      + '<th style="text-align:left;padding:8px 6px;border-bottom:1px solid #e5e7eb">Jugador</th>'
-      + '<th style="text-align:center;padding:8px 6px;border-bottom:1px solid #e5e7eb">n</th>'
-      + `<th style="text-align:right;padding:8px 6px;border-bottom:1px solid #e5e7eb">${F.hcpLbl}</th></tr></thead><tbody>`;
-    rows[k].ranking.forEach((r,i) => {
-      const camp = i === 0, bgRow = camp ? '#fef9c3' : (i%2===0 ? '#fff' : '#fafafa');
-      t += `<tr style="background:${bgRow};cursor:pointer" data-pj="${r.jugador}" data-pts="${rows[k].ts}" title="Ver ventana">`
-        + `<td style="text-align:center;padding:8px 6px;font-weight:700;color:${camp?'#854d0e':'#6b7280'}">${i+1}</td>`
-        + `<td style="text-align:left;padding:8px 6px"><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:5px;background:${_colorJ(r.jugador)};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#333">${r.jugador.slice(0,3)}</div><span style="font-weight:${camp?700:500}">${r.jugador}</span></div></td>`
-        + `<td style="text-align:center;padding:8px 6px;color:#6b7280">${r.n}</td>`
-        + `<td style="text-align:right;padding:8px 6px;font-family:monospace;font-weight:700;color:${camp?'#854d0e':'#1a1a1a'}">${F.fmtHcp(r.hcp)}</td></tr>`;
-    });
-    h += t + '</tbody></table></div>';
-  }
-  el.innerHTML = h + popupVentanaHTML(popId) + '</div>';
-  el.querySelectorAll('[data-pj]').forEach(r => r.addEventListener('click', () => popupVentanaGolf(F, popId, 'Ventana', r.dataset.pj, +r.dataset.pts)));
 }
 
 // ── ⭐ PRIME ──
@@ -2358,7 +2321,7 @@ function _abreCompartida(el, cual){
 }
 // ── Cumpleaños (25/12/2026, Capi) ── Carta con punto rojo en Ironsito el día que cumple alguien. Aquí NO hay fechas:
 // se pregunta a Firebase solo por hoy (`cumples/AAAA-MM-DD`) y sus reglas solo dejan leer ese nodo durante ese día.
-// Fecha de la última jornada contada en el Diario de Ironsito: tiene que ser la misma que calcula
+// Fecha de la última jornada contada en el Irons TV: tiene que ser la misma que calcula
 // equipo.html (_noticiaUltima). Se cambia en cada jornada, también en las de pitch & putt.
 const IRONSITO_NOTICIA = '2026-12-24';
 const _hayPartidoHoy = () => IRONSITO_NOTICIA === _hoyMadrid();
@@ -2401,11 +2364,11 @@ function renderIronsito(el){
   if(!el.querySelector('iframe')) _abreCompartida(el, 'ironsito');
 }
 const conTitulo = (t, fn) => el => { el.innerHTML = t; const d = document.createElement('div'); d.id = el.id+'-in'; el.appendChild(d); fn(d, fuenteGolf('c18')); };
-const RENDER={tarjeta:renderTarjeta,ironsito:renderIronsito,calendario:el=>_abreCompartida(el,'calendario'),versus:conTitulo('<h2>Versus</h2>',renderVersusGolf),prime:conTitulo(tituloHcpPrime('prime'),renderPrimeGolf),bitacora:conTitulo('<h2>Bitácora</h2>',renderBitacoraGolf),handicap:renderHandicap,stats:conTitulo('<h2>Stats</h2>',renderStatsPPGolf),tabla:renderTabla,records:renderRecords,campos:renderCampos,executive:renderExecutive,equipo:renderEquipo};
+const RENDER={tarjeta:renderTarjeta,ironsito:renderIronsito,calendario:el=>_abreCompartida(el,'calendario'),versus:conTitulo('<h2>Versus</h2>',renderVersusGolf),prime:conTitulo(tituloHcpPrime('prime'),renderPrimeGolf),handicap:renderHandicap,stats:conTitulo('<h2>Stats</h2>',renderStatsPPGolf),tabla:renderTabla,records:renderRecords,campos:renderCampos,executive:renderExecutive,equipo:renderEquipo};
 const hecho={};
 // Dos juegos con las mismas pestañas (25/12/2026, Capi). Las de TABS_EXEC tienen versión
 // propia en el Executive; Campos, Equipo, Calendario, Ironsito y ➕ son comunes a los dos.
-const TABS_EXEC = ['handicap','tabla','stats','records','versus','prime','bitacora'];
+const TABS_EXEC = ['handicap','tabla','stats','records','versus','prime'];
 // Botones de arriba con sub-barra (subtabs-<id>), como en pitch & putt. El orden es el de la barra.
 const GRUPOS_TABS = Object.fromEntries(['global','leyenda','club'].map(g => [g, [...document.querySelectorAll('#subtabs-'+g+' .subtab')].map(e => e.dataset.tab)]));
 let MODO = 'golf', TAB = 'handicap';
