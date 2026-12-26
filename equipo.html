@@ -7956,7 +7956,7 @@ const PORTADA_TXT = {
   '2026-12-23': { h2:'está imparable', p:'Hace el par, 54 golpes con 4 birdies, y suma su tercera victoria. Y ahora también es líder del hándicap.',
     s:['Capi','Récord','Diez greens para Capi','Récord de GIR en un partido. Acaba segundo en el día con más gente: doce.'] },
   '2026-12-24G': { h2:'regalo de Nochebuena', p:'Gana en el Executive con 75 golpes y tres birdies seguidos, en los hoyos 2, 3 y 4.',
-    s:['Marc','Debut','Marc y Xavi se estrenan','Primer día en el Executive para los dos: 82 y 89 golpes.'] },
+    s:[['Marc','Xavi'],'Debut','Marc y Xavi se estrenan','Primer día en el Executive para los dos: 82 y 89 golpes.'] },
 };
 // Silueta de cada jugador: recorta su foto de EQUIPO para ponerla sobre el campo. Sin silueta, sale la foto entera.
 const PORTADA_SILUETA = {
@@ -8049,7 +8049,7 @@ function _ptHTML(c){
     + '<div class="pt-h" style="' + campo + '">' + hero + '<span class="pt-k">' + (T.k || (c.golf ? (d.getDay() === 5 ? 'Viernes de golf · ' : 'Golf · ') + c.campo.replace('Golf ', '') : c.tipo + ' · ' + c.campo)) + '</span></div>'
     + '<div class="pt-t"><h2 style="font-size:' + u(_ptTam(h1, 338, 176)) + '">' + h1 + '</h2><h3 style="font-size:' + u(_ptTam(h2, 336, 58)) + (/q/i.test(h1) ? ';margin-top:' + u(_ptTam(h1, 338, 176) * .19) : '') + '">' + h2 + '</h3>'
     + '<p>' + (T.p || _crResumen(c)) + '</p></div>'
-    + (T.s ? '<div class="pt-b"><div class="pt-f" style="' + campo + '">' + foto(T.s[0]) + '</div><div class="pt-x"><u>' + T.s[1] + '</u><h4>' + T.s[2] + '</h4><p>' + T.s[3] + '</p></div></div>' : '')
+    + (T.s ? '<div class="pt-b"><div class="pt-f" style="' + campo + (Array.isArray(T.s[0]) ? ';width:' + u(172) : '') + '">' + (Array.isArray(T.s[0]) ? foto(T.s[0][0], 'width:' + u(140) + ';left:' + u(-30)) + foto(T.s[0][1], 'width:' + u(140) + ';left:' + u(58)) : foto(T.s[0])) + '</div><div class="pt-x"><u>' + T.s[1] + '</u><h4>' + T.s[2] + '</h4><p>' + T.s[3] + '</p></div></div>' : '')
     + '<div class="pt-c"><h5>' + (T.cl || 'Clasificación') + '</h5><div class="pt-g">' + r.slice(0, 4).map(x => '<div class="pt-j"><div style="' + campo + '">' + foto(x[0]) + '</div><b>' + pos(x[1]) + '</b><span>' + x[0] + '</span><em>' + x[1] + ' <small>(' + dp(x[1]) + ')</small></em></div>').join('') + '</div>'
     + (resto || T.nota ? '<div class="pt-z">' + (T.nota || resto) + '</div>' : '') + '</div></div></div>';
 }
