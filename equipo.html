@@ -1491,6 +1491,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
   <div class="subtab" data-tab="instrucciones" onclick="showTab('instrucciones',event)">📖 Guía</div>
   <div class="subtab" data-tab="campos" onclick="showTab('campos',event)">🗺️ Campos</div>
   <div class="subtab" data-tab="visitas" onclick="showTab('visitas',event)" style="display:none">👁️ Visitas</div>
+  <div class="subtab" data-tab="codigos" onclick="showTab('codigos',event)" style="display:none">🔑 Códigos</div>
 </div>
 <div id="tab-handicapglobal" class="content"></div>
 <div id="tab-ironsito" class="content" style="display:none"></div>
@@ -1514,6 +1515,7 @@ details.collapsible-section > summary:hover { filter: brightness(0.97); }
 <div id="tab-tour" class="content" style="display:none"></div>
 <div id="tab-campos" class="content" style="display:none"></div>
 <div id="tab-visitas" class="content" style="display:none"></div>
+<div id="tab-codigos" class="content" style="display:none"></div>
 <div id="tab-instrucciones" class="content" style="display:none"></div>
 <div id="tab-calendario" class="content" style="display:none"></div>
 <div id="tab-equipo" class="content" style="display:none"></div>
@@ -2013,8 +2015,8 @@ function showTab(t,ev){
   if(!el) return;
   if(t !== 'ironsito' && _ironChat.length && !_ironPensando){ _ironChat = []; document.getElementById('tab-ironsito').dataset.rendered = ''; }   // al salir se borra lo hablado
   const bot = ev && ev.currentTarget;   // los botones con sub-barra se cuentan aparte de la pestaña que abren
-  if(_visitasOn && t !== 'visitas') _cuenta('pp-' + (bot && bot.classList.contains('tab') && GRUPOS_TABS[bot.dataset.tab] ? 'b_' + bot.dataset.tab : t));
-  document.querySelector('.subtab[data-tab="visitas"]').style.display = tjLS.get('capi') ? '' : 'none';
+  if(_visitasOn && t !== 'visitas' && t !== 'codigos') _cuenta('pp-' + (bot && bot.classList.contains('tab') && GRUPOS_TABS[bot.dataset.tab] ? 'b_' + bot.dataset.tab : t));
+  ['visitas','codigos'].forEach(x => { document.querySelector('.subtab[data-tab="' + x + '"]').style.display = tjLS.get('capi') ? '' : 'none'; });   // solo el capitán
   el.style.display='block';
   if(!el.dataset.rendered){renderTab(t);el.dataset.rendered='1';}
 
@@ -2231,7 +2233,7 @@ window._ironPregunta = async form => {
   } catch(e){ _ironBorrador = p; _ironAviso = 'No tengo cobertura. Mira la conexión y prueba otra vez.'; }
   _ironPensando = ''; _ironPinta();
 };
-// 🔑 Códigos: solo en el móvil del capitán. El intermediario comprueba con Firebase que lo es.
+// Club → 🔑 Códigos: solo en el móvil del capitán. El intermediario comprueba con Firebase que lo es.
 function _ironCodigos(el, cambia){
   el.innerHTML = '<div style="padding:20px 0;color:#6b7280">Cargando…</div>';
   tjUid().then(() => firebase.auth().currentUser.getIdToken())
@@ -2272,7 +2274,7 @@ function renderIronsito(el){
   const cara = (src, w) => '<img src="' + src + '" alt="Ironsito, la mascota de The Irons" style="width:min(' + w + 'px,78%);height:auto;display:block;margin:0 auto 12px">';
   // Botones pegados a la izquierda, a la altura del ➕ (26/12/2026, Capi)
   let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px 12px;font-size:13px">'
-    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].concat(tjLS.get('capi') ? [['codigos','🔑 Códigos']] : []).concat(tjLS.get('capi') || tjLS.get('ironCodigo') ? [['preguntas','❓ Preguntas']] : []).map(([id,txt]) => id === _ironVista
+    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].concat(tjLS.get('capi') || tjLS.get('ironCodigo') ? [['preguntas','❓ Preguntas']] : []).map(([id,txt]) => id === _ironVista
       ? '<span style="font-weight:600;color:#1a1a1a;background:#f5f2ec;border:1px solid #1a1a1a;border-radius:6px;padding:4px 10px">' + txt + '</span>'
       : '<button type="button" onclick="_ironVer(\'' + id + '\')" style="font:inherit;font-weight:500;color:#767676;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;cursor:pointer">' + txt + '</button>').join('') + '</div>'
     + '<div style="max-width:' + (_ironVista === 'diario' ? 720 : partido ? 460 : 420) + 'px;margin:0 auto;padding:0 0 40px;text-align:center">';
@@ -2282,7 +2284,6 @@ function renderIronsito(el){
     return;
   }
   if(_ironVista === 'preguntas'){ el.innerHTML = h + '<div data-preguntas></div></div>'; _ironPreguntas(el.querySelector('[data-preguntas]')); return; }
-  if(_ironVista === 'codigos'){ el.innerHTML = h + '<div data-codigos></div></div>'; _ironCodigos(el.querySelector('[data-codigos]')); return; }
   h += (partido ? '' : cara(_ironTope() ? IRONSITO_DORMIDO : fiesta ? IRONSITO_FIESTA : nadal ? IRONSITO_NADAL : IRONSITO_CARA, _ironAncho()))
     + (nadal ? '<div style="font-size:26px;font-weight:800;color:#a81f24;line-height:1.1;margin:0 0 8px">Bon Nadal</div>' : '')
     + (fiesta ? '<div style="font-size:22px;font-weight:700;color:#1a1a1a;line-height:1.3">🎂 Hoy cumple años ' + _cumpleQuien + '<br>¡Felicidades!</div>' : '')
@@ -2323,7 +2324,7 @@ function _pintaVisitas(el){
   document.querySelectorAll('.subtabs .subtab').forEach(b => { nom['pp-' + b.dataset.tab] = txt(b); });
   document.querySelectorAll('.tabs .tab').forEach(b => { const g = GRUPOS_TABS[b.dataset.tab]; nom['pp-' + (g ? 'b_' : '') + b.dataset.tab] = (b.dataset.tab === 'tarjeta' ? '➕ Tarjeta' : txt(b)) + (g ? ' (botón de arriba)' : ''); });
   Object.assign(nom, { 'pp-primeglobal':'⭐ Prime', 'pp-ironstv':'📺 Irons TV' });
-  delete nom['pp-visitas']; delete nom['pp-comandos'];
+  delete nom['pp-visitas']; delete nom['pp-codigos']; delete nom['pp-comandos'];
   const J = { b_global:'🌐 Global (botón de arriba)', b_leyenda:'Leyenda (botón de arriba)', handicap:'🏆 Hándicap', prime:'⭐ Prime', tabla:'📋 Tabla', stats:'📊 Stats', records:'📈 Records', versus:'⚡ Versus' };
   Object.keys(J).forEach(k => { nom['golf-' + k] = J[k]; nom['exec-' + k] = J[k]; });
   Object.assign(nom, { 'exec-b_modo':'Entran en Executive', 'golf-b_club':'🛡️ Club (botón de arriba)', 'golf-equipo':'👥 Equipo', 'golf-campos':'🗺️ Campos', 'golf-calendario':'📅 Calendario', 'golf-ironsito':'Ironsito', 'golf-ironstv':'📺 Irons TV', 'golf-tarjeta':'➕ Tarjeta',
@@ -2351,6 +2352,7 @@ function renderTab(t){
   if(t==='equipo')renderEquipo(el);
   else if(t==='campos')renderCampos(el);
   else if(t==='visitas'){ renderVisitas(el); setTimeout(() => { el.dataset.rendered=''; }, 0); }   // se pide cada vez que se abre
+  else if(t==='codigos'){ el.innerHTML = '<div data-codigos style="padding:20px 12px;text-align:center"></div>'; _ironCodigos(el.firstChild); setTimeout(() => { el.dataset.rendered=''; }, 0); }
   else if(t==='instrucciones')renderInstrucciones(el);
   else if(t==='calendario')renderCalendario(el);
   else if(t==='ironsito')renderIronsito(el);
