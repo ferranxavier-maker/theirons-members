@@ -2249,25 +2249,19 @@ function _ironCodigos(el, cambia){
     })
     .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar los códigos. Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).</div>'; });
 }
-// ❓ Preguntas: lo que ha preguntado el equipo, con nombre. Solo en el móvil del capitán.
+// ❓ Preguntas: lo que ha preguntado el equipo, sin decir quién. La ve quien haya entrado con su código.
+// El intermediario solo manda la fecha y la pregunta; al capitán (con su clave), también las de antes de abrir la lista.
 function _ironPreguntas(el){
   el.innerHTML = '<div style="padding:20px 0;color:#6b7280">Cargando…</div>';
-  tjUid().then(() => firebase.auth().currentUser.getIdToken())
-    .then(token => _ironPide({ op:'preguntas', token }))
+  (tjLS.get('capi') ? tjUid().then(() => firebase.auth().currentUser.getIdToken()).then(token => ({ token })) : Promise.resolve({ codigo:tjLS.get('ironCodigo') }))
+    .then(llave => _ironPide({ op:'preguntas', ...llave }))
     .then(r => {
       if(!r.preguntas) throw r;
-      let quien = '';
-      const pinta = () => {
-        const js = [...new Set(r.preguntas.map(x => x.jugador))].sort(), L = r.preguntas.filter(x => !quien || x.jugador === quien);
-        el.innerHTML = '<div style="font-size:19px;font-weight:700;color:#1a1a1a">Lo que preguntan</div>'
-          + '<div style="font-size:14px;color:#6b7280;margin:6px 0 14px">' + (r.total === 1 ? '1 pregunta' : r.total + ' preguntas') + (r.total > r.preguntas.length ? ' (aquí, las ' + r.preguntas.length + ' últimas)' : '') + '. Se guardan un año.</div>'
-          + (js.length ? '<select aria-label="Jugador" style="font:inherit;font-size:16px;padding:8px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;margin-bottom:8px;height:44px;line-height:1.3;box-sizing:border-box"><option value="">Todos</option>' + js.map(j => '<option' + (j === quien ? ' selected' : '') + '>' + _ironEsc(j) + '</option>').join('') + '</select>' : '')
-          + L.map(x => '<details style="text-align:left;border-bottom:1px solid #eee;padding:10px 0"><summary style="cursor:pointer;font-size:15px;line-height:1.4;color:#1a1a1a;overflow-wrap:anywhere"><b>' + _ironEsc(x.jugador) + '</b> <span style="color:#767676;font-size:13px">' + x.dia.slice(8) + '/' + x.dia.slice(5,7) + '</span><br>' + _ironEsc(x.p) + '</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45;background:#f5f2ec;border-radius:10px;padding:9px 12px;margin-top:8px">' + _ironEsc(x.r) + '</div></details>').join('');
-        const s = el.querySelector('select'); if(s) s.addEventListener('change', () => { quien = s.value; pinta(); });
-      };
-      pinta();
+      el.innerHTML = '<div style="font-size:19px;font-weight:700;color:#1a1a1a">Lo que preguntan</div>'
+        + '<div style="font-size:14px;color:#6b7280;margin:6px 0 14px">' + (!r.total ? 'Todavía no hay ninguna.' : r.total === 1 ? '1 pregunta' : r.total + ' preguntas') + (r.total > r.preguntas.length ? ' (aquí, las ' + r.preguntas.length + ' últimas)' : '') + '</div>'
+        + r.preguntas.map(x => '<div style="text-align:left;border-bottom:1px solid #eee;padding:10px 0;font-size:15px;line-height:1.4;color:#1a1a1a;overflow-wrap:anywhere"><span style="color:#767676;font-size:13px">' + x.dia.slice(8) + '/' + x.dia.slice(5,7) + '</span><br>' + _ironEsc(x.p) + '</div>').join('');
     })
-    .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar las preguntas. Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).</div>'; });
+    .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar las preguntas. ' + (tjLS.get('capi') ? 'Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).' : 'Mira la conexión y prueba otra vez.') + '</div>'; });
 }
 function renderIronsito(el){
   // Qué sale en portada: el día del partido, la portada del Diario; si no, el cumpleaños; si no, Ironsito.
@@ -2278,7 +2272,7 @@ function renderIronsito(el){
   const cara = (src, w) => '<img src="' + src + '" alt="Ironsito, la mascota de The Irons" style="width:min(' + w + 'px,78%);height:auto;display:block;margin:0 auto 12px">';
   // Botones pegados a la izquierda, a la altura del ➕ (26/12/2026, Capi)
   let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px 12px;font-size:13px">'
-    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].concat(tjLS.get('capi') ? [['codigos','🔑 Códigos'],['preguntas','❓ Preguntas']] : []).map(([id,txt]) => id === _ironVista
+    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].concat(tjLS.get('capi') ? [['codigos','🔑 Códigos']] : []).concat(tjLS.get('capi') || tjLS.get('ironCodigo') ? [['preguntas','❓ Preguntas']] : []).map(([id,txt]) => id === _ironVista
       ? '<span style="font-weight:600;color:#1a1a1a;background:#f5f2ec;border:1px solid #1a1a1a;border-radius:6px;padding:4px 10px">' + txt + '</span>'
       : '<button type="button" onclick="_ironVer(\'' + id + '\')" style="font:inherit;font-weight:500;color:#767676;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;cursor:pointer">' + txt + '</button>').join('') + '</div>'
     + '<div style="max-width:' + (_ironVista === 'diario' ? 720 : partido ? 460 : 420) + 'px;margin:0 auto;padding:0 0 40px;text-align:center">';
