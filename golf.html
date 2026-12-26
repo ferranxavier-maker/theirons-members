@@ -2287,25 +2287,23 @@ function renderStatsPPGolf(el, F){
   const totalJornadas = new Set(ACTSx.map(a => a.fecha)).size;
   const conGir = ACTSx.filter(a => a.gir != null);
   const hoyosGir = conGir.reduce((s,a) => s + a.golpes.length, 0), totalGir = conGir.reduce((s,a) => s + a.gir, 0), totalTp = conGir.reduce((s,a) => s + a.tp, 0);
-  const desde = totalPartidos ? _fF(ACTSx[0].fechaD) : '—';
   const totalUd = conGir.reduce((s,a) => s + a.nUd, 0), totalSud = conGir.reduce((s,a) => s + a.nSud, 0);
   const cadaGir = n => (hoyosGir ? _cadaTxt(n,hoyosGir,'cada','hoyos') : 'sin GIR apuntados');
-  const desdeGir = conGir.length ? `<div style="margin-top:2px">desde ${_fF(conGir[0].fechaD)}</div>` : '';   // primera vuelta con GIR
   const hio = []; ACTSx.forEach(a => a.golpes.forEach((g,i) => { if(g===1) hio.push({jugador:a.jugador, campo:a.campo, fecha:a.fechaD, hoyo:i+1}); }));
   const cadaHIO = _cadaTxt(hio.length, totalHoyos, 'cada', 'hoyos');
   const popId = el.id + '-hio';
-  const kpi = (bg, bd, t, v, col, s) => `<div style="background:${bg};border-radius:12px;padding:14px 16px;border:1px solid ${bd}"><div style="font-size:11px;color:#555;margin-bottom:4px">${t}</div><div style="font-size:32px;font-weight:700;color:${col};line-height:1">${v}</div><div style="font-size:10px;color:#aaa;margin-top:4px">${s}</div></div>`;
+  const kpi = (bg, bd, t, v, col, s) => `<div style="background:${bg};border-radius:12px;padding:14px 16px;border:1px solid ${bd}"><div style="font-size:11px;color:#555;margin-bottom:4px">${t}</div><div style="font-size:32px;font-weight:700;color:${col};line-height:1">${v}</div>${s ? `<div style="font-size:10px;color:#aaa;margin-top:4px">${s}</div>` : ''}</div>`;
   let h = '<div style="max-width:600px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">'
-    + kpi('#f0fdf4','#bbf7d0','Total vueltas',totalPartidos,'#15803d','desde '+desde)
-    + kpi('#eff6ff','#bfdbfe','Total hoyos jugados',totalHoyos.toLocaleString('es-ES'),'#1d4ed8','18 hoyos × '+totalPartidos+' rondas')
-    + kpi('#fdf4ff','#e9d5ff','Jornadas disputadas',totalJornadas,'#7c3aed','desde '+desde)
+    + kpi('#f0fdf4','#bbf7d0','Total vueltas',totalPartidos,'#15803d','')
+    + kpi('#eff6ff','#bfdbfe','Total hoyos jugados',totalHoyos.toLocaleString('es-ES'),'#1d4ed8','')
+    + kpi('#fdf4ff','#e9d5ff','Jornadas disputadas',totalJornadas,'#7c3aed','')
     + kpi('#f0fdf4','#bbf7d0','Rondas bajo par',totalBajopar,'#65d000',_cadaTxt(totalBajopar,totalPartidos,'de cada','vueltas'))
     + kpi('#fefce8','#fde68a','Total birdies',totalBirdies,'#854d0e',_cadaTxt(totalBirdies,totalHoyos,'cada','hoyos'))
     + `<div${hio.length?` data-hioopen="1"`:''} style="background:#fff7ed;border-radius:12px;padding:14px 16px;border:1px solid #fed7aa${hio.length?';cursor:pointer':''}"><div style="font-size:11px;color:#555;margin-bottom:4px">Holes in one</div><div style="font-size:32px;font-weight:700;color:#ea580c;line-height:1">${hio.length}</div><div style="font-size:10px;color:#aaa;margin-top:4px">${cadaHIO}</div></div>`
-    + kpi('#f0fdf4','#bbf7d0','Total GIR',totalGir,'#16a34a',cadaGir(totalGir)+desdeGir)
-    + kpi('#fef2f2','#fecaca','Total tripateos',totalTp,'#dc2626',cadaGir(totalTp)+desdeGir)
-    + kpi('#f0f9ff','#bae6fd','Total recuperaciones 💪',totalUd,'#0369a1',cadaGir(totalUd)+desdeGir)
-    + kpi('#fffbeb','#fde68a','Total super recuperaciones',totalSud,'#b45309',cadaGir(totalSud)+desdeGir)
+    + kpi('#f0fdf4','#bbf7d0','Total GIR',totalGir,'#16a34a',cadaGir(totalGir))
+    + kpi('#fef2f2','#fecaca','Total tripateos',totalTp,'#dc2626',cadaGir(totalTp))
+    + kpi('#f0f9ff','#bae6fd','Total recuperaciones 💪',totalUd,'#0369a1',cadaGir(totalUd))
+    + kpi('#fffbeb','#fde68a','Total super recuperaciones',totalSud,'#b45309',cadaGir(totalSud))
     + '</div>';
   h += `<div id="${popId}" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center"><div data-stop="1" style="background:#fff;border-radius:16px;padding:20px;max-width:420px;width:90%;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.3)"><div style="font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:14px">⛳ Holes in one</div><div style="max-height:400px;overflow-y:auto;padding-right:4px">`
     + (hio.map((d,i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:${i%2===0?'#fff7ed':'#fff'};border-radius:8px;margin-bottom:4px;border:1px solid #fed7aa66"><div style="font-size:11px;color:#666;font-family:monospace;min-width:74px">${_fF(d.fecha)}</div><div style="width:22px;height:22px;border-radius:5px;background:${_colorJ(d.jugador)};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#333;flex-shrink:0">${d.jugador.slice(0,3)}</div><div style="flex:1;font-size:12px;color:#1a1a1a"><b>${d.jugador}</b> · ${d.campo} <b>H${d.hoyo}</b></div></div>`).join('') || '<div style="font-size:12px;color:#9ca3af;padding:10px 0">Ninguno aún.</div>')
