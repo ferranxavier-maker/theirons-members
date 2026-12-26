@@ -892,6 +892,22 @@ function renderCampos(el){
 // Crónicas de golf para el Irons TV (26/12/2026, Capi). Irons TV vive en equipo.html:
 // PROCEDIMIENTO tras meter una tarjeta de golf: ejecutar cronicasGolf() con Node y pegar allí el
 // resultado en GOLF_CRONICAS.
+// Lo que Ironsito sabe de golf y Executive (26/12/2026): hándicaps y vueltas hoyo a hoyo, en texto. Lo pide equipo.html.
+function datosIronsito(){
+  const es = f => f.split('-').reverse().join('/'), sg = x => (x > 0 ? '+' : '') + x, dos = x => x.toFixed(1).replace('.', ',');
+  const lista = (est, min, val, n, base) => {
+    const f = EQUIPO.map(j => ({ ap:j.apodo, e:est[j.apodo] })).filter(x => x.e);
+    const con = f.filter(x => n(x.e) >= min && val(x.e) != null).sort((a,b) => val(a.e) - val(b.e)), sin = f.filter(x => !con.includes(x));
+    return (con.length ? con.map((x,i) => (i+1) + 'º ' + x.ap + ' ' + dos(val(x.e))).join(', ') : 'nadie todavía') + (sin.length ? '. Sin hándicap aún (hacen falta ' + min + ' vueltas): ' + sin.map(x => x.ap + ' lleva ' + n(x.e)).join(', ') : '') + '. ' + base;
+  };
+  const vuelta = (v, campo, hoyos) => es(v.fecha) + ' ' + campo + ' ' + v.apodo + ': ' + v.bruto + ' (' + sg(v.bruto - v.par) + ') · ' + v.golpes.map((g,i) => (i+1) + '=' + g).join(' ') + (v.G && v.G.gir && v.G.gir.length ? ' · GIR ' + (Array.isArray(v.G.gir) && typeof v.G.gir[0] === 'boolean' ? v.G.gir.map((b,i) => b ? i+1 : 0).filter(Boolean).join(',') : v.G.gir.join(',')) : '');
+  const pares = h => h.map((x,i) => (i+1) + '=' + x.par).join(' ');
+  const campos = [...new Set(ACTS.map(a => a.campo))];
+  return 'HÁNDICAP DE GOLF (campos grandes, sistema WHS): ' + lista(EST, WHS.TABLA_MIN, e => e.hi, e => e.difs.length, 'Es distinto del de pitch & putt.')
+    + '\nHÁNDICAP DEL EXECUTIVE (par ' + EXEC_DATOS.parV + '): ' + lista(EXEC_DATOS.est, EXEC.VENTANA, e => e.hcp, e => e.dpars.length, 'Es la media sobre el par de las últimas ' + EXEC.VENTANA + ' vueltas.')
+    + '\nVUELTAS DE GOLF Y EXECUTIVE, HOYO A HOYO (hoyo=golpes):\n' + 'Pares del Executive: ' + pares(EXEC_DATOS.hv) + '\n' + campos.map(c => 'Pares de ' + c.nombre + ': ' + pares(c.hoyos) + '\n').join('')
+    + EXEC_DATOS.vueltas.map(v => vuelta(v, 'Executive')).concat(ACTS.map(v => vuelta(v, v.campo.corto || v.campo.nombre))).join('\n');
+}
 function cronicasGolf(){
   return GOLF_RONDAS.map(r => {
     const hoyos = (r.campo === EXEC.CAMPO ? EXEC_DATOS.vueltas : ACTS.map(v => ({ ...v, hoyos:v.campo.hoyos }))).filter(v => v.fecha === r.fecha);
@@ -2412,7 +2428,8 @@ document.querySelectorAll('.tab-ico-laurel').forEach(e=>{ e.innerHTML = ICONO_LA
 document.querySelectorAll('.tab, .subtab').forEach(x=>x.addEventListener('click',()=>showTab(x.dataset.tab)));
 // Cambiar de juego deja la misma pestaña abierta.
 document.querySelectorAll('.modo').forEach(x=>x.addEventListener('click',()=>{ if(MODO!=='executive' && x.dataset.modo==='executive') _cuenta('exec-b_modo'); MODO=x.dataset.modo; showTab(TAB, true); }));
-showTab('handicap'); _visitasOn = true; _cuentaPagina('web-golf');
+showTab('handicap');
+if(window.parent === window){ _visitasOn = true; _cuentaPagina('web-golf'); }   // dentro de equipo.html solo da datos: no cuenta
 </script>
 </body>
 </html>

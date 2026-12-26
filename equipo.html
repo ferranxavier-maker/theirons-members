@@ -2011,6 +2011,7 @@ function showTab(t,ev){
   // Mostrar el contenido pedido
   const el = document.getElementById('tab-'+t);
   if(!el) return;
+  if(t !== 'ironsito' && _ironChat.length && !_ironPensando){ _ironChat = []; document.getElementById('tab-ironsito').dataset.rendered = ''; }   // al salir se borra lo hablado
   const bot = ev && ev.currentTarget;   // los botones con sub-barra se cuentan aparte de la pestaña que abren
   if(_visitasOn && t !== 'visitas') _cuenta('pp-' + (bot && bot.classList.contains('tab') && GRUPOS_TABS[bot.dataset.tab] ? 'b_' + bot.dataset.tab : t));
   document.querySelector('.subtab[data-tab="visitas"]').style.display = tjLS.get('capi') ? '' : 'none';
@@ -2083,7 +2084,7 @@ window._ironVer = v => { if(v === 'diario') _cuenta((_soloTab ? 'golf' : 'pp') +
 // cabría todo sin deslizar. En golf manda la ventana de fuera, porque allí esto va dentro de un marco.
 const IRON_CARA_ANCHO = 210;
 const _ironAncho = () => { let a = innerHeight; try { a = window.parent.innerHeight; } catch(e){} return Math.round(Math.max(105, Math.min(IRON_CARA_ANCHO, (a - 430) / 1.27))); };
-// Usuarios que preguntan sin estar en la plantilla. Van con su número, igual que los jugadores: Raquel es la 00.
+// Usuarios que preguntan sin estar en la plantilla. Raquel (nº 00) no es del equipo: está en los estatutos del club.
 const IRON_OTROS = [{ num:0, apodo:'Raquel' }];
 const IRON_USUARIOS = () => IRON_OTROS.concat(EQUIPO).slice().sort((a,b) => a.num - b.num);
 const IRON_SIN_CONTAR = ['Raquel', 'Capi'];   // al entrar con su código, su móvil deja de contar visitas
@@ -2100,8 +2101,10 @@ const IRON_ERRORES = {
   pregunta: 'Esa pregunta no la he entendido. Prueba a escribirla de otra manera.',
   fallo: 'Se me ha ido la bola al agua. Prueba otra vez: esta no te la cuento.' };
 const _ironPide = b => fetch(IRON_URL, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(b) }).then(r => r.json());
-// Lo de hoy se queda solo en este móvil: { dia, quedan, frase, chat:[{p,r}] }.
-const _ironHoy = () => { const h = tjLS.get('ironHoy'); return h && h.dia === _hoyMadrid() ? h : { dia:_hoyMadrid(), quedan:null, chat:[] }; };
+// En el móvil solo se guarda { dia, quedan, frase }. La conversación no: se ve la última respuesta, la siguiente pregunta la
+// sustituye y al salir de Ironsito se borra (26/12/2026, Capi). Las anteriores siguen en memoria para poder decir «¿y el siguiente?».
+let _ironChat = [];
+const _ironHoy = () => { const h = tjLS.get('ironHoy'); return h && h.dia === _hoyMadrid() ? { dia:h.dia, quedan:h.quedan, frase:h.frase } : { dia:_hoyMadrid(), quedan:null }; };
 const _ironGuarda = o => tjLS.set('ironHoy', Object.assign(_ironHoy(), o));
 const _ironTope = () => !!tjLS.get('ironCodigo') && _ironHoy().quedan === 0;
 const _ironEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
@@ -2113,13 +2116,31 @@ function _ironTexto(html){
   return d.body.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/(\| ?)+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
 }
 let _ironDatosMemo = null;
+// Hándicaps y vueltas de golf: los calcula golf.html, que se abre escondida la primera vez que se pregunta.
+let _ironGolfPide = null;
+function _ironGolf(){
+  if(_ironGolfPide) return _ironGolfPide;
+  _ironGolfPide = new Promise(ok => {
+    try { if(window.parent !== window && window.parent.datosIronsito) return ok(window.parent.datosIronsito()); } catch(e){}
+    const m = document.createElement('iframe'); m.style.display = 'none'; m.setAttribute('aria-hidden', 'true');
+    const fin = t => { clearTimeout(reloj); m.remove(); if(!t) _ironGolfPide = null; ok(t); }, reloj = setTimeout(() => fin(''), 8000);
+    m.onload = () => { try { fin(m.contentWindow.datosIronsito()); } catch(e){ fin(''); } };
+    m.src = 'golf.html'; document.body.appendChild(m);
+  });
+  return _ironGolfPide;
+}
+const CUOTA_ANUAL = 100;   // € al año (26/12/2026, Capi)
+const IRON_MAX_HOYOS = 60000;   // letras de hoyo a hoyo que se mandan como mucho: las vueltas más nuevas primero
 function _ironDatos(){
   const hoy = _hoyMadrid();
   if(_ironDatosMemo && _ironDatosMemo.hoy === hoy) return _ironDatosMemo.txt;
   const d2 = v => (v > 0 ? '+' : '') + v, f2 = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ','), es = i => i.slice(8) + '/' + i.slice(5,7) + '/' + i.slice(0,4);
   const dia = iso => DIAS_SEMANA[new Date(iso + 'T12:00:00').getDay()] + ' ' + es(iso);
   const out = ['HOY: ' + dia(hoy)];
-  out.push('JUGADORES: ' + EQUIPO.map(p => p.apodo + (p.tipo === 'socio' ? ' (socio, no juega Interclubs)' : '')).join(', ') + '. RAQUEL: es del club, con el nº 00, pero no está en la plantilla de jugadores.');
+  out.push('JUGADORES: ' + EQUIPO.map(p => p.apodo + (p.tipo === 'socio' ? ' (socio, no juega Interclubs)' : '')).join(', ') + '. RAQUEL (nº 00): no es del equipo ni juega; está en los estatutos del club. No tiene hándicap ni resultados.');
+  out.push('NORMAS SUELTAS: en pitch & putt todos los hoyos son par ' + PAR_HOYO + ': birdie = ' + (PAR_HOYO-1) + ' golpes, par = ' + PAR_HOYO + ', bogey = ' + (PAR_HOYO+1) + ', doble bogey = ' + (PAR_HOYO+2) + ', hole in one = 1. '
+    + 'Si alguien abandona, los hoyos que ha jugado cuentan con sus golpes y, desde el hoyo en que abandona hasta el 18, se le pone bogey (' + GOLPES_ABANDONO + ' golpes) en cada uno. Si abandona antes de empezar, +' + N_HOYOS*(GOLPES_ABANDONO-PAR_HOYO) + '. Ese partido cuenta como los demás.');
+  out.push('CUOTA DEL CLUB: ' + CUOTA_ANUAL + ' € al año.');
   // Hándicaps, con los partidos que cuentan
   const G = PLAYERS.map(j => ({ j, g: calcHandicapGlobal(j) || {} }));
   const con = G.filter(x => typeof x.g.hcp === 'number').sort((a,b) => a.g.hcp - b.g.hcp), sin = G.filter(x => typeof x.g.hcp !== 'number');
@@ -2145,9 +2166,15 @@ function _ironDatos(){
   }
   out.push('CALENDARIO DESDE HOY:\n' + cal.join('\n'));
   // Resultados
-  out.push('RESULTADOS DE PITCH & PUTT (par ' + PAR_CAMPO + '), por jugador. Fecha, competición, campo, golpes, sobre par, birdies:\n' + PLAYERS.map(j => j + ': '
-    + _recopilarActuacionesGlobal(j).slice().sort((a,b) => a.fecha - b.fecha).map(a => es(_crIso(new Date(a.fecha))) + ' ' + (CTX_LABEL[a.src] || a.src) + ' ' + a.campo + (a.recorrido && a.recorrido !== RECORRIDO_DEF ? ' (' + a.recorrido + ')' : '') + ' ' + (PAR_CAMPO + a.delta) + ' ' + d2(a.delta) + ' ' + (a.bir || 0) + 'b' + (a.abandono ? ' abandono' : '')).join('; ')).join('\n'));
-  out.push('RESULTADOS DE GOLF (golpes y birdies). Los hándicaps de golf y Executive no están aquí: se ven en la app de golf:\n' + GOLF_CRONICAS.map(c => es(c.fecha) + ' ' + c.campo + ' par ' + c.par + ': ' + c.res.map(r => r[0] + ' ' + r[1] + ' (' + r[2] + 'b)').join(', ')).join('\n'));
+  const hoyos = new Map(); let gasto = 0;
+  PLAYERS.flatMap(j => _recopilarActuacionesGlobal(j).map(a => ({ k:j + '|' + (+a.fecha) + '|' + a.src + '|' + a.j, a }))).sort((x,y) => y.a.fecha - x.a.fecha).forEach(({ k, a }) => {
+    if(!Array.isArray(a.hoyos)) return;
+    const g = _girDe({ gir:{ x:a.gir } }, 'x'), t = ' [' + a.hoyos.map((v,i) => (i+1) + '=' + v).join(' ') + (Array.isArray(g) && g.length ? '; GIR ' + (typeof g[0] === 'boolean' ? g.map((b,i) => b ? i+1 : 0).filter(Boolean) : g).join(',') : '') + ']';
+    if(gasto + t.length <= IRON_MAX_HOYOS){ gasto += t.length; hoyos.set(k, t); }
+  });
+  out.push('RESULTADOS DE PITCH & PUTT (par ' + PAR_CAMPO + '), por jugador. Fecha, competición, campo, golpes, sobre par, birdies y, entre corchetes, hoyo=golpes (todos los hoyos son par 3; una X vale 5):\n' + PLAYERS.map(j => j + ': '
+    + _recopilarActuacionesGlobal(j).slice().sort((a,b) => a.fecha - b.fecha).map(a => es(_crIso(new Date(a.fecha))) + ' ' + (CTX_LABEL[a.src] || a.src) + ' ' + a.campo + (a.recorrido && a.recorrido !== RECORRIDO_DEF ? ' (' + a.recorrido + ')' : '') + ' ' + (PAR_CAMPO + a.delta) + ' ' + d2(a.delta) + ' ' + (a.bir || 0) + 'b' + (a.abandono ? ' abandono' : '') + (hoyos.get(j + '|' + (+a.fecha) + '|' + a.src + '|' + a.j) || '')).join('; ')).join('\n'));
+  out.push('RESULTADOS DE GOLF (golpes y birdies):\n' + GOLF_CRONICAS.map(c => es(c.fecha) + ' ' + c.campo + ' par ' + c.par + ': ' + c.res.map(r => r[0] + ' ' + r[1] + ' (' + r[2] + 'b)').join(', ')).join('\n'));
   // El resto de pestañas, tal como salen en la app. Equipo no va: ahí están los datos personales.
   [['instrucciones','GUÍA: NORMAS DE TODO'],['ironrace','IRON RACE'],['liga','LIGA'],['tour','SERIES'],['copa','COPA'],['matchplay','MATCH PLAY'],['bolaoro','BOLA DE ORO'],['ranking','RANKING'],['interclubs','INTERCLUBS'],['palmares','PALMARÉS'],['recordsglobal','RECORDS'],['miscelania','MISCELÁNEA'],['honors','HONOR COINS'],['statsglobal','STATS'],['campos','CAMPOS']].forEach(([t, nom]) => {
     try {
@@ -2169,15 +2196,14 @@ function _ironCasilla(){
   const bot = 'font:inherit;font-size:16px;font-weight:600;color:#fff;background:#1a1a1a;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;min-height:48px;height:auto';
   const aviso = _ironAviso ? '<div role="alert" style="font-size:14px;color:#a81f24;margin-top:10px">' + _ironEsc(_ironAviso) + '</div>' : '';
   const globo = (t, mia) => '<div style="text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45;border-radius:14px;padding:10px 13px;margin-top:8px;' + (mia ? 'margin-left:18%;background:#1a1a1a;color:#fff' : 'margin-right:8%;background:#f5f2ec;color:#1a1a1a') + '">' + _ironEsc(t) + '</div>';
-  const chat = h.chat.map(x => globo(x.p, true) + globo(x.r)).join('') + (_ironPensando ? globo(_ironPensando, true) + globo('Pensando el palo…') : '');
+  const ult = _ironChat[_ironChat.length - 1];
+  const chat = _ironPensando ? globo(_ironPensando, true) + globo('Pensando el palo…') : ult ? globo(ult.p, true) + globo(ult.r) : '';
   if(!cod) return '<div style="font-size:17px;font-weight:700;color:#1a1a1a;line-height:1.35">Pregúntame lo que quieras del club</div>'
     + '<form onsubmit="_ironEntra(this);return false" style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input name="c" aria-label="Tu código" placeholder="Tu código" maxlength="8" autocomplete="off" autocapitalize="characters" style="' + caja + ';width:150px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button style="' + bot + '">Entrar</button></form>' + aviso;
   if(tope) return '<div style="font-size:20px;font-weight:700;color:#1a1a1a;line-height:1.35">' + IRON_FRASES_TOPE[h.frase || 0] + '</div>'
     + '<div style="font-size:13px;color:#6b7280;margin-top:6px">Has gastado tus 10 preguntas de hoy</div>' + (chat ? '<div style="margin-top:20px">' + chat + '</div>' : '');
   return '<div style="font-size:19px;font-weight:700;color:#1a1a1a;line-height:1.35">' + (tjLS.get('ironJugador') ? _ironEsc(tjLS.get('ironJugador')) + ', pregúntame' : 'Pregúntame') + '</div>' + (chat ? '<div style="margin:10px 0 4px">' + chat + '</div>' : '')
-    + '<form onsubmit="_ironPregunta(this);return false" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><textarea name="p" aria-label="Tu pregunta" rows="2" maxlength="500" placeholder="¿Cuándo jugamos en Teià?" ' + (_ironPensando ? 'disabled ' : '') + 'oninput="_ironBorra(this.value)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}" style="' + caja + ';flex:1;min-width:0;resize:none">' + _ironEsc(_ironBorrador) + '</textarea><button ' + (_ironPensando ? 'disabled ' : '') + 'style="' + bot + (_ironPensando ? ';opacity:.45' : '') + '">Preguntar</button></form>' + aviso
-    + (h.quedan === null ? '' : '<div style="font-size:13px;color:#6b7280;margin-top:8px">' + (h.quedan === 1 ? 'Te queda 1 pregunta' : 'Te quedan ' + h.quedan + ' preguntas') + ' hoy</div>')
-    + '<div style="font-size:12px;color:#767676;margin-top:4px">Puedo equivocarme. Si es importante, míralo en la app o pregunta a Capi.</div>';
+    + '<form onsubmit="_ironPregunta(this);return false" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><textarea name="p" aria-label="Tu pregunta" rows="2" maxlength="500" placeholder="¿Cuándo jugamos en Teià?" ' + (_ironPensando ? 'disabled ' : '') + 'oninput="_ironBorra(this.value)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}" style="' + caja + ';flex:1;min-width:0;resize:none">' + _ironEsc(_ironBorrador) + '</textarea><button ' + (_ironPensando ? 'disabled ' : '') + 'style="' + bot + (_ironPensando ? ';opacity:.45' : '') + '">Preguntar</button></form>' + aviso;
 }
 const _ironPinta = () => renderIronsito(document.getElementById('tab-ironsito'));
 window._ironBorra = v => { _ironBorrador = v; };
@@ -2195,8 +2221,8 @@ window._ironPregunta = async form => {
   const p = form.p.value.trim(); if(!p || _ironPensando) return;
   _ironPensando = p; _ironAviso = ''; _ironBorrador = ''; _ironPinta();
   try {
-    const h = _ironHoy(), r = await _ironPide({ op:'pregunta', codigo:tjLS.get('ironCodigo'), pregunta:p, previas:h.chat.slice(-3), datos:_ironDatos() });
-    if(r.respuesta) _ironGuarda({ quedan:r.quedan, frase:r.frase, chat:_ironHoy().chat.concat({ p, r:r.respuesta }) });
+    const r = await _ironPide({ op:'pregunta', codigo:tjLS.get('ironCodigo'), pregunta:p, previas:_ironChat.slice(-3), datos:_ironDatos() + '\n\n' + await _ironGolf() });
+    if(r.respuesta){ _ironGuarda({ quedan:r.quedan, frase:r.frase }); _ironChat.push({ p, r:r.respuesta }); }
     else {
       _ironBorrador = p;
       if(r.tope) _ironGuarda({ quedan:0, frase:r.frase });
@@ -15190,7 +15216,9 @@ if(_soloTab){
   const caja = document.getElementById('tab-' + _soloTab);
   const avisa = () => window.parent.postMessage({ ironsAlto: Math.ceil(caja.getBoundingClientRect().height) }, '*');
   new ResizeObserver(avisa).observe(caja); avisa();
-} else { showTab('handicapglobal'); _visitasOn = true; _cuentaPagina('web-equipo'); }
+} else {
+  if(IRON_SIN_CONTAR.includes(tjLS.get('ironJugador'))) tjLS.set('nocuenta', true);   // por si puso el código con una versión anterior
+  showTab('handicapglobal'); _visitasOn = true; _cuentaPagina('web-equipo'); }
 </script>
 
 <!-- Modal Hándicap Global: 10 últimas actuaciones -->
