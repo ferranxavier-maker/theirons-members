@@ -2253,20 +2253,6 @@ function _ironCodigos(el, cambia){
     })
     .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar los códigos. Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).</div>'; });
 }
-// ❓ Preguntas: lo que ha preguntado el equipo, sin decir quién. La ve quien haya entrado con su código.
-// El intermediario manda la fecha, la pregunta y la respuesta (se abre al pulsar), sin el saludo a quien preguntó; al capitán (con su clave), también las de antes de abrir la lista.
-function _ironPreguntas(el){
-  el.innerHTML = '<div style="padding:20px 0;color:#6b7280">Cargando…</div>';
-  (tjLS.get('capi') ? tjUid().then(() => firebase.auth().currentUser.getIdToken()).then(token => ({ token })) : Promise.resolve({ codigo:tjLS.get('ironCodigo') }))
-    .then(llave => _ironPide({ op:'preguntas', ...llave }))
-    .then(r => {
-      if(!r.preguntas) throw r;
-      el.innerHTML = '<div style="font-size:19px;font-weight:700;color:#1a1a1a">Lo que preguntan</div>'
-        + '<div style="font-size:14px;color:#6b7280;margin:6px 0 14px">' + (!r.total ? 'Todavía no hay ninguna.' : r.total === 1 ? '1 pregunta' : r.total + ' preguntas') + (r.total > r.preguntas.length ? ' (aquí, las ' + r.preguntas.length + ' últimas)' : '') + '</div>'
-        + r.preguntas.map(x => '<details style="text-align:left;border-bottom:1px solid #eee;padding:10px 0"><summary style="cursor:pointer;font-size:15px;line-height:1.4;color:#1a1a1a;overflow-wrap:anywhere"><span style="color:#767676;font-size:13px">' + x.dia.slice(8) + '/' + x.dia.slice(5,7) + '</span><br>' + _ironEsc(x.p) + '</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45;background:#f5f2ec;border-radius:10px;padding:9px 12px;margin-top:8px">' + _ironEsc(x.r || '') + '</div></details>').join('');
-    })
-    .catch(() => { el.innerHTML = '<div style="padding:20px 0;color:#6b7280">No he podido cargar las preguntas. ' + (tjLS.get('capi') ? 'Comprueba la conexión o vuelve a poner la clave de capitán en la ➕ (Crear partida).' : 'Mira la conexión y prueba otra vez.') + '</div>'; });
-}
 function renderIronsito(el){
   // Qué sale al abrir: el cumpleaños, si lo hay; si no, Ironsito. Las portadas salen solo en Irons TV, también
   // el día del partido (27/12/2026, Capi).
@@ -2277,7 +2263,7 @@ function renderIronsito(el){
   const cara = (src, w) => '<img src="' + src + '" alt="Ironsito, la mascota de The Irons" style="width:min(' + w + 'px,78%);height:auto;display:block;margin:0 auto 12px">';
   // Botones pegados a la izquierda, a la altura del ➕ (26/12/2026, Capi)
   let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px 12px;font-size:13px">'
-    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].concat(tjLS.get('capi') || tjLS.get('ironCodigo') ? [['preguntas','❓ Preguntas']] : []).map(([id,txt]) => id === _ironVista
+    + [['ironsito','Ironsito'],['diario','📺 Irons TV']].map(([id,txt]) => id === _ironVista
       ? '<span style="font-weight:600;color:#1a1a1a;background:#f5f2ec;border:1px solid #1a1a1a;border-radius:6px;padding:4px 10px">' + txt + '</span>'
       : '<button type="button" onclick="_ironVer(\'' + id + '\')" style="font:inherit;font-weight:500;color:#767676;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;cursor:pointer">' + txt + '</button>').join('') + '</div>'
     + '<div style="max-width:' + (_ironVista === 'diario' ? 720 : 420) + 'px;margin:0 auto;padding:0 0 40px;text-align:center">';
@@ -2286,7 +2272,6 @@ function renderIronsito(el){
     renderBitacoraGlobal(el.querySelector('[data-diario]'));
     return;
   }
-  if(_ironVista === 'preguntas'){ el.innerHTML = h + '<div data-preguntas></div></div>'; _ironPreguntas(el.querySelector('[data-preguntas]')); return; }
   h += cara(_ironTope() ? IRONSITO_DORMIDO : fiesta || anyNou ? IRONSITO_FIESTA : nadal ? IRONSITO_NADAL : IRONSITO_CARA, _ironAncho())
     + (nadal ? '<div style="font-size:26px;font-weight:800;color:#a81f24;line-height:1.1;margin:0 0 8px">Bon Nadal</div>' : '')
     + (anyNou ? '<div style="font-size:26px;font-weight:800;color:#a81f24;line-height:1.1;margin:0 0 8px">Happy New Year</div>' : '')
