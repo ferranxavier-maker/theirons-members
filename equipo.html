@@ -9164,6 +9164,13 @@ function _progCardsHTML(vents, clickTpl){
   return out;
 }
 
+// 📝 Otros datos de interés (27/12/2026, Capi) ── Al final de Miscelánea, por secciones. Se apuntan a mano.
+// n = cuántas veces (sale a la derecha; ordena de más a menos) · t = qué pasó · fecha: solo si se sabe el día.
+const OTROS_DATOS = [
+  { icon:'🏌️', titulo:'Palos rotos', lista:[ { j:'Cabra', n:2 }, { j:'Soteras', n:2 }, { j:'Sucio', n:2 } ] },
+  { icon:'💥', titulo:'Otras cosas rotas', lista:[ { j:'Luiqui', t:'El teléfono, de un palazo a su bolsa' } ] },
+  { icon:'😴', titulo:'Quedarse dormido', lista:[ { j:'Albert', t:'No viene y encima no avisa', fecha:'27/12/2026' } ] },
+];
 function renderMiscelania(el){
   let h = '<div class="card"><h3>🗃️ Miscelánea</h3>';
 
@@ -9711,6 +9718,24 @@ function renderMiscelania(el){
       h += '<div style="font-size:10px;color:#bbb;margin-top:8px">'+p.n+' actuaciones (sin Canal Olímpic) · '+p.vents.length+' puntos · clica en una ventana para ver sus '+PROG_N+' tarjetas</div>';
       h += '</div>';
     }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  // ── 📝 Otros datos de interés ────────────────────────────────────────
+  h += '<div style="margin-top:26px;border-top:1px solid #eee;padding-top:16px">'
+    +'<div style="display:flex;align-items:baseline;gap:7px;margin-bottom:10px"><span style="font-size:16px;line-height:1">📝</span>'
+    +'<span style="font-weight:700;font-size:14px">Otros datos de interés</span></div>';
+  OTROS_DATOS.forEach(sec => {
+    h += '<div style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:7px;padding:6px 10px;background:#fdf6ee;border:1px solid #e7cfb4;border-radius:7px;margin-bottom:6px">'
+      +'<span style="font-size:15px;line-height:1">'+sec.icon+'</span><span style="font-weight:700;font-size:13px;color:#8a6a4e">'+sec.titulo+'</span></div>';
+    sec.lista.slice().sort((a,b) => (b.n || 0) - (a.n || 0)).forEach(x => {
+      h += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border-radius:7px;margin-bottom:4px;border:1px solid #eee">'
+        +'<div style="width:26px;height:26px;border-radius:5px;background:'+(COLORS[x.j]||'#eee')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#333;flex-shrink:0">'+x.j.slice(0,3)+'</div>'
+        +'<div style="flex:1;min-width:0;font-size:12px;line-height:1.35"><span style="font-weight:500">'+x.j+'</span>'+(x.t ? '<br><span style="color:#6b7280">'+x.t+'</span>' : '')+'</div>'
+        +(x.fecha ? '<div style="font-size:10px;color:#aaa;white-space:nowrap">'+x.fecha+'</div>' : '')
+        +(x.n ? '<div style="font-weight:700;font-size:16px;color:#8a6a4e">'+x.n+'</div>' : '')+'</div>';
+    });
     h += '</div>';
   });
   h += '</div>';
