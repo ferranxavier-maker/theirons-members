@@ -2142,7 +2142,7 @@ function renderVersusGolf(el, F){
     el.querySelectorAll('[data-vs]').forEach(s => s.addEventListener('change', () => { if(s.dataset.vs==='A') el._vA = s.value; else el._vB = s.value; renderVersusGolf(el, F); }));
     const sw = el.querySelector('[data-vswap]'); if(sw) sw.addEventListener('click', () => { const t = el._vA; el._vA = el._vB; el._vB = t; renderVersusGolf(el, F); });
   };
-  if(jA === jB){ el.innerHTML = `<div style="max-width:640px;margin:0 auto">${cab}<div style="text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px">Elige dos jugadores distintos para ver el cara a cara.</div></div>`; enlazar(); return; }
+  if(jA === jB){ el.innerHTML = `<div style="max-width:640px">${cab}<div style="text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px">Elige dos jugadores distintos para ver el cara a cara.</div></div>`; enlazar(); return; }
   const duelos = duelosDe(jA, jB), total = duelos.length;
   let winA=0, winB=0, draw=0; const porCampo = {};
   duelos.forEach(d => { if(d.ganador===jA) winA++; else if(d.ganador===jB) winB++; else draw++;
@@ -2175,7 +2175,7 @@ function renderVersusGolf(el, F){
     + duelos.map(d => `<div style="display:flex;align-items:stretch;gap:8px;margin-bottom:8px"><div style="width:74px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center"><div style="font-size:11px;font-weight:600;color:#333">${d.fechaTxt}</div><div style="font-size:10px;color:#9ca3af">${d.campo}</div></div>${chip(d,jA,d.totA,d.dA)}<div style="width:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9ca3af;font-weight:700">${d.ganador==='empate'?'=':'›‹'}</div>${chip(d,jB,d.totB,d.dB)}</div>`).join('') : '';
   const racha = (j, r) => `<div style="flex:1;background:${V_NEUTRO};border:1px solid ${V_NEUTRO_BD};border-radius:10px;padding:10px;text-align:center"><div style="font-size:10px;color:#6b7280;font-weight:600">Mejor racha de ${j}</div><div style="font-size:20px;font-weight:800;color:#1a1a1a">${r} <span style="font-size:11px;font-weight:600;color:#6b7280">seguida${r===1?'':'s'}</span></div></div>`;
   const best = total ? `<div style="display:flex;gap:10px;margin-bottom:4px">${racha(jA,rachaA)}${racha(jB,rachaB)}</div>` : '';
-  el.innerHTML = `<div style="max-width:640px;margin:0 auto">${cab}${marcador}${barra}<div style="text-align:center;font-size:13px;color:#374151;margin-bottom:14px">${veredicto}</div>${best}${_versusComparativaGolf(F, jA, jB, V_WIN, V_WIN_BD)}${desglose}${timeline}<div style="text-align:center;color:#cbd5e1;font-size:10px;margin:22px 0 8px">THE IRONS · Versus · gana el menor total del día</div></div>`;
+  el.innerHTML = `<div style="max-width:640px">${cab}${marcador}${barra}<div style="text-align:center;font-size:13px;color:#374151;margin-bottom:14px">${veredicto}</div>${best}${_versusComparativaGolf(F, jA, jB, V_WIN, V_WIN_BD)}${desglose}${timeline}<div style="text-align:center;color:#cbd5e1;font-size:10px;margin:22px 0 8px">THE IRONS · Versus · gana el menor total del día</div></div>`;
   enlazar();
 }
 
