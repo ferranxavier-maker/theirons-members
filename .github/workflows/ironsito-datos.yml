@@ -1,0 +1,25 @@
+# Datos del club para el Ironsito físico (28/12/2026). Los deja en la rama `datos`; no toca la web.
+name: Datos de Ironsito
+on:
+  push: { branches: [main] }
+  schedule:
+    - cron: '7 23 * * *'   # 00:07 en invierno
+    - cron: '7 22 * * *'   # 00:07 en verano
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: ironsito-datos, cancel-in-progress: true }
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - run: python3 .github/ironsito_datos.py . /tmp/ironsito-datos.txt
+      - name: Guardar en la rama datos
+        run: |
+          mkdir /tmp/r && cp /tmp/ironsito-datos.txt /tmp/r/ && cd /tmp/r
+          git init -q -b datos
+          git config user.name ironsito && git config user.email ironsito@users.noreply.github.com
+          git add . && git commit -qm "Datos del club"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
