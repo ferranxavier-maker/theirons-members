@@ -2088,7 +2088,7 @@ window._ironVer = v => { if(v === 'diario') _cuenta((_soloTab ? 'golf' : 'pp') +
 // cabría todo sin deslizar. En golf manda la ventana de fuera, porque allí esto va dentro de un marco.
 const IRON_CARA_ANCHO = 210;
 const _ironAncho = () => { let a = innerHeight; try { a = window.parent.innerHeight; } catch(e){} return Math.round(Math.max(105, Math.min(IRON_CARA_ANCHO, (a - 430) / 1.27))); };
-// Usuarios que preguntan sin estar en la plantilla. Raquel (nº 00) no es del equipo: está en los estatutos del club.
+// Usuarios que preguntan sin estar en la plantilla. Raquel (nº 00) no es del equipo.
 const IRON_OTROS = [{ num:0, apodo:'Raquel' }];
 const IRON_USUARIOS = () => IRON_OTROS.concat(EQUIPO).slice().sort((a,b) => a.num - b.num);
 const IRON_SIN_CONTAR = ['Raquel', 'Capi'];   // al entrar con su código, su móvil deja de contar visitas
@@ -2141,7 +2141,8 @@ function _ironDatos(){
   const d2 = v => (v > 0 ? '+' : '') + v, f2 = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ','), es = i => i.slice(8) + '/' + i.slice(5,7) + '/' + i.slice(0,4);
   const dia = iso => DIAS_SEMANA[new Date(iso + 'T12:00:00').getDay()] + ' ' + es(iso);
   const out = ['HOY: ' + dia(hoy)];
-  out.push('JUGADORES: ' + EQUIPO.map(p => p.apodo + (p.tipo === 'socio' ? ' (socio, no juega Interclubs)' : '')).join(', ') + '. RAQUEL (nº 00): no es del equipo ni juega; está en los estatutos del club. No tiene hándicap ni resultados.');
+  out.push('JUGADORES: ' + EQUIPO.map(p => p.apodo + (p.tipo === 'socio' ? ' (socio, no juega Interclubs)' : '')).join(', ') + '.');
+  out.push('DE QUÉ SABES: solo de lo que pasa en el campo. De los despachos no sabes nada: papeles, cargos, quién lleva el club o quién está detrás. Si te preguntan por eso, di con gracia que lo tuyo es el campo y vuelve al golf, sin dar nombres ni explicar qué papeles hay.');
   out.push('NORMAS SUELTAS: en pitch & putt todos los hoyos son par ' + PAR_HOYO + ': birdie = ' + (PAR_HOYO-1) + ' golpes, par = ' + PAR_HOYO + ', bogey = ' + (PAR_HOYO+1) + ', doble bogey = ' + (PAR_HOYO+2) + ', hole in one = 1. '
     + 'Si alguien abandona, los hoyos que ha jugado cuentan con sus golpes y, desde el hoyo en que abandona hasta el 18, se le pone bogey (' + GOLPES_ABANDONO + ' golpes) en cada uno. Si abandona antes de empezar, +' + N_HOYOS*(GOLPES_ABANDONO-PAR_HOYO) + '. Ese partido cuenta como los demás.');
   out.push('CUOTA DEL CLUB: ' + CUOTA_ANUAL + ' € al año.');
@@ -7064,7 +7065,7 @@ const CAL_PUNTUALES = [
   { fecha:'2026-12-23', src:'ent', txt:'ROC 3' },
   { fecha:'2026-12-24', icon:'⛳', txt:'Golf' },   // 19/12/2026 (Capi): el viernes 25 es Navidad, el golf se adelanta al jueves 24 (mismo rótulo que los viernes)
   { fecha:'2026-12-27', src:'ent', txt:'Portal del Roc' },   // 08/12/2026: antes Vendrell (Capi)
-  { fecha:'2026-12-31', src:'ent', txt:'Can Rafel' },
+  { fecha:'2026-12-30', src:'ent', txt:'Can Rafel' },   // 28/12/2026: antes el jueves 31 (Capi)
   { fecha:'2027-01-03', src:'ent', txt:'Can Mascaró' },   // 18/12/2026: 1er entrenamiento libre de 2027 (no es trial; al subirlo, tipo:'libre')
   // Interclubs 2027 · 4ª Divisió G2. Fin de semana del sorteo ACPP-FCPP:
   // la 1ª en domingo y desde ahí alternando sábado / domingo.
