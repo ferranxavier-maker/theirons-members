@@ -2342,7 +2342,7 @@ function _abreCompartida(el, cual){
 // se pregunta a Firebase solo por hoy (`cumples/AAAA-MM-DD`) y sus reglas solo dejan leer ese nodo durante ese día.
 // Fecha de la última jornada contada en el Irons TV: tiene que ser la misma que calcula
 // equipo.html (_noticiaUltima). Se cambia en cada jornada, también en las de pitch & putt.
-const IRONSITO_NOTICIA = '2026-12-27';
+const IRONSITO_NOTICIA = '2026-12-30';
 const _hayPartidoHoy = () => IRONSITO_NOTICIA === _hoyMadrid();
 let _cumpleDia = '', _cumpleQuien = '';
 const _hoyMadrid = () => new Date().toLocaleDateString('en-CA', { timeZone:'Europe/Madrid' });
