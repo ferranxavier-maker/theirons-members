@@ -1713,7 +1713,7 @@ const TITULOS_COMPETICIONES = [
   { id:'rkg',  icon:'📊', label:'Ranking federación', src:'rkg' },
   // Bola de oro: quien más birdies hace en la temporada (sin Interclubs ni Match Play).
   { id:'bola', icon:ICONO_BOLA_ORO, label:'Bola de oro', src:null },
-  { id:'iron', icon:'🦾', label:'Iron Man',   src:null   },   // prueba especial (08/07)
+  { id:'iron', icon:'🦾', label:'Iron Man',   src:null   },   // prueba especial (11/07)
 ];
 
 // Ediciones y ganadores. Una línea por TEMPORADA = año natural (1 de enero a
@@ -6871,8 +6871,8 @@ const diaPlural = n => /s$/.test(DIAS_SEMANA[n]) ? DIAS_SEMANA[n] : DIAS_SEMANA[
 // Día en que se juega la Liga. De aquí salen el calendario y todos los textos.
 const SL_DIA = 4;   // jueves
 // La Liga alterna jueves y miércoles cada semana (la misma secuencia que los
-// entrenos entre semana de la pretemporada), empezando el miércoles 06/01/2027.
-const SL_DIAS = [3, 4];   // por la regla tocaría el miércoles 06/01/2027 (Badalona); la J1 pasa al jueves 07/01 con `mover`
+// entrenos entre semana de la pretemporada), empezando el jueves 07/01/2027.
+const SL_DIAS = [4, 3];   // 30/12/2026 (Capi): jueves 07/01, miércoles 13/01, jueves 21/01… sin saltos en todo el año
 const SL_DIAS_TXT = 'miércoles o jueves, alternos';
 // Jornadas de Liga por temporada: el calendario deja de marcarla al llegar aquí.
 const SL_JORNADAS = 35;
@@ -6914,7 +6914,7 @@ const CAL_SEMANALES = [
   // `dias` (opcional): en lugar de `dia`, días que se alternan semana a semana.
   // `campos` (opcional): rueda de campos, uno por jornada en orden de fecha.
   { src:'sl', dias:SL_DIAS, desde:'2027-01-04', hasta:'2027-12-31', n:SL_JORNADAS,   // temporada = año natural
-    campos:['ROC 3','Can Rafel','Badalona','Can Mascaró'],   // 07/12/2026: rueda elegida por Capi, empieza en ROC 3
+    campos:['ROC 3','Badalona','Can Rafel','Can Mascaró'],   // 30/12/2026: orden elegido por Capi. Can Rafel SOLO en jueves: tiene que ir en puesto impar (1º o 3º)
     // `pierdeSiCoincide` (06/12/2026, regla de Capi): la rueda de campos va por turnos. Si el día
     // que toca Liga ya hay otra cita del calendario (Training, Series, Interclubs, Ranking…), esa
     // Liga no se juega y su campo se pierde: la rueda sigue con el siguiente.
@@ -6924,15 +6924,15 @@ const CAL_SEMANALES = [
     // `saltarTurno`: semanas sin Liga que SÍ gastan turno: después se invierte el día (miércoles ↔ jueves).
     saltarTurno:[],
     // `mover`: jornadas que se cambian de día sin tocar la secuencia, { 'fecha de la regla': 'fecha nueva' }.
-    // 06/01 es festivo: la J1 (Badalona) pasa al jueves 07/01; la del 02/09 pasa al 08/09.
-    mover:{ '2027-01-06':'2027-01-07', '2027-09-02':'2027-09-08' },
-    // `extra`: jornadas añadidas a mano. Julio se juega siguiendo la alternancia (jueves 01,
-    // miércoles 07, miércoles 14, jueves 22, miércoles 28; 25/12/2026, Capi: antes 15, 21 y 29); agosto sigue parado.
-    extra:['2027-07-01', '2027-07-07', '2027-07-14', '2027-07-22', '2027-07-28', '2027-09-01'],   // 01/09: vuelta del parón (ROC 3)
-    // `perder`: turnos que no se juegan y pierden su campo (semana del Iron Man).
-    perder:['2027-07-07', '2027-09-08'],   // 08/09: sin Liga; su campo (Can Rafel) se pierde, solo corre la numeración
-    // `invertir`: desde la semana del 13/09 el orden pasa a ser miércoles, jueves, miércoles…
-    invertir:['2027-09-13'] },
+    mover:{},
+    // `extra`: jornadas añadidas a mano. Julio se juega siguiendo la alternancia (jueves 08,
+    // miércoles 14, jueves 22, miércoles 28; 30/12/2026, Capi); agosto sigue parado.
+    extra:['2027-07-08', '2027-07-14', '2027-07-22', '2027-07-28'],
+    // `perder`: turnos que no se juegan y pierden su campo. 30/12/2026 (Capi): la semana del Iron Man ya se juega.
+    // Aquí van las semanas con trial entre semana (Badalona 11/03 y Can Rafel 09/09).
+    perder:['2027-03-10', '2027-09-08'],
+    // `invertir`: lunes desde los que se cambia el orden (miércoles ↔ jueves).
+    invertir:[] },
   // Golf: todos los viernes mientras el calendario esté activo (sin competición: solo `icon` y `txt`).
   // `sin`: días sueltos sin esa cita (el 25/12/2026 y el 01/01/2027 son festivos; los viernes de Ranking; el 19/11/2027, primer día de la Copa, solo hay Copa).
   { icon:'⛳', txt:'Golf', dia:5, desde:'2026-11-29', hasta:'2027-12-31', sin:['2026-12-25', '2027-01-01', '2027-01-29', '2027-04-16', '2027-05-07', '2027-06-04', '2027-11-19'].concat(GALAXY_2027.map(g => g.fecha)) },   // los viernes del Galaxy salen con la galaxia
@@ -7096,7 +7096,7 @@ const CAL_PUNTUALES = [
   { fecha:'2027-09-19', src:'ent', txt:'Bellpuig', tipo:'trial' },   // segundo entreno en Bellpuig (antes 22/09)
   { fecha:'2027-09-18', src:'ent', txt:'Bellpuig', tipo:'trial' },
   // Prueba especial en pleno parón (se ve aunque julio esté parado).
-  { fecha:'2027-07-08', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },   // antes 01/07
+  { fecha:'2027-07-11', icon:'🦾', txt:'Iron Man', verEnParon:true, sinRayado:true },   // domingo; antes jueves 08/07 (30/12/2026, Capi)
   // Ranking de Catalunya 2027 (Millor Jugador Any, sorteo ACPP-FCPP): el viernes de
   // cada fin de semana. Ese viernes no hay golf (ver `sin` de Golf).
   { fecha:'2027-01-09', src:'rkg', txt:'Portal del Roc' },   // 25/12/2026 (Capi): antes viernes 08/01; pasa al sábado
