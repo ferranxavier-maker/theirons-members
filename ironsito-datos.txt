@@ -1,0 +1,3026 @@
+HOY: sábado 02/01/2027
+
+JUGADORES: Capi, Sucio, Bofa, Finestres, Luiqui, Cabra, David, Albert, Manolo, Kike, Soteras, Marc, Valen, Xavi.
+
+DE QUÉ SABES: solo de lo que pasa en el campo. De los despachos no sabes nada: papeles, cargos, quién lleva el club o quién está detrás. Si te preguntan por eso, di con gracia que lo tuyo es el campo y vuelve al golf, sin dar nombres ni explicar qué papeles hay.
+
+NORMAS SUELTAS: en pitch & putt todos los hoyos son par 3: birdie = 2 golpes, par = 3, bogey = 4, doble bogey = 5, hole in one = 1. Si alguien abandona, los hoyos que ha jugado cuentan con sus golpes y, desde el hoyo en que abandona hasta el 18, se le pone bogey (4 golpes) en cada uno. Si abandona antes de empezar, +18. Ese partido cuenta como los demás.
+
+CUOTA DEL CLUB: 100 € al año.
+
+HÁNDICAP GLOBAL (HCP) DE PITCH & PUTT HOY, de mejor a peor. Cada partido: fecha campo, resultado sobre par, y entre paréntesis el efectivo con ajustes de campo y contexto:
+1º Capi: 7,10 · bonus adaptabilidad −2,00 por 9 campos · oxidación +0,00 (3 días sin jugar) · ventana estirada +0,00 · partidos: 30/12 Can Rafel +11 (+11.5); 27/12 Portal del Roc +5 (+6.5); 23/12 ROC 3 +3 (+3.5); 20/12 Vallromanes +11 (+11.5); 12/12 Teià +6 (+6.5); 09/12 Badalona +10 (+10.5); 06/12 Montseny +14 (+14.5); 28/11 La Garriga +11 (+11.5); 25/11 ROC 3 +5 (+5.5); 19/11 Can Mascaró +9 (+9.5)
+2º Cabra: 7,30 · bonus adaptabilidad −2,00 por 9 campos · oxidación +0,00 (6 días sin jugar) · ventana estirada +0,00 · partidos: 27/12 Portal del Roc +5 (+6.5); 23/12 ROC 3 +12 (+12.5); 20/12 Vallromanes +8 (+8.5); 12/12 Teià +14 (+14.5); 09/12 Badalona +5 (+5.5); 06/12 Montseny +8 (+8.5); 03/12 Can Rafel +10 (+10.5); 28/11 La Garriga +7 (+7.5); 25/11 ROC 3 +13 (+13.5); 19/11 Can Mascaró +5 (+5.5)
+3º Marc: 7,40 · bonus adaptabilidad −2,00 por 8 campos · oxidación +0,00 (3 días sin jugar) · ventana estirada +0,00 · partidos: 30/12 Can Rafel +3 (+3.5); 27/12 Portal del Roc +13 (+14.5); 23/12 ROC 3 0 (+0.5); 20/12 Vallromanes +6 (+6.5); 09/12 Badalona +8 (+8.5); 06/12 Montseny +10 (+10.5); 03/12 Can Rafel +11 (+11.5); 28/11 La Garriga +10 (+10.5); 25/11 ROC 3 +12 (+12.5); 19/11 Can Mascaró +15 (+15.5)
+4º Soteras: 7,70 · bonus adaptabilidad −2,00 por 8 campos · oxidación +0,00 (3 días sin jugar) · ventana estirada +0,00 · partidos: 30/12 Can Rafel +7 (+7.5); 27/12 Portal del Roc +5 (+6.5); 23/12 ROC 3 +10 (+10.5); 20/12 Vallromanes +12 (+12.5); 09/12 Badalona +11 (+11.5); 06/12 Montseny +10 (+10.5); 03/12 Can Rafel +2 (+2.5); 19/11 Can Mascaró +9 (+9.5); 15/11 Teià +16 (+16.5); 11/11 Badalona +9 (+9.5)
+5º Sucio: 7,90 · bonus adaptabilidad −2,00 por 7 campos · oxidación +0,00 (3 días sin jugar) · ventana estirada +0,00 · partidos: 30/12 Can Rafel +6 (+6.5); 20/12 Vallromanes +6 (+6.5); 12/12 Teià +8 (+8.5); 09/12 Badalona +9 (+9.5); 06/12 Montseny +12 (+12.5); 03/12 Can Rafel +11 (+11.5); 28/11 La Garriga +12 (+12.5); 25/11 ROC 3 +8 (+8.5); 15/11 Teià +13 (+13.5); 11/11 Badalona +9 (+9.5)
+Todavía sin HCP (hacen falta 10 partidos): Bofa lleva 8, Finestres lleva 7, Luiqui lleva 7, David lleva 7, Albert lleva 9, Manolo lleva 6, Kike lleva 5, Valen lleva 6, Xavi lleva 9
+
+QUÉ TIENE QUE PASAR EN EL PRÓXIMO PARTIDO QUE CUENTA PARA EL HCP (domingo 03/01/2027, Training · Can Mascaró) PARA ADELANTAR EN EL HÁNDICAP:
+Cabra a Capi: si juegan los dos, tiene que sacarle 7 golpes o más; si solo juega Cabra, necesita 56 golpes o menos
+Marc a Cabra: si juegan los dos, le vale aunque el otro le saque hasta 8 golpes; si solo juega Marc, necesita 67 golpes o menos
+Marc a Capi: si juegan los dos, le vale aunque el otro le saque hasta 2 golpes; si solo juega Marc, necesita 65 golpes o menos
+Soteras a Marc: si juegan los dos, tiene que sacarle 10 golpes o más; si solo juega Soteras, necesita 59 golpes o menos
+Soteras a Cabra: si juegan los dos, tiene que sacarle 1 golpe o más; si solo juega Soteras, necesita 58 golpes o menos
+Soteras a Capi: si juegan los dos, tiene que sacarle 7 golpes o más; si solo juega Soteras, necesita 56 golpes o menos
+Sucio a Soteras: si juegan los dos, tiene que sacarle 3 golpes o más; si solo juega Sucio, necesita 60 golpes o menos
+Sucio a Marc: si juegan los dos, tiene que sacarle 12 golpes o más; si solo juega Sucio, necesita 57 golpes o menos
+Sucio a Cabra: si juegan los dos, tiene que sacarle 3 golpes o más; si solo juega Sucio, necesita 56 golpes o menos
+
+CALENDARIO DESDE HOY:
+domingo 03/01/2027: Training · Can Mascaró
+jueves 07/01/2027: Liga J1 · ROC 3
+viernes 08/01/2027: Golf · Golf Barcelona
+sábado 09/01/2027: Ranking · Portal del Roc
+domingo 10/01/2027: Trial de Interclubs · Costa Daurada
+miércoles 13/01/2027: Liga J2 · Badalona
+viernes 15/01/2027: Circuito Galaxy Golf · Infinitum Lakes
+domingo 17/01/2027: Trial de Interclubs · Costa Daurada
+jueves 21/01/2027: Liga J3 · Can Rafel
+viernes 22/01/2027: Golf · Golf Executive
+domingo 24/01/2027: Interclubs · Costa Daurada
+miércoles 27/01/2027: Liga J4 · Can Mascaró
+viernes 29/01/2027: Ranking · Platja d'Aro
+sábado 30/01/2027: Trial de Interclubs · HCP 1
+jueves 04/02/2027: Liga J5 · ROC 3
+viernes 05/02/2027: Golf · Golf Executive
+sábado 06/02/2027: Trial de Interclubs · HCP 1
+miércoles 10/02/2027: Liga J6 · Badalona
+viernes 12/02/2027: Circuito Galaxy Golf · Camiral Tour
+sábado 13/02/2027: Interclubs · HCP 1
+jueves 18/02/2027: Liga J7 · Can Rafel
+viernes 19/02/2027: Golf · Golf Executive
+domingo 21/02/2027: Series J1 · Montseny
+miércoles 24/02/2027: Liga J8 · Can Mascaró
+viernes 26/02/2027: Circuito Galaxy Golf · C.G. Costa Brava
+jueves 04/03/2027: Liga J9 · ROC 3
+viernes 05/03/2027: Golf · Golf Executive
+domingo 07/03/2027: Trial de Interclubs · Badalona
+jueves 11/03/2027: Trial de Interclubs · Badalona
+viernes 12/03/2027: Golf · Golf Executive
+domingo 14/03/2027: Interclubs · Badalona
+jueves 18/03/2027: Liga J10 · Can Rafel
+viernes 19/03/2027: Circuito Galaxy Golf · C.G. Sant Cugat
+domingo 21/03/2027: Series J2 · Lleida
+miércoles 24/03/2027: Liga J11 · Can Mascaró
+viernes 26/03/2027: Golf · Golf Executive
+jueves 01/04/2027: Liga J12 · ROC 3
+viernes 02/04/2027: Golf · Golf Executive
+domingo 04/04/2027: Series J3 · La Garriga
+miércoles 07/04/2027: Liga J13 · Badalona
+viernes 09/04/2027: Circuito Galaxy Golf · Empordà Dunes
+sábado 10/04/2027: Trial de Interclubs · Montseny
+jueves 15/04/2027: Liga J14 · Can Rafel
+viernes 16/04/2027: Ranking · Tennis Mora
+sábado 17/04/2027: Trial de Interclubs · Montseny
+miércoles 21/04/2027: Liga J15 · Can Mascaró
+viernes 23/04/2027: Golf · Golf Executive
+sábado 24/04/2027: Interclubs · Montseny
+jueves 29/04/2027: Liga J16 · ROC 3
+viernes 30/04/2027: Golf · Golf Executive
+domingo 02/05/2027: Series J4 · HCP1
+miércoles 05/05/2027: Liga J17 · Badalona
+viernes 07/05/2027: Circuito Galaxy Golf · C.G. Vallromanes
+sábado 08/05/2027: Ranking · Lleida
+domingo 09/05/2027: Trial de Interclubs · El Vallès
+jueves 13/05/2027: Liga J18 · Can Rafel
+viernes 14/05/2027: Golf · Golf Executive
+domingo 16/05/2027: Trial de Interclubs · El Vallès
+miércoles 19/05/2027: Liga J19 · Can Mascaró
+viernes 21/05/2027: Golf · Golf Executive
+domingo 23/05/2027: Interclubs · El Vallès
+jueves 27/05/2027: Liga J20 · ROC 3
+viernes 28/05/2027: Golf · Golf Executive
+domingo 30/05/2027: Series J5 · Portal del Roc
+miércoles 02/06/2027: Liga J21 · Badalona
+viernes 04/06/2027: Ranking · Mas Torrellas
+sábado 05/06/2027: Trial de Interclubs · Fornells
+jueves 10/06/2027: Liga J22 · Can Rafel
+viernes 11/06/2027: Circuito Galaxy Golf · La Roca Golf
+sábado 12/06/2027: Trial de Interclubs · Fornells
+miércoles 16/06/2027: Liga J23 · Can Mascaró
+viernes 18/06/2027: Golf · Golf Executive
+sábado 19/06/2027: Interclubs · Fornells
+jueves 24/06/2027: Liga J24 · ROC 3
+viernes 25/06/2027: Golf · Golf Executive
+sábado 26/06/2027: Series J6 · Mas Gurumbau
+miércoles 30/06/2027: Liga J25 · Badalona
+viernes 02/07/2027: Circuito Galaxy Golf · Gaudí Golf
+domingo 04/07/2027: Series J7 · Sant Cebrià
+jueves 08/07/2027: Liga J26 · Can Rafel
+domingo 11/07/2027: Iron Man
+miércoles 14/07/2027: Liga J27 · Can Mascaró
+viernes 16/07/2027: Ranking · El Vallès
+domingo 18/07/2027: Series J8 · Teia
+jueves 22/07/2027: Liga J28 · ROC 3
+miércoles 28/07/2027: Liga J29 · Badalona
+viernes 30/07/2027: Ranking · Xixerella
+sábado 31/07/2027: Ranking · Vall Ordino
+domingo 29/08/2027: Series J9 · Vallromanes
+jueves 02/09/2027: Liga J30 · Can Rafel
+viernes 03/09/2027: Circuito Galaxy Golf · Golf Costa Daurada
+domingo 05/09/2027: Trial de Interclubs · Can Rafel
+jueves 09/09/2027: Trial de Interclubs · Can Rafel
+viernes 10/09/2027: Golf · Golf Executive
+domingo 12/09/2027: Interclubs · Can Rafel
+jueves 16/09/2027: Liga J31 · ROC 3
+viernes 17/09/2027: Circuito Galaxy Golf · Torremirona Golf
+sábado 18/09/2027: Trial de Interclubs · Bellpuig
+domingo 19/09/2027: Trial de Interclubs · Bellpuig
+miércoles 22/09/2027: Liga J32 · Badalona
+viernes 24/09/2027: Golf · Golf Executive
+sábado 25/09/2027: Interclubs · Bellpuig
+jueves 30/09/2027: Liga J33 · Can Rafel
+viernes 01/10/2027: Circuito Galaxy Golf · Golf Montanyà
+domingo 03/10/2027: Series J10 · Costa Daurada
+miércoles 06/10/2027: Liga J34 · Can Mascaró
+viernes 08/10/2027: Golf · Golf Executive
+jueves 14/10/2027: Liga J35 · ROC 3
+viernes 15/10/2027: Golf · Golf Executive
+viernes 22/10/2027: Golf · Golf Executive
+viernes 29/10/2027: Circuito Galaxy Golf · Empordà Forest
+viernes 05/11/2027: Golf · Golf Executive
+sábado 06/11/2027: mp · Clasificación
+domingo 07/11/2027: mp · Clasificación
+viernes 12/11/2027: Golf · Golf Executive
+domingo 14/11/2027: mp · Final
+viernes 19/11/2027: Copa · Día 1
+sábado 20/11/2027: Copa · Día 2
+domingo 21/11/2027: Copa · Día 3
+viernes 26/11/2027: Circuito Galaxy Golf · Final Infinitum
+viernes 03/12/2027: Golf · Golf Executive
+viernes 10/12/2027: Golf · Golf Executive
+domingo 12/12/2027: Entrega premios
+viernes 17/12/2027: Golf · Golf Executive
+viernes 24/12/2027: Golf · Golf Executive
+viernes 31/12/2027: Golf · Golf Executive
+
+RESULTADOS DE PITCH & PUTT (par 54), por jugador. Fecha, competición, campo, golpes, sobre par, birdies y, entre corchetes, hoyo=golpes (todos los hoyos son par 3; una X vale 5):
+Capi: 22/10/2026 Training Can Mascaró 67 +13 2b [1=2 2=4 3=4 4=4 5=5 6=3 7=4 8=5 9=3 10=4 11=5 12=3 13=3 14=2 15=5 16=4 17=4 18=3]; 28/10/2026 Training ROC 3 57 +3 4b [1=5 2=4 3=3 4=3 5=3 6=4 7=4 8=4 9=3 10=2 11=3 12=2 13=2 14=3 15=4 16=2 17=3 18=3]; 05/11/2026 Training Can Rafel 60 +6 2b [1=3 2=3 3=4 4=3 5=5 6=2 7=4 8=3 9=3 10=4 11=2 12=3 13=3 14=3 15=3 16=5 17=3 18=4]; 08/11/2026 Training Vallromanes 62 +8 3b [1=4 2=3 3=3 4=4 5=3 6=3 7=4 8=3 9=2 10=5 11=2 12=5 13=3 14=2 15=3 16=4 17=4 18=5]; 11/11/2026 Training Badalona (Verd) 64 +10 1b [1=3 2=3 3=3 4=3 5=4 6=4 7=3 8=4 9=3 10=5 11=5 12=3 13=3 14=3 15=5 16=2 17=4 18=4]; 15/11/2026 Training Teià 59 +5 4b [1=4 2=5 3=2 4=4 5=4 6=3 7=3 8=2 9=3 10=2 11=2 12=3 13=5 14=4 15=4 16=3 17=3 18=3]; 19/11/2026 Training Can Mascaró 63 +9 1b [1=3 2=4 3=3 4=4 5=3 6=4 7=4 8=4 9=4 10=4 11=4 12=3 13=4 14=3 15=3 16=2 17=3 18=4]; 25/11/2026 Training ROC 3 59 +5 2b [1=3 2=3 3=3 4=3 5=4 6=3 7=4 8=2 9=3 10=4 11=4 12=4 13=4 14=3 15=3 16=2 17=4 18=3]; 28/11/2026 Training La Garriga 65 +11 2b [1=3 2=2 3=5 4=3 5=4 6=4 7=4 8=3 9=3 10=4 11=5 12=4 13=4 14=4 15=4 16=2 17=3 18=4]; 06/12/2026 Training Montseny 68 +14 1b [1=4 2=4 3=5 4=3 5=3 6=2 7=3 8=3 9=4 10=4 11=4 12=4 13=4 14=5 15=4 16=4 17=4 18=4]; 09/12/2026 Training Badalona (Verd) 64 +10 0b [1=4 2=4 3=4 4=3 5=3 6=4 7=5 8=4 9=4 10=3 11=3 12=4 13=3 14=3 15=3 16=4 17=3 18=3]; 12/12/2026 Training Teià 60 +6 0b [1=3 2=3 3=3 4=3 5=4 6=3 7=3 8=3 9=4 10=3 11=3 12=3 13=5 14=4 15=3 16=3 17=3 18=4]; 20/12/2026 Training Vallromanes 65 +11 1b [1=4 2=4 3=4 4=3 5=3 6=4 7=4 8=3 9=3 10=5 11=3 12=3 13=4 14=3 15=4 16=5 17=2 18=4; GIR 1,3,4,5,8,9,14]; 23/12/2026 Training ROC 3 57 +3 2b [1=3 2=3 3=3 4=3 5=3 6=3 7=3 8=2 9=4 10=3 11=4 12=3 13=3 14=3 15=2 16=4 17=5 18=3; GIR 1,2,3,6,7,8,12,14,15,18]; 27/12/2026 Training Portal del Roc (eppa) 59 +5 2b [1=3 2=4 3=4 4=2 5=4 6=4 7=4 8=3 9=3 10=3 11=3 12=3 13=4 14=4 15=3 16=2 17=3 18=3; GIR 1,10,11,15,16]; 30/12/2026 Training Can Rafel 65 +11 0b [1=4 2=4 3=4 4=3 5=3 6=3 7=3 8=3 9=3 10=5 11=4 12=4 13=4 14=4 15=3 16=3 17=3 18=5; GIR 4,6,8,9]
+Sucio: 22/10/2026 Training Can Mascaró 63 +9 2b [1=4 2=3 3=3 4=4 5=4 6=2 7=4 8=4 9=4 10=2 11=3 12=3 13=4 14=3 15=4 16=4 17=4 18=4]; 05/11/2026 Training Can Rafel 57 +3 2b [1=3 2=4 3=4 4=3 5=2 6=4 7=2 8=3 9=4 10=3 11=3 12=3 13=3 14=4 15=3 16=3 17=3 18=3]; 08/11/2026 Training Vallromanes 60 +6 3b [1=3 2=4 3=2 4=3 5=2 6=3 7=5 8=3 9=3 10=3 11=3 12=2 13=4 14=4 15=3 16=4 17=5 18=4]; 11/11/2026 Training Badalona (Verd) 63 +9 1b [1=3 2=5 3=3 4=3 5=3 6=3 7=5 8=5 9=3 10=2 11=5 12=4 13=3 14=3 15=3 16=3 17=4 18=3]; 15/11/2026 Training Teià 67 +13 0b [1=3 2=5 3=4 4=5 5=4 6=4 7=3 8=4 9=4 10=3 11=4 12=3 13=5 14=3 15=3 16=4 17=3 18=3]; 25/11/2026 Training ROC 3 62 +8 1b [1=4 2=3 3=4 4=3 5=4 6=2 7=4 8=3 9=5 10=3 11=4 12=3 13=3 14=4 15=3 16=3 17=4 18=3]; 28/11/2026 Training La Garriga 66 +12 0b [1=4 2=4 3=5 4=3 5=3 6=4 7=3 8=3 9=4 10=3 11=4 12=5 13=4 14=4 15=3 16=4 17=3 18=3]; 03/12/2026 Training Can Rafel 65 +11 0b [1=4 2=3 3=4 4=3 5=5 6=4 7=4 8=3 9=3 10=4 11=4 12=4 13=4 14=3 15=3 16=3 17=3 18=4]; 06/12/2026 Training Montseny 66 +12 1b [1=4 2=2 3=3 4=3 5=4 6=3 7=5 8=3 9=5 10=3 11=3 12=3 13=4 14=5 15=4 16=3 17=4 18=5]; 09/12/2026 Training Badalona (Verd) 63 +9 2b [1=4 2=3 3=3 4=3 5=3 6=5 7=5 8=3 9=5 10=3 11=3 12=4 13=4 14=4 15=2 16=3 17=2 18=4]; 12/12/2026 Training Teià 62 +8 1b [1=4 2=3 3=5 4=2 5=3 6=3 7=4 8=3 9=3 10=3 11=3 12=5 13=4 14=5 15=3 16=3 17=3 18=3]; 20/12/2026 Training Vallromanes 60 +6 2b [1=4 2=4 3=5 4=4 5=2 6=4 7=3 8=3 9=2 10=3 11=3 12=3 13=3 14=3 15=3 16=5 17=3 18=3; GIR 5,7,8,9,10,11,12]; 30/12/2026 Training Can Rafel 60 +6 2b [1=4 2=4 3=4 4=3 5=3 6=3 7=3 8=5 9=3 10=5 11=3 12=4 13=2 14=3 15=3 16=3 17=3 18=2; GIR 5,6,7,9,11,13,18]
+Bofa: 28/10/2026 Training ROC 3 56 +2 3b [1=3 2=3 3=3 4=3 5=4 6=3 7=3 8=4 9=4 10=2 11=3 12=3 13=2 14=4 15=3 16=3 17=4 18=2]; 05/11/2026 Training Can Rafel 63 +9 3b [1=3 2=5 3=4 4=4 5=4 6=3 7=4 8=2 9=3 10=2 11=4 12=3 13=5 14=4 15=4 16=3 17=2 18=4]; 15/11/2026 Training Teià 66 +12 0b [1=5 2=4 3=5 4=5 5=3 6=5 7=3 8=4 9=3 10=3 11=3 12=3 13=4 14=3 15=3 16=3 17=3 18=4]; 19/11/2026 Training Can Mascaró 65 +11 0b [1=4 2=3 3=3 4=5 5=4 6=4 7=3 8=5 9=3 10=3 11=3 12=4 13=3 14=5 15=3 16=4 17=3 18=3]; 03/12/2026 Training Can Rafel (eppa) 67 +13 0b [1=3 2=5 3=4 4=5 5=3 6=4 7=3 8=4 9=3 10=5 11=3 12=3 13=4 14=4 15=4 16=3 17=3 18=4]; 12/12/2026 Training Teià 60 +6 3b [1=3 2=3 3=4 4=2 5=3 6=3 7=5 8=3 9=3 10=3 11=2 12=4 13=5 14=2 15=4 16=4 17=3 18=4]; 23/12/2026 Training ROC 3 58 +4 2b [1=3 2=3 3=3 4=2 5=4 6=3 7=2 8=3 9=4 10=4 11=4 12=3 13=5 14=3 15=3 16=3 17=3 18=3; GIR 4,6,7,8,12,14,15,16,18]; 27/12/2026 Training Portal del Roc (eppa) 60 +6 3b [1=3 2=3 3=3 4=2 5=3 6=5 7=3 8=3 9=5 10=3 11=4 12=4 13=4 14=4 15=3 16=2 17=4 18=2; GIR 7,10,14,16,18]
+Finestres: 28/10/2026 Training ROC 3 56 +2 2b [1=3 2=3 3=2 4=4 5=5 6=3 7=4 8=3 9=3 10=3 11=3 12=3 13=3 14=2 15=3 16=3 17=3 18=3]; 05/11/2026 Training Can Rafel 53 -1 5b [1=3 2=4 3=2 4=2 5=3 6=3 7=3 8=3 9=2 10=4 11=4 12=3 13=2 14=4 15=3 16=2 17=3 18=3]; 25/11/2026 Training ROC 3 57 +3 4b [1=2 2=4 3=3 4=4 5=3 6=2 7=3 8=4 9=4 10=2 11=3 12=3 13=4 14=5 15=3 16=3 17=3 18=2]; 03/12/2026 Training Can Rafel (eppa) 59 +5 1b [1=4 2=3 3=3 4=3 5=4 6=3 7=3 8=3 9=4 10=3 11=4 12=3 13=3 14=3 15=3 16=5 17=3 18=2]; 23/12/2026 Training ROC 3 62 +8 3b [1=4 2=4 3=3 4=2 5=4 6=3 7=5 8=2 9=3 10=3 11=4 12=4 13=3 14=3 15=2 16=5 17=4 18=4; GIR 3,4,6,8,9,12,13,14,15]; 27/12/2026 Training Portal del Roc (eppa) 59 +5 2b [1=3 2=4 3=3 4=4 5=5 6=4 7=3 8=3 9=4 10=3 11=3 12=3 13=2 14=3 15=3 16=2 17=4 18=3; GIR 3,7,10,11,12,13,14,16,18]; 30/12/2026 Training Can Rafel 59 +5 3b [1=3 2=5 3=3 4=2 5=3 6=4 7=3 8=5 9=3 10=3 11=5 12=3 13=3 14=4 15=2 16=3 17=3 18=2; GIR 4,5,6,9,13,15,17,18]
+Luiqui: 08/11/2026 Training Vallromanes 61 +7 0b [1=3 2=3 3=4 4=4 5=3 6=4 7=4 8=3 9=3 10=5 11=3 12=3 13=3 14=3 15=3 16=4 17=3 18=3]; 11/11/2026 Training Badalona (Verd) 64 +10 1b [1=3 2=3 3=3 4=3 5=3 6=5 7=5 8=4 9=2 10=3 11=5 12=4 13=5 14=3 15=3 16=3 17=4 18=3]; 15/11/2026 Training Teià 55 +1 4b [1=4 2=4 3=3 4=3 5=4 6=2 7=3 8=5 9=3 10=3 11=2 12=3 13=3 14=3 15=3 16=2 17=3 18=2]; 06/12/2026 Training Montseny 58 +4 3b [1=4 2=4 3=4 4=3 5=4 6=3 7=2 8=3 9=4 10=3 11=3 12=4 13=2 14=3 15=4 16=3 17=3 18=2]; 12/12/2026 Training Teià 65 +11 2b [1=3 2=4 3=5 4=4 5=4 6=3 7=5 8=3 9=4 10=4 11=3 12=4 13=4 14=5 15=2 16=2 17=3 18=3]; 20/12/2026 Training Vallromanes 66 +12 0b [1=5 2=3 3=3 4=3 5=3 6=4 7=4 8=3 9=4 10=4 11=4 12=5 13=3 14=3 15=3 16=3 17=4 18=5; GIR 2,3,5]; 27/12/2026 Training Portal del Roc (eppa) 53 -1 6b [1=2 2=3 3=3 4=3 5=2 6=3 7=4 8=3 9=5 10=1 11=2 12=5 13=3 14=4 15=3 16=2 17=3 18=2; GIR 1,5,7,8,10,11,15,16,18]
+Cabra: 22/10/2026 Training Can Mascaró 57 +3 2b [1=4 2=3 3=4 4=3 5=3 6=3 7=3 8=4 9=4 10=2 11=3 12=3 13=3 14=3 15=2 16=3 17=3 18=4]; 28/10/2026 Training ROC 3 65 +11 0b [1=3 2=4 3=4 4=3 5=3 6=3 7=4 8=3 9=3 10=3 11=4 12=4 13=3 14=4 15=5 16=5 17=4 18=3]; 05/11/2026 Training Can Rafel 63 +9 2b [1=4 2=3 3=4 4=3 5=3 6=4 7=4 8=3 9=4 10=4 11=5 12=5 13=3 14=3 15=4 16=2 17=3 18=2]; 11/11/2026 Training Badalona (Verd) 63 +9 1b [1=3 2=4 3=4 4=4 5=3 6=3 7=3 8=3 9=3 10=2 11=5 12=3 13=3 14=5 15=4 16=4 17=3 18=4]; 15/11/2026 Training Teià 62 +8 3b [1=4 2=4 3=3 4=4 5=4 6=4 7=3 8=3 9=2 10=3 11=2 12=4 13=4 14=4 15=2 16=3 17=4 18=5]; 19/11/2026 Training Can Mascaró 59 +5 2b [1=2 2=4 3=4 4=3 5=3 6=4 7=4 8=4 9=3 10=4 11=3 12=3 13=3 14=3 15=3 16=2 17=4 18=3]; 25/11/2026 Training ROC 3 67 +13 0b [1=5 2=4 3=3 4=4 5=4 6=4 7=4 8=3 9=5 10=3 11=3 12=5 13=3 14=3 15=3 16=4 17=3 18=4]; 28/11/2026 Training La Garriga 61 +7 1b [1=3 2=3 3=4 4=4 5=3 6=4 7=4 8=3 9=3 10=3 11=2 12=4 13=3 14=4 15=3 16=4 17=4 18=3]; 03/12/2026 Training Can Rafel 64 +10 0b [1=4 2=3 3=4 4=3 5=3 6=3 7=3 8=3 9=3 10=3 11=3 12=5 13=4 14=5 15=5 16=3 17=3 18=4]; 06/12/2026 Training Montseny 62 +8 2b [1=3 2=4 3=3 4=3 5=2 6=4 7=3 8=4 9=3 10=4 11=4 12=4 13=5 14=4 15=3 16=4 17=3 18=2]; 09/12/2026 Training Badalona (Verd) 59 +5 2b [1=3 2=3 3=3 4=4 5=2 6=3 7=3 8=5 9=3 10=2 11=4 12=4 13=3 14=3 15=3 16=3 17=3 18=5]; 12/12/2026 Training Teià 68 +14 0b [1=4 2=4 3=3 4=5 5=3 6=3 7=3 8=5 9=3 10=3 11=3 12=4 13=4 14=4 15=4 16=4 17=4 18=5]; 20/12/2026 Training Vallromanes 62 +8 0b [1=3 2=3 3=3 4=4 5=4 6=3 7=3 8=3 9=3 10=5 11=3 12=3 13=3 14=3 15=3 16=4 17=4 18=5; GIR 3,6,9,14]; 23/12/2026 Training ROC 3 66 +12 1b [1=5 2=3 3=3 4=3 5=4 6=3 7=5 8=2 9=5 10=3 11=3 12=3 13=4 14=4 15=4 16=4 17=5 18=3; GIR 4,6,8,10,15,16,18]; 27/12/2026 Training Portal del Roc (eppa) 59 +5 2b [1=4 2=3 3=3 4=4 5=4 6=4 7=3 8=4 9=3 10=2 11=3 12=3 13=3 14=3 15=3 16=3 17=5 18=2; GIR 3,7,8,10,11,18]
+David: 22/10/2026 Training Can Mascaró 61 +7 3b [1=3 2=5 3=5 4=4 5=3 6=3 7=3 8=3 9=2 10=4 11=4 12=3 13=5 14=3 15=2 16=4 17=3 18=2]; 05/11/2026 Training Can Rafel 70 +16 0b [1=4 2=4 3=3 4=3 5=5 6=5 7=3 8=3 9=4 10=4 11=4 12=5 13=5 14=4 15=4 16=4 17=3 18=3]; 15/11/2026 Training Teià 70 +16 0b [1=5 2=5 3=3 4=5 5=4 6=3 7=4 8=3 9=4 10=3 11=3 12=3 13=5 14=3 15=4 16=4 17=5 18=4]; 19/11/2026 Training Can Mascaró 65 +11 2b [1=3 2=4 3=5 4=3 5=2 6=4 7=3 8=4 9=3 10=3 11=4 12=5 13=5 14=2 15=5 16=3 17=3 18=4]; 03/12/2026 Training Can Rafel (eppa) 68 +14 0b [1=3 2=4 3=4 4=3 5=5 6=4 7=3 8=4 9=3 10=5 11=3 12=3 13=4 14=4 15=3 16=5 17=4 18=4]; 23/12/2026 Training ROC 3 62 +8 3b [1=4 2=4 3=3 4=3 5=5 6=2 7=2 8=3 9=3 10=3 11=4 12=5 13=5 14=3 15=3 16=5 17=2 18=3; GIR 4,6,7,8,10,14,15,18]; 30/12/2026 Training Can Rafel 70 +16 0b [1=5 2=4 3=3 4=3 5=5 6=5 7=3 8=5 9=4 10=3 11=3 12=4 13=4 14=5 15=5 16=3 17=3 18=3; GIR 7,9,17]
+Albert: 05/11/2026 Training Can Rafel 61 +7 1b [1=3 2=4 3=3 4=2 5=3 6=3 7=4 8=4 9=4 10=3 11=3 12=3 13=4 14=3 15=3 16=4 17=3 18=5]; 11/11/2026 Training Badalona (Verd) 63 +9 0b [1=3 2=5 3=3 4=3 5=4 6=3 7=3 8=3 9=4 10=3 11=3 12=3 13=3 14=4 15=4 16=5 17=4 18=3]; 15/11/2026 Training Teià 55 +1 3b [1=3 2=3 3=4 4=2 5=3 6=2 7=3 8=2 9=3 10=3 11=5 12=3 13=3 14=3 15=3 16=3 17=3 18=4]; 19/11/2026 Training Can Mascaró 63 +9 3b [1=5 2=4 3=3 4=3 5=2 6=4 7=5 8=3 9=3 10=2 11=4 12=4 13=3 14=2 15=5 16=3 17=3 18=5]; 28/11/2026 Training La Garriga 64 +10 2b [1=4 2=2 3=3 4=4 5=2 6=5 7=3 8=4 9=3 10=4 11=5 12=5 13=3 14=4 15=3 16=4 17=3 18=3]; 03/12/2026 Training Can Rafel 57 +3 1b [1=3 2=3 3=3 4=2 5=3 6=3 7=3 8=3 9=4 10=3 11=3 12=5 13=3 14=3 15=4 16=3 17=3 18=3]; 09/12/2026 Training Badalona (Verd) 56 +2 3b [1=3 2=4 3=3 4=2 5=3 6=2 7=4 8=3 9=3 10=3 11=3 12=3 13=5 14=3 15=2 16=3 17=3 18=4]; 23/12/2026 Training ROC 3 61 +7 1b [1=3 2=3 3=4 4=3 5=2 6=3 7=3 8=4 9=3 10=3 11=4 12=3 13=4 14=3 15=4 16=4 17=3 18=5; GIR 1,4,5,6,7,9,10,12,14]; 30/12/2026 Training Can Rafel 59 +5 1b [1=3 2=4 3=2 4=3 5=4 6=3 7=3 8=4 9=3 10=3 11=3 12=5 13=3 14=3 15=3 16=4 17=3 18=3; GIR 1,3,6,7,9,10,11,14,15,17,18]
+Manolo: 28/10/2026 Training ROC 3 57 +3 2b [1=3 2=3 3=2 4=3 5=3 6=3 7=3 8=3 9=5 10=3 11=3 12=3 13=3 14=5 15=3 16=3 17=4 18=2]; 05/11/2026 Training Can Rafel 60 +6 2b [1=4 2=4 3=3 4=3 5=4 6=3 7=2 8=3 9=4 10=4 11=2 12=4 13=3 14=3 15=3 16=5 17=3 18=3]; 19/11/2026 Training Can Mascaró 61 +7 0b [1=4 2=4 3=3 4=4 5=3 6=3 7=3 8=4 9=3 10=3 11=3 12=3 13=4 14=4 15=3 16=4 17=3 18=3]; 25/11/2026 Training ROC 3 64 +10 0b [1=4 2=5 3=3 4=3 5=3 6=3 7=3 8=5 9=4 10=3 11=4 12=3 13=3 14=3 15=4 16=3 17=5 18=3]; 03/12/2026 Training Can Rafel 69 +15 0b [1=3 2=4 3=4 4=3 5=4 6=4 7=5 8=3 9=4 10=5 11=5 12=3 13=4 14=4 15=4 16=3 17=4 18=3]; 23/12/2026 Training ROC 3 61 +7 1b [1=4 2=4 3=3 4=3 5=4 6=3 7=5 8=3 9=4 10=3 11=4 12=3 13=4 14=3 15=2 16=3 17=3 18=3; GIR 6,8,12,15,16]
+Kike: 28/10/2026 Training ROC 3 61 +7 3b [1=3 2=5 3=2 4=3 5=3 6=4 7=3 8=2 9=3 10=3 11=4 12=2 13=3 14=5 15=5 16=4 17=3 18=4]; 05/11/2026 Training Can Rafel 65 +11 1b [1=3 2=4 3=5 4=3 5=4 6=4 7=4 8=4 9=3 10=3 11=4 12=4 13=3 14=3 15=4 16=5 17=2 18=3]; 19/11/2026 Training Can Mascaró 58 +4 1b [1=3 2=4 3=4 4=3 5=3 6=4 7=3 8=3 9=3 10=3 11=3 12=2 13=3 14=3 15=3 16=3 17=4 18=4]; 03/12/2026 Training Can Rafel 58 +4 2b [1=3 2=3 3=4 4=3 5=5 6=3 7=3 8=3 9=3 10=3 11=3 12=4 13=4 14=2 15=3 16=3 17=4 18=2]; 23/12/2026 Training ROC 3 59 +5 3b [1=5 2=2 3=3 4=3 5=4 6=3 7=3 8=5 9=4 10=3 11=3 12=2 13=3 14=4 15=2 16=3 17=4 18=3; GIR 2,4,7,10,12,13,15,16]
+Soteras: 08/11/2026 Training Vallromanes 67 +13 1b [1=5 2=4 3=4 4=3 5=4 6=3 7=3 8=3 9=2 10=4 11=5 12=4 13=3 14=3 15=3 16=5 17=5 18=4]; 11/11/2026 Training Badalona (Verd) 63 +9 2b [1=3 2=4 3=4 4=2 5=3 6=4 7=4 8=2 9=5 10=3 11=3 12=4 13=3 14=4 15=3 16=5 17=4 18=3]; 15/11/2026 Training Teià 70 +16 1b [1=5 2=2 3=4 4=5 5=3 6=4 7=5 8=3 9=5 10=4 11=4 12=5 13=3 14=3 15=4 16=3 17=4 18=4]; 19/11/2026 Training Can Mascaró 63 +9 1b [1=5 2=3 3=5 4=3 5=3 6=3 7=3 8=5 9=4 10=4 11=3 12=3 13=2 14=3 15=3 16=5 17=3 18=3]; 03/12/2026 Training Can Rafel 56 +2 3b [1=2 2=5 3=3 4=3 5=4 6=3 7=3 8=3 9=3 10=2 11=2 12=4 13=3 14=3 15=4 16=3 17=3 18=3]; 06/12/2026 Training Montseny 64 +10 1b [1=3 2=3 3=3 4=3 5=3 6=4 7=4 8=3 9=5 10=4 11=5 12=2 13=4 14=4 15=4 16=4 17=3 18=3]; 09/12/2026 Training Badalona (Verd) 65 +11 1b [1=3 2=4 3=3 4=3 5=4 6=4 7=4 8=4 9=3 10=3 11=3 12=4 13=4 14=2 15=4 16=4 17=4 18=5]; 20/12/2026 Training Vallromanes 66 +12 0b [1=3 2=5 3=3 4=4 5=4 6=3 7=4 8=3 9=3 10=3 11=4 12=5 13=4 14=4 15=3 16=3 17=4 18=4; GIR 3,6,8,9,10,15]; 23/12/2026 Training ROC 3 64 +10 3b [1=3 2=5 3=4 4=4 5=5 6=3 7=2 8=4 9=4 10=2 11=3 12=3 13=4 14=2 15=4 16=4 17=5 18=3; GIR 1,6,7,8,9,10,13,14]; 27/12/2026 Training Portal del Roc (eppa) 59 +5 1b [1=4 2=2 3=3 4=3 5=3 6=4 7=3 8=3 9=3 10=4 11=3 12=3 13=3 14=4 15=3 16=5 17=3 18=3; GIR 2,3,4,9,12,17]; 30/12/2026 Training Can Rafel 61 +7 2b [1=4 2=4 3=2 4=4 5=5 6=3 7=3 8=3 9=4 10=4 11=3 12=3 13=3 14=3 15=3 16=4 17=2 18=4; GIR 1,4,10,17]
+Marc: 05/11/2026 Training Can Rafel 61 +7 1b [1=5 2=5 3=3 4=3 5=3 6=4 7=3 8=4 9=2 10=3 11=3 12=4 13=3 14=3 15=4 16=3 17=3 18=3]; 08/11/2026 Training Vallromanes 63 +9 1b [1=3 2=3 3=4 4=4 5=3 6=3 7=3 8=3 9=4 10=5 11=3 12=4 13=2 14=3 15=3 16=5 17=4 18=4]; 11/11/2026 Training Badalona (Verd) 54 0 3b [1=4 2=3 3=3 4=1 5=3 6=3 7=3 8=3 9=2 10=4 11=5 12=2 13=3 14=3 15=3 16=3 17=3 18=3]; 19/11/2026 Training Can Mascaró 69 +15 0b [1=4 2=3 3=5 4=4 5=4 6=3 7=4 8=4 9=4 10=3 11=3 12=4 13=5 14=5 15=4 16=4 17=3 18=3]; 25/11/2026 Training ROC 3 66 +12 1b [1=5 2=4 3=4 4=4 5=3 6=3 7=5 8=3 9=4 10=2 11=5 12=3 13=3 14=4 15=3 16=3 17=5 18=3]; 28/11/2026 Training La Garriga 64 +10 1b [1=2 2=5 3=5 4=3 5=3 6=3 7=5 8=3 9=4 10=3 11=3 12=5 13=3 14=3 15=3 16=4 17=3 18=4]; 03/12/2026 Training Can Rafel 65 +11 0b [1=3 2=3 3=3 4=3 5=4 6=3 7=5 8=3 9=3 10=3 11=3 12=5 13=4 14=5 15=3 16=4 17=3 18=5]; 06/12/2026 Training Montseny 64 +10 0b [1=3 2=5 3=3 4=3 5=5 6=3 7=3 8=3 9=4 10=3 11=5 12=3 13=3 14=4 15=3 16=4 17=3 18=4]; 09/12/2026 Training Badalona (Verd) 62 +8 1b [1=3 2=2 3=3 4=3 5=3 6=3 7=4 8=4 9=4 10=4 11=4 12=3 13=3 14=4 15=4 16=4 17=4 18=3]; 20/12/2026 Training Vallromanes 60 +6 2b [1=3 2=4 3=4 4=4 5=3 6=3 7=3 8=2 9=2 10=3 11=3 12=4 13=4 14=3 15=4 16=4 17=4 18=3; GIR 8,9,11]; 23/12/2026 Training ROC 3 54 0 4b [1=5 2=3 3=3 4=3 5=3 6=2 7=3 8=3 9=4 10=3 11=4 12=3 13=3 14=3 15=2 16=3 17=2 18=2; GIR 6,7,8,9,10,13,15,16,17]; 27/12/2026 Training Portal del Roc (eppa) 67 +13 1b [1=5 2=4 3=3 4=3 5=4 6=3 7=4 8=4 9=4 10=2 11=3 12=3 13=3 14=4 15=5 16=4 17=4 18=5; GIR 3,10,11,17]; 30/12/2026 Training Can Rafel 57 +3 1b [1=3 2=4 3=4 4=2 5=3 6=3 7=3 8=3 9=4 10=4 11=3 12=3 13=3 14=3 15=3 16=3 17=3 18=3; GIR 1,4,6,9,11,14,15,16]
+Valen: 28/10/2026 Training ROC 3 76 +22 0b [1=4 2=5 3=5 4=4 5=5 6=3 7=3 8=4 9=4 10=4 11=4 12=5 13=5 14=5 15=4 16=3 17=5 18=4]; 11/11/2026 Training Badalona (Verd) 73 +19 1b [1=5 2=5 3=3 4=4 5=3 6=5 7=3 8=5 9=5 10=5 11=4 12=5 13=2 14=5 15=4 16=3 17=4 18=3]; 19/11/2026 Training Can Mascaró 79 +25 0b [1=4 2=5 3=5 4=3 5=4 6=5 7=5 8=5 9=4 10=4 11=3 12=5 13=5 14=3 15=5 16=5 17=4 18=5]; 03/12/2026 Training Can Rafel 73 +19 1b [1=5 2=3 3=4 4=5 5=4 6=5 7=3 8=2 9=3 10=3 11=5 12=5 13=3 14=5 15=5 16=3 17=5 18=5]; 23/12/2026 Training ROC 3 69 +15 0b [1=3 2=5 3=3 4=4 5=5 6=4 7=4 8=4 9=4 10=3 11=3 12=5 13=4 14=4 15=4 16=4 17=3 18=3; GIR 1,3,4,7,10,14,17,18]; 30/12/2026 Training Can Rafel 68 +14 1b [1=5 2=3 3=4 4=4 5=4 6=3 7=5 8=3 9=4 10=3 11=5 12=4 13=4 14=4 15=4 16=2 17=3 18=4; GIR 8,18]
+Xavi: 11/11/2026 Training Badalona (Verd) 61 +7 1b [1=5 2=3 3=3 4=4 5=3 6=3 7=4 8=4 9=3 10=3 11=5 12=3 13=2 14=3 15=3 16=3 17=4 18=3]; 19/11/2026 Training Can Mascaró 70 +16 1b [1=3 2=2 3=4 4=5 5=3 6=5 7=5 8=5 9=3 10=3 11=3 12=4 13=5 14=4 15=4 16=5 17=4 18=3]; 25/11/2026 Training ROC 3 66 +12 1b [1=4 2=2 3=4 4=4 5=3 6=3 7=4 8=3 9=5 10=4 11=3 12=5 13=3 14=3 15=3 16=5 17=3 18=5]; 28/11/2026 Training La Garriga 62 +8 4b [1=3 2=2 3=3 4=2 5=5 6=3 7=2 8=4 9=3 10=5 11=5 12=5 13=4 14=4 15=3 16=4 17=3 18=2]; 12/12/2026 Training Teià 73 +19 0b [1=4 2=5 3=3 4=3 5=4 6=5 7=5 8=3 9=4 10=4 11=4 12=3 13=4 14=5 15=5 16=5 17=3 18=4]; 20/12/2026 Training Vallromanes 64 +10 1b [1=4 2=4 3=3 4=5 5=3 6=3 7=4 8=3 9=2 10=3 11=4 12=3 13=5 14=3 15=5 16=3 17=4 18=3; GIR 3,9,14]; 23/12/2026 Training ROC 3 66 +12 0b [1=3 2=3 3=3 4=3 5=3 6=5 7=4 8=5 9=4 10=3 11=4 12=5 13=4 14=3 15=3 16=4 17=3 18=4; GIR 2,4,10,14,18]; 27/12/2026 Training Portal del Roc (eppa) 61 +7 1b [1=3 2=4 3=4 4=2 5=5 6=3 7=3 8=3 9=3 10=3 11=4 12=3 13=3 14=4 15=4 16=3 17=3 18=4; GIR 3,4,9,13,16,17]; 30/12/2026 Training Can Rafel 62 +8 1b [1=3 2=3 3=3 4=2 5=4 6=5 7=4 8=3 9=3 10=3 11=3 12=5 13=3 14=3 15=5 16=3 17=4 18=3; GIR 1,2,10,16,17,18]
+
+RESULTADOS DE GOLF (golpes y birdies):
+13/11/2026 Golf Executive par 64: Capi 79 (0b), Albert 80 (1b), Cabra 85 (0b), David 93 (0b)
+20/11/2026 Golf Executive par 64: Capi 84 (0b), Cabra 85 (0b)
+27/11/2026 Golf Executive par 64: Luiqui 74 (1b), Albert 78 (0b), Capi 85 (1b), Cabra 102 (1b)
+04/12/2026 Golf Executive par 64: Cabra 80 (1b), Capi 81 (0b)
+11/12/2026 Golf Executive par 64: Capi 75 (1b), Cabra 78 (0b)
+18/12/2026 Golf Executive par 64: Capi 86 (0b), Cabra 91 (0b)
+24/12/2026 Golf Executive par 64: Albert 75 (3b), Capi 81 (0b), Cabra 81 (0b), Marc 82 (0b), Xavi 89 (0b)
+
+GUÍA: NORMAS DE TODO:
+🧱 Consistencia (σ)
+🏰 Castillo · σ < 2.5 · sólido, te aguanta cualquier tormenta
+🏠 Casa · σ 2.5–5 · algo expuesto
+🎪 Carpa · σ 5–7 · frágil, se mueve con el viento
+📦 Caja · σ ≥ 7 · muy irregular, cualquier ráfaga la tumba
+σ = desviación típica del resultado efectivo (con ajustes de campo y contexto) sobre las 10 últimas, ponderada α=0,7: lo reciente pesa mucho más. Sólo se calcula con n≥10 partidas. Aparece en la esquina superior izquierda de la card y en 📐 Desviación (Miscelánea).
+↗ Tendencia
+↑ Mejorando fuerte · ganas más de 1 golpe
+↗ Mejorando suave · ganas algo
+→ Estable · te mantienes
+↘ Empeorando suave · cedes algo
+↓ Empeorando fuerte · cedes más de 1 golpe
+Compara la media ponderada (más peso a partidas recientes) contra la media simple. Aparece a la derecha del HCP.
+🧮 Cálculo del hándicap global
+El HCP se calcula sobre las últimas 10 actuaciones del jugador en las competiciones del club: Ranking, Copa, Liga, Series, Training. Interclubs no cuenta. El HCP base es la media aritmética de esas 10, sin descartar ninguna: todas cuentan. No se asigna HCP hasta completar 10 partidas en la ventana.
+📐 Ajuste por contexto
+Cada delta vs par 54 se ajusta sumando una cantidad fija de golpes según el contexto: delta + ajuste_contexto. Medal play (golpes reales) suma 0; stableford a 5 golpes por hoyo suma +0,5. La suma es la misma para cualquier resultado (no depende del delta).
+Contexto | Ajuste contexto | Cap por hoyo | +6 cuenta como… 
+📊 Ranking | +0 | sin cap | +6.00 
+Copa | +0 | sin cap | +6.00 
+🥇 Liga | +0.5 | 5 | +6.50 
+🏆 Series | +0.5 | 5 | +6.50 
+🏋️ Training | +0.5 | 5 | +6.50 
+El cap por hoyo también depende del contexto: donde hay cap, cualquier hoyo por encima cuenta como 3+2 y se pinta 'X'. En competición pura (Interclubs, Ranking, Copa) se anotan los golpes reales.
+⛳ Ajuste de campo
+Según el campo donde se juegue, se suma una cantidad fija de golpes al delta: delta + ajuste_campo. Refleja la dificultad relativa del recorrido. Solo se listan los que suman: FCPP es la referencia (0) y cualquier recorrido que no aparezca aquí también suma 0.
+Campo | Ajuste campo | +6 cuenta como… 
+EPPAS · recorrido corto | +1 | +7.00 
+🌳 Can Rafel · B | +1 | +7.00 
+🌊 Canal Olímpic · FCPP | +2 | +8.00 
+🌊 Canal Olímpic · eppa | +2 | +8.00 
+🛢️ Oxidación por inactividad
+Si pasa tiempo desde tu última partida, el HCP sube. Los primeros 14 días son gratis (período de gracia). A partir del día 15: hcp += 0.05 × (días − 14). Tope: +18. Corre todo el año: ningún mes se congela.
+Días sin jugar | Penalización | HCP base 6.0 → 
+0–14 (gracia) | +0.00 | 6.00 
+21 (3 sem) | +0.35 | 6.35 
+30 (1 mes) | +0.80 | 6.80 
+60 (2 meses) | +2.30 | 8.30 
+90 (3 meses) | +3.80 | 9.80 
+180 (6 meses) | +8.30 | 14.30 
+365 (1 año) | +12.00 | 18.00 
+254+ (tope) | +12.00 | 18.00 
+El HCP se queda capado en +18, sea cual sea el HCP original. Para un base 6.0 eso ocurre tras ~254 días sin jugar.
+📏 Ventana estirada
+Aunque no te oxides (juegas seguido), si tus 10 últimas partidas abarcan más de 70 días tu HCP se basa en datos viejos. A partir de ese umbral: hcp += 0.02 × (días_ventana − 70). Tope: +18. Se suma a la oxidación. Corre todo el año: ningún mes se congela.
+Días ventana 10 | Penalización 
+0–70 | — 
+80 | +0.20 
+90 | +0.40 
+100 | +0.60 
+130 | +1.20 
+Pensado para penalizar a quien nunca se "oxida" (siempre dentro de la gracia) pero juega tan poco que sus datos son antiguos.
+⛳ Adaptabilidad de campo
+Premio por rotación REAL: se restan golpes al HCP, así premia igual tengas el HCP que tengas (positivo, PAR o negativo). Métrica: media geométrica con raíz 1/(n−1): ratio = (producto / mejor_posible)^(1/(n−1)). premio = 0,5 × min(n−1, 4) × ratio · HCP − premio. Tope: 5 campos. Premio máximo: 2 golpes.
+Golpes que se restan según el número de campos distintos (n) en las últimas 10 actuaciones. Ejemplo con HCP base +5.00:
+n | mín | máx 
+2 | −0.18 (→ +4.82) | −0.50 (→ +4.50) 
+3 | −0.47 (→ +4.53) | −1.00 (→ +4.00) 
+4 | −0.87 (→ +4.13) | −1.50 (→ +3.50) 
+5 | −1.32 (→ +3.68) | −2.00 (→ +3.00) 
+Mín = reparto más descompensado posible (1 vuelta en todos los campos menos uno). Máx = reparto equilibrado. Desde n=5 el premio ya no crece (máx 2 golpes).
+📖 Qué es cada pestaña
+➕
+➕ Nueva tarjeta
+Para apuntar una vuelta hoyo a hoyo: eliges jugadores, campo y recorrido, rellenas los 18 hoyos y con Copiar tarjeta la pasas para que entre en la base de datos. Tocando la casilla grande del resultado se pone en verde: green cogido desde la salida (GIR); otra vez, vuelve a blanco. El hoyo con GIR lleva un puntito verde en la rejilla. Con los GIR la app calcula también los tripateos (green cogido y 4 golpes o más), las recuperaciones 💪 (sin green y 3 golpes o menos) y las super recuperaciones (sin green y birdie desde fuera).
+Partida online: para seguir el resultado en directo cuando se juega en varios grupos.
+· El capitán la crea y pone campo, contexto y los jugadores de cada grupo; lo puede cambiar en cualquier momento. Puede apuntar en todos.
+· Cada grupo tiene su número de 4 cifras. El marcador lo pone y apunta solo a los suyos; a los demás los ve hoyo a hoyo.
+· Para mirar no hace falta número.
+· Sin cobertura se puede seguir apuntando: se sube solo al recuperarla.
+· El resultado no entra en hándicaps ni clasificaciones hasta que se pasa la tarjeta.
+· Si el capitán borra una partida, tiene 24 horas para recuperarla.
+🌐 Global
+🏆 Hándicap G
+El hándicap del club: un único número por jugador que combina las competiciones del club (Liga, Series, Copa, Ranking y Training; Interclubs no cuenta). Se cogen sus 10 últimas actuaciones y se hace la media con los ajustes explicados arriba. Arriba, con la foto de cada domingo a las 23:59 (desde el 01/01/2027): el nº 1 actual, el histórico de quienes han sido nº 1 (semanas en total y, entre paréntesis, la racha más larga), y las semanas en el top 3 (solo los 3 que más llevan, más los empatados con el 3º).
+⭐ Prime
+El mejor hándicap global que ha tenido cada jugador, tras cualquier partido. Está dentro de Hándicap G: se cambia con el botón ⭐ Prime de arriba. Cuenta desde la primera partida, para quien tenga 10. Pulsando un jugador se ven esos 10 partidos y sus birdies, pares, bogeys, GIR y tripateos.
+Los hándicaps
+La app trabaja con tres hándicaps.
+1. Hándicap global (el de la tabla). Media normal de tus 10 últimas vueltas, con los ajustes de campo y de contexto, la oxidación y el premio de adaptabilidad. Es el oficial: el de la tabla, la Iron Race y las semanas nº 1.
+2. HCP exponencial. Las mismas 10 vueltas y los mismos ajustes, pero no es una media normal: cada vuelta pesa un 30 % menos que la siguiente, más reciente (la última pesa 1; la anterior, 0,7; la de antes, 0,49…). Así, la vuelta más reciente pesa unas 25 veces más que la más antigua. Refleja cómo estás jugando ahora, no hace dos meses. Se usa en la alineación de Interclubs (HCP exponencial, 30 puntos) y para calcular el regresivo. No sale en la tabla.
+3. HCP regresivo. Tu media en los trials de esa prueba, corregida hacia tu HCP exponencial cuando has jugado pocas: (trials jugados × media en trials + 2 × HCP exponencial) ÷ (trials jugados + 2). Es como si el HCP exponencial contara como 2 vueltas imaginarias en ese campo: con 1 trial, el trial pesa un 33 %; con 2, un 50 %. Así un trial de suerte o de desastre no decide solo. Se usa en «Trials, cómo jugaste» (30 puntos) y para elegir los 3 indis. Si no tienes HCP exponencial, cuenta tu media en los trials tal cual.
+📋 Tabla
+Todas las vueltas jugadas, hoyo a hoyo, con filtros. Δ ef es el resultado con los ajustes de campo y contexto, y HCP, el hándicap global que le quedó al jugador tras ese partido.
+📊 Stats
+Arriba, los totales del club. Debajo, la tabla Por jugador, con filtros de campo, contexto y temporada, y botones de Histórico o últimas 10, 20 o 30 vueltas. En cada casilla: el %, la media por partido y el total. Las últimas columnas son GIR, tripateos (3P), recuperaciones (💪) y super recuperaciones (S💪): en el móvil hay que deslizar la tabla. El % de recuperaciones va sobre los hoyos en los que no se coge green.
+🔢 Calculadora
+Eliges dos jugadores y te dice qué tiene que pasar en el próximo partido del calendario para que uno adelante al otro en el hándicap, jueguen los dos o solo uno.
+🏌️ Competiciones
+🏁 Iron Race
+El premio más importante del año, al hándicap. Cada domingo a las 23:59 se reparten 200 puntos entre los 10 primeros del hándicap global: 36-33-29-25-22-18-15-11-7-4. Arranca el 01/01/2027, con los jugadores que tengan hándicap. La temporada es el año natural; la primera, 2027. Desempate: hándicap → nº de campos distintos en esas 10 actuaciones → birdies; si persiste, se reparten los puntos de los puestos ocupados. Parón de agosto: del 1 al 28 de agosto no hay foto de domingo y todo queda congelado (Iron Race, semanas nº 1, 2 y 3, semanas seguidas nº 1, puntos leyenda y tarjetas de domingo de Irons TV). Vuelve el domingo 29 de agosto.
+🥇 Liga
+35 jornadas, los miércoles o jueves, alternos, en campo variable. Puntúa el puesto del día, 10-8-6-4-3-2 del 1º al 6º y 1 punto a todos los demás. Se suman todas las jornadas, sin descartes. En un empate se reparten los puntos de los puestos ocupados. La temporada es el año natural (enero a diciembre). Mínimo 4 jugadores; con menos, la jornada se suspende.Cuenta para el hándicap global · ajuste +0,5 · cap 5 por hoyo
+🏆 Series
+Torneo oficial del club: 10 pruebas en fin de semana, en otros tantos campos distintos. Puntúa el puesto del día con el mismo baremo que la Liga (10-8-6-4-3-2 y 1 punto a todos los demás) y gana quien más suma. 2 descartes: a cada uno le cuentan sus mejores jornadas menos 2 (no venir cuenta como 0). En un empate se reparten los puntos de los puestos ocupados. Mínimo 4 jugadores; con menos, la jornada se suspende.Cuenta para el hándicap global · ajuste +0,5 · cap 5 por hoyo
+Copa
+El torneo individual del año, nuestro Augusta particular. Viernes, sábado y domingo seguidos, una vez al año, a golpes (stroke play): gana quien menos golpes hace. Si hay empate, desempate a muerte súbita.Cuenta para el hándicap global · ajuste 0 · golpes reales, sin cap
+⚔️ Match Play
+Cuadro de eliminatorias entre los mejores del club (8, 16 o 32). Duelos uno contra uno, hoyo a hoyo: gana el hoyo quien hace menos golpes y gana el partido quien se lleva más hoyos. Quien pierde, fuera; solo queda uno.
+Bola de oro
+El premio al jugador con más birdies o mejor de la temporada, sumando Liga, Series, Copa, Ranking y Training. No cuentan el Interclubs (se juega en equipo) ni el Match Play. Solo suman los hoyos realmente jugados: los que se rellenan por abandono no. Si hay empate, gana quien tenga más hole in ones; si siguen empatados, quien haya hecho birdie en más campos distintos; y si aún persiste, muerte súbita.
+🦾 Iron Man
+Prueba especial de una vez al año: 3 vueltas (54 hoyos) el mismo día. Gana el que más aguanta, el que menos golpes hace en las 3 vueltas. Empate: muerte súbita.
+📊 Ranking
+Pruebas individuales del ranking federativo. Es competición pura: golpes reales y la referencia más exigente del hándicap. Gana la mejor media de las 8 pruebas, con 2 descartes. No ir a una prueba gasta un descarte. Mínimo 6 pruebas jugadas: con 3 ausencias quedas descalificado, sin media ni puesto en la clasificación. Empate: gana quien tenga el mejor resultado en una prueba; si siguen empatados, el segundo mejor, y así; al final, quien haya jugado más pruebas.Cuenta para el hándicap global · ajuste 0 · golpes reales, sin cap
+🏋️ Training
+Dos tipos de entrenamiento. Los dos cuentan para el hándicap y para el Compromiso de la alineación.
+Trials: 2 en el campo de cada prueba de Interclubs, en las semanas de antes y el mismo día de la semana que la prueba.
+· Son la base de la alineación: quien va entra antes que quien no va.
+· Sin trials no se puede ir de individual.
+Entrenamientos libres: en cualquier campo, sin selección.
+· No cuentan como trials para la alineación.Cuenta para el hándicap global · ajuste +0,5 · cap 5 por hoyo
+🌍 Interclubs
+La competición por equipos de la Federació, donde THE IRONS representa al club. Se juega a golpes reales con individuales y parejas; no todos los resultados puntúan (el peor individual y la peor pareja se descartan).
+Alineación (solo jugadores de equipo)
+1. Quién entra
+· Primero, los que han ido a los trials.
+· Si no llegan a 8, se completa con el resto.
+2. 100 puntos a repartir
+· Trials por ir: 25 (0 trials = 0 · 1 = 12,5 · 2 = 25)
+· Trials, cómo jugaste: 30
+· HCP exponencial: 30
+· Compromiso: 15, en función de tu asistencia de las 8 últimas semanas
+3. Puestos
+· Indis 1-3 · Pareja fuerte · 4º indi · Pareja débil.
+· Sin trials no se puede ir de individual.No cuenta para el hándicap global ni la Iron Race · golpes reales, sin cap
+Leyenda
+🏆 Palmarés
+Los campeones de cada temporada: 🏁 IRON RACE · 🥇 Liga · 🏆 Series · Copa · ⚔️ Match Play · 📊 Ranking federación · Bola de oro · 🦾 Iron Man. Cada temporada es un año natural, de enero a diciembre.
+📈 Records
+Los récords de toda la historia del club. Pulsa un bloque para desplegarlo.
+El Olimpo de los dioses. Arriba de todo, en el recuadro dorado: el nº 1 de toda la historia en cada gran récord. Pulsando cada tarjeta se ven los 5 primeros; en Underman, Immaculate y Más victorias, pulsando un jugador se ve cada ronda o jornada (fecha, campo y contexto). Tarjetas (8): Soy Leyenda · Más majors · Más títulos · Semanas nº1 · Más victorias · Birdieman · Underman · Immaculate.
+En la ficha de cada jugador, Récords: cuántos récords de la lista de abajo encabeza hoy (empate en cabeza = cuenta para todos los empatados). Los reinados de cada récord (quién lo ha tenido y cuántos días) están en Miscelánea → Reinados.
+Los 26 récords:
+1. Puntos leyenda (El Olimpo → Soy Leyenda)
+2. Majors (Palmarés)
+3. Títulos (Palmarés)
+4. Semanas nº 1 del HCP Global
+5. Semanas seguidas nº 1 (el número entre paréntesis de Semanas como nº 1, en Global)
+6. Immaculate: más tarjetas sin ningún hoyo por encima del par
+7. Underman: más rondas bajo par
+8. Más victorias: más jornadas ganadas (empate en cabeza = victoria para cada uno)
+9. Racha sin doble dígito
+10. Racha Doblete
+11. Racha Hat Trick
+12. Racha sin doble bogey
+13. Racha de victorias: jornadas seguidas ganadas
+14. Birdies histórico: todos los birdies de la historia
+15. Más birdies en un partido
+16. Birdies consecutivos: en un mismo partido
+17. Partidos seguidos haciendo birdie
+18. Más birdies en 10 partidos seguidos
+19. Más GIR en un partido: más greens cogidos desde la salida en una vuelta
+20. Racha de GIR: greens seguidos en un mismo partido
+21. Mejor % GIR en 10 partidos seguidos (solo partidos con GIR apuntado; en un abandono, los hoyos desde que abandona cuentan sin GIR)
+22. Super recuperaciones en un partido
+23. Super recuperaciones seguidas: en un mismo partido (los hoyos con GIR ni suman ni cortan)
+24. Recuperaciones en un partido
+25. Recuperaciones seguidas: en un mismo partido (los hoyos con GIR ni suman ni cortan)
+26. Hole in one: más hoyos en uno
+Abajo del todo están los Abandonos (💩), que no son un récord.
+Puntos leyenda
+Miden quién es el mejor jugador de la historia del club. Se suman cinco cosas desde el primer día:
+1. Trofeos · 🏁 IRON RACE 100 · 🥇 Liga 60 · 🏆 Series 60 · Copa 60 · 📊 Ranking federación 48 · ⚔️ Match Play 40 · 🦾 Iron Man 30 · Bola de oro 20.
+2. Jornadas (Liga, Series, Ranking y Training). Cada día sumas puntos por cada jugador al que ganas:
+· A quién ganas: ganar al nº 1 del hándicap vale 0,25 puntos; cuanto más abajo esté el rival, menos vale.
+· Por cuánto: +5 % por cada golpe que le saques (máximo 10 golpes).
+· Si ganas la jornada: +10 % sobre todo lo que has sumado ese día.
+· Si empatas con alguien, ninguno suma por el otro.
+Ejemplo: le ganas al nº 1 por 2 golpes → 0,25 + 10 % = 0,275 puntos.
+Empieza a contar el 01/01/2027. Si aún no hay foto de domingo, vale el hándicap de cada uno ese mismo día.
+3. Iron Race. Cada domingo sumas según tu puesto en el hándicap global:
+· nº 1: 1,00 · nº 2: 0,92 · nº 3: 0,81 · nº 4: 0,69 · nº 5: 0,61 · nº 6: 0,50 · nº 7: 0,42 · nº 8: 0,31 · nº 9: 0,19 · nº 10: 0,11.
+· Del 11º para abajo, nada.
+Son los puntos de la Iron Race de esa semana divididos entre 36, así que ser nº 1 vale 1 punto.
+4. Partidos ⛳ · 0,2 por cada partido jugado, de cualquier competición; en Copa e Interclubs (cada vuelta) vale el doble, 0,4.
+5. Birdies 🐦 · 0,1 por cada birdie y 0,5 por cada hole in one, en cualquier competición menos Interclubs.
+Se ven en Records → El Olimpo → Soy Leyenda: pulsando la tarjeta salen todos los jugadores con sus puntos, y pulsando cada jugador, de dónde salen.
+⚡ Versus
+El cara a cara entre dos jugadores: los días que han jugado juntos (gana el que hace menos golpes) y la comparación de toda su trayectoria en hándicap, juego, palmarés y récords. En verde, el que manda en cada apartado.
+🗃️ Miscelánea
+· Partidos jugados: los de cada uno y su casta, de Morralla a Leyendas.
+· Reinados: quién ha tenido cada récord y cuántos días.
+· La Sequía: jornadas desde la última victoria.
+· El Conquistador: campos distintos pisados.
+· Desviación: cuánto varían tus resultados. Número alto, irregular; bajo, constante.
+· Salto de cadena: cada cuántas partidas haces +10 o peor.
+· Progresión del equipo y de cada jugador.
+Honor Coins
+Puntos de honor que los jugadores se juegan entre ellos. Cada apuesta sale con lo que ha ganado uno (+) y perdido el otro (−); el saldo de cada uno está en su ficha (Equipo).
+🛡️ Club
+👥 Equipo
+La plantilla del club: los jugadores de equipo (los que pueden jugar Interclubs) y los socios. Pulsando un apodo se abre su ficha: hándicap de 10, 20, 30 vueltas, semanas como nº 1, nº 2 y nº 3 del hándicap global, títulos y distribución de golpes.
+🗺️ Campos
+Todos los campos registrados, por orden alfabético, con los metros de cada hoyo y sus recorridos: FCPP siempre el primero y eppa el último; al lado de cada uno, las vueltas jugadas. Pulsando uno ves su radiografía: media hoyo a hoyo, tramos (Amen Corner, Camino de rosas…) y la clasificación de jugadores en ese campo.
+📅 Calendario
+📅 Calendario
+Lo jugado y lo que viene, mes a mes. Se abre en el mes en curso y se cambia con las flechas. Cada competición sale con su icono y el campo. 🎯 es un trial, 🏋️ un entrenamiento libre, ⛳ golf, Circuito Galaxy Golf y 🚫 un día cancelado.
+Ironsito
+Ironsito
+La mascota del club y su reportero. Una carta en su icono avisa de que hoy hay algo nuevo: la crónica del partido o un cumpleaños. Y contesta preguntas del club: normas, calendario, hándicaps, resultados y récords. Hay 10 al día por jugador, cada uno con su código.
+📺 Irons TV
+Dentro de Ironsito, todo lo que pasa en el club, con lo más reciente arriba.
+· La crónica de cada jornada, de pitch & putt y de golf: quién gana, cómo cambian los hándicaps y qué récords caen.
+· Una tarjeta por domingo, desde el 03/01/2027: el hándicap de todos a las 23:59 y los puntos leyenda que ha sumado cada uno esa semana. Pulsando un jugador se ven sus 10 partidos.
+· 📌 Hitos: cosas que han pasado en el club, en su fecha.
+
+IRON RACE:
+🏁 Iron RaceTemporada 2027 · 200 puntos cada domingo a los 10 primeros (36-33-29-25-22-18-15-11-7-4)
+Arranca el 01/01/2027.
+
+LIGA:
+🥇 LigaLos miércoles o jueves, alternos · equipo y socios · 0 jornadas
+Puntos por jornada: 1º 10 · 2º 8 · 3º 6 · 4º 4 · 5º 3 · 6º 2 · 7º y siguientes 1. Empate = posición compartida y se reparten los puntos de los puestos ocupados. Los resultados hoyo a hoyo, en la Tabla del Global filtrando por SL.
+Todavía no hay jornadas disputadas. En cuanto entre la primera tarjeta aparecerá aquí la clasificación.
+
+SERIES:
+🏆 Series10 pruebas en fin de semana, en 10 campos distintos · 2 descartes · 0 disputadas
+Puntos por jornada: 1º 10 · 2º 8 · 3º 6 · 4º 4 · 5º 3 · 6º 2 · 7º y siguientes 1. Empate = posición compartida y se reparten los puntos de los puestos ocupados. 2 descartes: a cada uno le cuentan sus 8 mejores jornadas (no venir cuenta como 0, así que también se descarta). Los resultados hoyo a hoyo, en la Tabla del Global filtrando por Series.
+Todavía no hay jornadas disputadas. En cuanto entre la primera tarjeta aparecerá aquí la clasificación.
+
+COPA:
+Copa
+Campeonato anual individual — todos contra todos
+
+MATCH PLAY:
+⚔️ Match Play
+EN CONSTRUCCIÓN
+Todavía no hay ningún match registrado.
+Se juega hoyo a hoyo: gana el hoyo quien menos golpes hace, el empate es halved y el match se cierra cuando la ventaja supera los hoyos que quedan.
+
+BOLA DE ORO:
+Bola de oroTemporada 2027 · desde 01/01/2027 · en curso
+Birdies o mejor en Liga, Series, Copa, Ranking, Training. Empate: más hole in ones (HIO) → más campos distintos con birdie → muerte súbita.
+# | Jugador | Total | HIO | Campos | 🥇 Liga | 🏆 Series | Copa | 📊 Ranking | 🏋️ Training 
+1 | Albert | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Bofa | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Cabra | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Capi | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | David | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Finestres | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Kike | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Luiqui | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Manolo | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Marc | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Soteras | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Sucio | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Valen | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+1 | Xavi | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 
+No cuentan el Interclubs (se juega en equipo) ni el Match Play. Los hoyos rellenados por abandono tampoco.
+
+RANKING:
+🏆 Temporada 2027
+8 jornadas
+▾
+Clasificación · Temporada 2027
+📊 Resumen Ranking
+Jugador 
+J1 | J2 | J3 | J4 | J5 | J6 | J7 | J8 
+Media 
+Ranking · J8
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J7
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J6
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J5
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J4
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J3
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J2
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Ranking · J1
+▾
+Jugador 
+1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 
+Tot 
+🐦 
+✅ 
+❌ 
+❌❌ 
+Roc & Roll · Ranking · Millor Jugador de l'Any
+
+INTERCLUBS:
+Temporadas
+0
+Jornadas jugadas
+0
+en 0 temporadas
+Campos jugados
+0
+Campo más visitado
+-Infinity veces
+⛳ Campos jugados — historial
+Cerrar
+🥇 Veces 1º equipo
+0
+(0%) · 100 pts
+🥈 Veces 2º equipo
+0
+(0%) · 90 pts
+🥉 Veces 3º equipo
+0
+(0%) · 80 pts
+🏆 Podio equipo total
+0
+(0%)
+Más participaciones individual
+Más participaciones en pareja
+Mejor media individual
+Mejor media en pareja
+Records
+🏅 Mejores resultados individuales
+🏅 Mejores resultados en pareja
+Clasificación individual interclubs
+Jugador | 🥇 | 📊 | 🥈 | 📊 | 🥉 | 📊 | 🏆 | 📊 | 4️⃣ | 📊 | Total ↓
+
+PALMARÉS:
+🏆 Palmarés
+Los campeones de cada temporada. Una casilla sin nombre es una competición aún por decidir.
+Competición | 2027 
+GRAND SLAM ganar los 4 majors 
+🏁 IRON RACE (Major · Crown Jewel) | por decidir 
+🥇 Liga (Major) | por decidir 
+🏆 Series (Major) | por decidir 
+Copa (Major) | por decidir 
+⚔️ Match Play | por decidir 
+📊 Ranking federación | por decidir 
+Bola de oro | por decidir 
+🦾 Iron Man | por decidir
+
+RECORDS:
+El Olimpo de los dioses · toda la historia
+Soy Leyenda
+Más puntos leyenda de toda la historia: la leyenda de THE IRONS GOLF CLUB. Pulsa un jugador para ver de dónde salen sus puntos.
+1º
+Albert ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Bofa ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Cabra ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Capi ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+David ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Finestres ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Kike ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Luiqui ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Manolo ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Marc ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Soteras ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Sucio ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Valen ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+1º
+Xavi ▾
+0,00
+🏆 Trofeos: 0,00
+⚔️ Jornadas: 0,00
+🏁 Iron Race: 0,00
+⛳ Partidos: 0,00
+🐦 Birdies: 0,00
+Cerrar
+Soy Leyenda
+Nadie todavía
+Más majors
+Más majors ganados: Iron Race, Liga, Series y Copa.
+Nadie todavía.
+Cerrar
+Más majors
+Nadie todavía
+Más títulos
+Más títulos del Palmarés, de cualquier competición.
+Nadie todavía.
+Cerrar
+Más títulos
+Nadie todavía
+Semanas nº1
+Más semanas como nº 1 del HCP Global (foto de cada domingo).
+Nadie todavía.
+Cerrar
+Semanas nº1
+Nadie todavía
+Más victorias
+Más jornadas ganadas, en cualquier competición.
+17 jornadas computadas · mínimo 4 participantes (0 descartadas) · empate en cabeza = victoria para cada uno
+1º
+Marc ▾
+4
+4 de 13 jornadas jugadas (31 %)
+30/12/26 · Can Rafel · Training
+23/12/26 · ROC 3 · Training
+20/12/26 · Vallromanes · Training
+11/11/26 · Badalona · Training
+2º
+Finestres ▾
+3
+3 de 7 jornadas jugadas (43 %)
+25/11/26 · ROC 3 · Training
+05/11/26 · Can Rafel · Training
+28/10/26 · ROC 3 · Training
+2º
+Luiqui ▾
+3
+3 de 7 jornadas jugadas (43 %)
+27/12/26 · Portal del Roc · Training
+06/12/26 · Montseny · Training
+15/11/26 · Teià · Training
+4º
+Albert ▾
+2
+2 de 9 jornadas jugadas (22 %)
+09/12/26 · Badalona · Training
+15/11/26 · Teià · Training
+4º
+Bofa ▾
+2
+2 de 8 jornadas jugadas (25 %)
+12/12/26 · Teià · Training
+28/10/26 · ROC 3 · Training
+4º
+Cabra ▾
+2
+2 de 15 jornadas jugadas (13 %)
+28/11/26 · La Garriga · Training
+22/10/26 · Can Mascaró · Training
+4º
+Sucio ▾
+2
+2 de 13 jornadas jugadas (15 %)
+20/12/26 · Vallromanes · Training
+08/11/26 · Vallromanes · Training
+Ver todos (10) ▾
+8º
+Capi ▾
+1
+1 de 16 jornadas jugadas (6 %)
+12/12/26 · Teià · Training
+8º
+Kike ▾
+1
+1 de 5 jornadas jugadas (20 %)
+19/11/26 · Can Mascaró · Training
+8º
+Soteras ▾
+1
+1 de 11 jornadas jugadas (9 %)
+03/12/26 · Can Rafel · Training
+Cerrar
+Más victorias
+Marc
+4
+Birdieman
+Más birdies de la historia, en todos los contextos.
+1º
+Capi
+27
+2º
+Finestres
+20
+3º
+Cabra
+18
+4º
+Sucio
+17
+5º
+Luiqui
+16
+5º
+Marc
+16
+5º
+Soteras
+16
+Ver todos (14) ▾
+8º
+Albert
+15
+9º
+Bofa
+14
+10º
+Kike
+10
+10º
+Xavi
+10
+12º
+David
+8
+13º
+Manolo
+5
+14º
+Valen
+3
+Cerrar
+Birdieman
+Capi
+27
+Underman
+Más rondas bajo par.
+1º
+Finestres ▾
+1
+-1 · 05/11/26 · Can Rafel · Training
+1º
+Luiqui ▾
+1
+-1 · 27/12/26 · Portal del Roc · Training
+Cerrar
+Underman
+Finestres · Luiqui
+1
+Immaculate
+Más tarjetas sin ningún hoyo por encima del par.
+Nadie todavía.
+Cerrar
+Immaculate
+Nadie todavía
+🔥 Rachas · 5 récords · pulsa para ver
+9️⃣ Racha sin doble dígito · todos los contextos · por fecha
+Fin
+Finestres
+28/10/26→30/12/26
+7
+7
+▾ ver los 13
+Alb
+Albert
+05/11/26→19/11/26
+4
+4
+Cab
+Cabra
+05/11/26→19/11/26
+4
+1
+Suc
+Sucio
+22/10/26→11/11/26
+4
+4
+Bof
+Bofa
+12/12/26→27/12/26
+3
+3
+Cap
+Capi
+28/10/26→08/11/26
+3
+0
+Kik
+Kike
+19/11/26→23/12/26
+3
+3
+Man
+Manolo
+28/10/26→19/11/26
+3
+1
+Mar
+Marc
+05/11/26→11/11/26
+3
+1
+Lui
+Luiqui
+15/11/26→06/12/26
+2
+1
+Sot
+Soteras
+19/11/26→03/12/26
+2
+2
+Xav
+Xavi
+27/12/26→30/12/26
+2
+2
+Dav
+David
+22/10/26
+1
+0
+9⃣🐦 Racha Doblete · sin doble dígito Y con birdie · todos los contextos · por fecha
+Fin
+Finestres
+28/10/26→30/12/26
+7
+7
+▾ ver los 14
+Alb
+Albert
+03/12/26→30/12/26
+4
+4
+Cab
+Cabra
+05/11/26→19/11/26
+4
+1
+Suc
+Sucio
+22/10/26→11/11/26
+4
+4
+Bof
+Bofa
+12/12/26→27/12/26
+3
+3
+Cap
+Capi
+28/10/26→08/11/26
+3
+0
+Kik
+Kike
+19/11/26→23/12/26
+3
+3
+Mar
+Marc
+05/11/26→11/11/26
+3
+1
+Lui
+Luiqui
+15/11/26→06/12/26
+2
+1
+Man
+Manolo
+28/10/26→05/11/26
+2
+1
+Sot
+Soteras
+19/11/26→03/12/26
+2
+2
+Xav
+Xavi
+27/12/26→30/12/26
+2
+2
+Dav
+David
+22/10/26
+1
+0
+Val
+Valen
+—
+0
+0
+🎩 Racha Hat Trick · sin doble dígito + con birdie + sin doble bogey · todos los contextos
+Cap
+Capi
+19/11/26→25/11/26
+2
+0
+Mar
+Marc
+09/12/26→20/12/26
+2
+1
+Suc
+Sucio
+22/10/26→05/11/26
+2
+0
+▾ ver los 14
+Bof
+Bofa
+28/10/26
+1
+0
+Cab
+Cabra
+22/10/26
+1
+0
+Fin
+Finestres
+05/11/26
+1
+0
+Kik
+Kike
+19/11/26
+1
+0
+Lui
+Luiqui
+06/12/26
+1
+0
+Alb
+Albert
+—
+0
+0
+Dav
+David
+—
+0
+0
+Man
+Manolo
+—
+0
+0
+Sot
+Soteras
+—
+0
+0
+Val
+Valen
+—
+0
+0
+Xav
+Xavi
+—
+0
+0
+🚫5️⃣ Racha sin doble bogey · todos los contextos · por fecha
+Cap
+Capi
+19/11/26→25/11/26
+2
+0
+Mar
+Marc
+09/12/26→20/12/26
+2
+1
+Suc
+Sucio
+22/10/26→05/11/26
+2
+0
+▾ ver los 14
+Bof
+Bofa
+28/10/26
+1
+0
+Cab
+Cabra
+22/10/26
+1
+0
+Fin
+Finestres
+05/11/26
+1
+0
+Kik
+Kike
+19/11/26
+1
+0
+Lui
+Luiqui
+06/12/26
+1
+0
+Man
+Manolo
+19/11/26
+1
+0
+Alb
+Albert
+—
+0
+0
+Dav
+David
+—
+0
+0
+Sot
+Soteras
+—
+0
+0
+Val
+Valen
+—
+0
+0
+Xav
+Xavi
+—
+0
+0
+🏆🔥 Racha de victorias · jornadas seguidas ganadas · las de Más victorias · por fecha
+Fin
+Finestres
+28/10/26→25/11/26
+3
+0
+▾ ver los 10
+Lui
+Luiqui
+15/11/26→06/12/26
+2
+1
+Mar
+Marc
+20/12/26→23/12/26
+2
+1
+Alb
+Albert
+15/11/26
+1
+0
+Bof
+Bofa
+28/10/26
+1
+0
+Cab
+Cabra
+22/10/26
+1
+0
+Cap
+Capi
+12/12/26
+1
+0
+Kik
+Kike
+19/11/26
+1
+0
+Sot
+Soteras
+03/12/26
+1
+0
+Suc
+Sucio
+08/11/26
+1
+0
+🐦 Birdies · 5 récords · pulsa para ver
+🐦 Birdies histórico · todos los contextos
+Cap
+Capi
+27
+▾ ver los 14
+Fin
+Finestres
+20
+Cab
+Cabra
+18
+Suc
+Sucio
+17
+Lui
+Luiqui
+16
+Mar
+Marc
+16
+Sot
+Soteras
+16
+Alb
+Albert
+15
+Bof
+Bofa
+14
+Kik
+Kike
+10
+Xav
+Xavi
+10
+Dav
+David
+8
+Man
+Manolo
+5
+Val
+Valen
+3
+🐦 Más birdies en un partido · todos los contextos
+Lui
+Luiqui
+27/12/26 · Portal del Roc · Training
+6
+▾ ver los 14
+Fin
+Finestres
+05/11/26 · Can Rafel · Training
+5
+Cap
+Capi
+(2)4
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+4
+Xav
+Xavi
+28/11/26 · La Garriga · Training
+4
+Alb
+Albert
+09/12/26 · Badalona · Training
+3
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+3
+Cab
+Cabra
+15/11/26 · Teià · Training
+3
+Dav
+David
+23/12/26 · ROC 3 · Training
+3
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+3
+Sot
+Soteras
+23/12/26 · ROC 3 · Training
+3
+Suc
+Sucio
+08/11/26 · Vallromanes · Training
+3
+Man
+Manolo
+05/11/26 · Can Rafel · Training
+2
+Val
+Valen
+30/12/26 · Can Rafel · Training
+1
+🐦🐦 Birdies consecutivos · mismo partido · todos los contextos
+Cap
+Capi
+15/11/26 · Teià · Training
+2
+Dav
+David
+23/12/26 · ROC 3 · Training
+2
+Fin
+Finestres
+05/11/26 · Can Rafel · Training
+2
+Lui
+Luiqui
+27/12/26 · Portal del Roc · Training
+2
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+2
+Sot
+Soteras
+03/12/26 · Can Rafel · Training
+2
+▾ ver los 14
+Alb
+Albert
+30/12/26 · Can Rafel · Training
+1
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+1
+Cab
+Cabra
+27/12/26 · Portal del Roc · Training
+1
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+1
+Man
+Manolo
+23/12/26 · ROC 3 · Training
+1
+Suc
+Sucio
+30/12/26 · Can Rafel · Training
+1
+Val
+Valen
+30/12/26 · Can Rafel · Training
+1
+Xav
+Xavi
+30/12/26 · Can Rafel · Training
+1
+🐦⛳ Partidos seguidos haciendo birdie · todos los contextos · por fecha
+Cap
+Capi
+22/10/26→06/12/26
+10
+0
+▾ ver los 14
+Alb
+Albert
+15/11/26→30/12/26
+7
+7
+Fin
+Finestres
+28/10/26→30/12/26
+7
+7
+Sot
+Soteras
+08/11/26→09/12/26
+7
+3
+Kik
+Kike
+28/10/26→23/12/26
+5
+5
+Mar
+Marc
+09/12/26→30/12/26
+5
+5
+Suc
+Sucio
+06/12/26→30/12/26
+5
+5
+Cab
+Cabra
+05/11/26→19/11/26
+4
+2
+Lui
+Luiqui
+11/11/26→12/12/26
+4
+1
+Xav
+Xavi
+11/11/26→28/11/26
+4
+2
+Bof
+Bofa
+12/12/26→27/12/26
+3
+3
+Man
+Manolo
+28/10/26→05/11/26
+2
+1
+Dav
+David
+22/10/26
+1
+0
+Val
+Valen
+11/11/26
+1
+1
+🐦🔟 Más birdies en 10 partidos seguidos · todos los contextos · por fecha · abandonos incluidos
+Cap
+Capi
+22/10/26→06/12/26
+22
+▾ ver los 5
+Sot
+Soteras
+11/11/26→30/12/26
+15
+Cab
+Cabra
+(3)13
+Mar
+Marc
+(2)13
+Suc
+Sucio
+22/10/26→09/12/26
+12
+🟢 Greens · 3 récords · pulsa para ver
+🟢 Más GIR en un partido · todos los contextos · solo vueltas con GIR apuntado
+Alb
+Albert
+30/12/26 · Can Rafel · Training
+11
+▾ ver los 14
+Cap
+Capi
+23/12/26 · ROC 3 · Training
+10
+Bof
+Bofa
+23/12/26 · ROC 3 · Training
+9
+Fin
+Finestres
+(2)9
+Lui
+Luiqui
+27/12/26 · Portal del Roc · Training
+9
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+9
+Dav
+David
+23/12/26 · ROC 3 · Training
+8
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+8
+Sot
+Soteras
+23/12/26 · ROC 3 · Training
+8
+Val
+Valen
+23/12/26 · ROC 3 · Training
+8
+Cab
+Cabra
+23/12/26 · ROC 3 · Training
+7
+Suc
+Sucio
+(2)7
+Xav
+Xavi
+(2)6
+Man
+Manolo
+23/12/26 · ROC 3 · Training
+5
+🟢 Racha de GIR · greens seguidos en un mismo partido · todos los contextos
+Fin
+Finestres
+27/12/26 · Portal del Roc · Training
+5
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+5
+Sot
+Soteras
+23/12/26 · ROC 3 · Training
+5
+Suc
+Sucio
+20/12/26 · Vallromanes · Training
+5
+▾ ver los 14
+Alb
+Albert
+23/12/26 · ROC 3 · Training
+4
+Bof
+Bofa
+23/12/26 · ROC 3 · Training
+3
+Cap
+Capi
+(2)3
+Dav
+David
+23/12/26 · ROC 3 · Training
+3
+Xav
+Xavi
+30/12/26 · Can Rafel · Training
+3
+Cab
+Cabra
+(2)2
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+2
+Lui
+Luiqui
+(2)2
+Man
+Manolo
+23/12/26 · ROC 3 · Training
+2
+Val
+Valen
+23/12/26 · ROC 3 · Training
+2
+🟢 Mejor % GIR en 10 partidos seguidos · solo partidos con GIR apuntado · por fecha
+Nadie llega aún a 10 partidos con GIR apuntado.
+💪 Recuperaciones · 4 récords · pulsa para ver
+💪 Super recuperaciones en un partido · sin GIR y birdie en una vuelta
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+1
+Cap
+Capi
+(2)1
+Dav
+David
+23/12/26 · ROC 3 · Training
+1
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+1
+Sot
+Soteras
+30/12/26 · Can Rafel · Training
+1
+Val
+Valen
+30/12/26 · Can Rafel · Training
+1
+Xav
+Xavi
+30/12/26 · Can Rafel · Training
+1
+💪 Super recuperaciones seguidas · en un mismo partido · los hoyos con GIR ni suman ni cortan
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+1
+Cap
+Capi
+(2)1
+Dav
+David
+23/12/26 · ROC 3 · Training
+1
+Mar
+Marc
+23/12/26 · ROC 3 · Training
+1
+Sot
+Soteras
+30/12/26 · Can Rafel · Training
+1
+Val
+Valen
+30/12/26 · Can Rafel · Training
+1
+Xav
+Xavi
+30/12/26 · Can Rafel · Training
+1
+💪 Recuperaciones en un partido · sin GIR y par o mejor en una vuelta
+Sot
+Soteras
+30/12/26 · Can Rafel · Training
+9
+▾ ver los 14
+Cab
+Cabra
+20/12/26 · Vallromanes · Training
+8
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+7
+Mar
+Marc
+(3)7
+Xav
+Xavi
+(2)7
+Cap
+Capi
+27/12/26 · Portal del Roc · Training
+6
+Dav
+David
+30/12/26 · Can Rafel · Training
+6
+Fin
+Finestres
+30/12/26 · Can Rafel · Training
+6
+Lui
+Luiqui
+(2)6
+Man
+Manolo
+23/12/26 · ROC 3 · Training
+6
+Suc
+Sucio
+(2)5
+Val
+Valen
+30/12/26 · Can Rafel · Training
+5
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+4
+Alb
+Albert
+(2)2
+💪 Recuperaciones seguidas · en un mismo partido · los hoyos con GIR ni suman ni cortan
+Cab
+Cabra
+27/12/26 · Portal del Roc · Training
+6
+▾ ver los 14
+Bof
+Bofa
+27/12/26 · Portal del Roc · Training
+5
+Sot
+Soteras
+30/12/26 · Can Rafel · Training
+5
+Lui
+Luiqui
+(2)4
+Mar
+Marc
+(3)4
+Suc
+Sucio
+30/12/26 · Can Rafel · Training
+4
+Xav
+Xavi
+27/12/26 · Portal del Roc · Training
+4
+Cap
+Capi
+(2)3
+Man
+Manolo
+23/12/26 · ROC 3 · Training
+3
+Dav
+David
+30/12/26 · Can Rafel · Training
+2
+Fin
+Finestres
+30/12/26 · Can Rafel · Training
+2
+Val
+Valen
+30/12/26 · Can Rafel · Training
+2
+Alb
+Albert
+(2)1
+Kik
+Kike
+23/12/26 · ROC 3 · Training
+1
+⭐ Hole in one · todos los contextos · pulsa para ver
+Lui
+Luiqui
+hoyo 10 · Portal del Roc · Training · 27/12/26
+Mar
+Marc
+hoyo 4 · Badalona · Training · 11/11/26
+💩 Abandonos · pulsa para ver
+Todavía nadie ha abandonado. Cuando ocurra, aparecerá aquí automáticamente.
+
+MISCELÁNEA:
+🗃️ Miscelánea
+⛳ Partidos jugados · todos los contextos · total
+👑Leyendas· +10000
+Nadie ha llegado todavía. El Olimpo espera.
+🎖️Viejas glorias· +5000
+Sin viejas glorias de momento.
+⚔️Veteranos· +2500
+Aún no hay veteranos en el campo de batalla.
+🏆Guerreros· +1000
+Nadie ha entrado todavía. La puerta sigue cerrada.
+🥈Novatos· +500
+Sala vacía de momento.
+🗑️Morralla· −5014
+Cap
+Capi
+16 (94%)
+Cab
+Cabra
+15 (88%)
+Mar
+Marc
+13 (76%)
+Suc
+Sucio
+13 (76%)
+Sot
+Soteras
+11 (65%)
+Alb
+Albert
+9 (53%)
+Xav
+Xavi
+9 (69%)
+Bof
+Bofa
+8 (47%)
+Dav
+David
+7 (41%)
+Fin
+Finestres
+7 (41%)
+Lui
+Luiqui
+7 (41%)
+Man
+Manolo
+6 (35%)
+Val
+Valen
+6 (35%)
+Kik
+Kike
+5 (29%)
+⏳Reinados· reinados de cada récord
+19 récords de Records (sin Puntos leyenda, Majors, Títulos, Semanas nº 1, Semanas seguidas nº 1, Birdies histórico, Hole in one) · un reinado nuevo, desde cero, cada vez que cambia la marca o los dueños del récord (si alguien lo iguala o lo bate, o si el mismo lo mejora) · entre paréntesis, la marca · de más a menos días
+Underman
+Finestres (1)
+52 días
+▾ ver el otro reinado
+Finestres · Luiqui (1) AHORA
+6 días
+Más birdies en un partido
+Finestres (5)
+52 días
+▾ ver los otros 3 reinados
+Capi (4)
+8 días
+Luiqui (6) AHORA
+6 días
+David (3)
+6 días
+Racha de victorias
+Finestres (3) AHORA
+38 días
+▾ ver los otros 3 reinados
+Finestres (2)
+20 días
+Bofa · Cabra · Finestres (1)
+8 días
+Cabra (1)
+6 días
+Más victorias
+Finestres (3)
+28 días
+▾ ver los otros 6 reinados
+Finestres (2)
+20 días
+Bofa · Cabra · Finestres (1)
+8 días
+Cabra (1)
+6 días
+Finestres · Marc (3)
+4 días
+Marc (4) AHORA
+3 días
+Finestres · Luiqui · Marc (3)
+3 días
+Birdies consecutivos
+Capi · Finestres (2)
+28 días
+▾ ver los otros 6 reinados
+Capi · David · Finestres · Luiqui · Marc · Soteras (2) AHORA
+10 días
+Capi · Finestres · Soteras (2)
+9 días
+Capi · Finestres · Luiqui · Soteras (2)
+8 días
+Capi (2)
+8 días
+Cabra · Capi · David · Sucio (1)
+6 días
+Capi · Finestres · Luiqui · Marc · Soteras (2)
+3 días
+Partidos seguidos haciendo birdie
+Capi (10) AHORA
+27 días
+▾ ver los otros 9 reinados
+Capi (9)
+8 días
+Capi (2)
+8 días
+Capi (7)
+6 días
+Cabra · Capi · David · Sucio (1)
+6 días
+Capi (6)
+4 días
+Capi (5)
+4 días
+Capi (8)
+3 días
+Capi (4)
+3 días
+Capi (3)
+3 días
+Más birdies en 10 partidos seguidos
+Capi (22) AHORA
+27 días
+Racha Hat Trick
+Capi · Sucio (2)
+25 días
+▾ ver los otros 4 reinados
+Sucio (2)
+20 días
+Capi · Marc · Sucio (2) AHORA
+13 días
+Bofa · Cabra · Sucio (1)
+8 días
+Cabra · Sucio (1)
+6 días
+Racha sin doble bogey
+Capi · Sucio (2)
+25 días
+▾ ver los otros 4 reinados
+Sucio (2)
+20 días
+Capi · Marc · Sucio (2) AHORA
+13 días
+Bofa · Cabra · Sucio (1)
+8 días
+Cabra · Sucio (1)
+6 días
+Racha sin doble dígito
+Albert · Cabra · Finestres · Sucio (4)
+20 días
+▾ ver los otros 9 reinados
+Albert · Cabra · Sucio (4)
+14 días
+Sucio (4)
+8 días
+Bofa · Cabra · Capi · David · Finestres · Kike · Manolo · Sucio (1)
+8 días
+Cabra · David · Sucio (1)
+6 días
+Finestres (5)
+4 días
+Finestres (7) AHORA
+3 días
+Finestres (6)
+3 días
+Capi · Sucio (3)
+3 días
+Bofa · Capi · Finestres · Manolo · Sucio (2)
+3 días
+Racha Doblete
+Cabra · Finestres · Sucio (4)
+20 días
+▾ ver los otros 9 reinados
+Cabra · Sucio (4)
+14 días
+Sucio (4)
+8 días
+Bofa · Cabra · Capi · David · Finestres · Kike · Manolo · Sucio (1)
+8 días
+Cabra · David · Sucio (1)
+6 días
+Finestres (5)
+4 días
+Finestres (7) AHORA
+3 días
+Finestres (6)
+3 días
+Capi · Sucio (3)
+3 días
+Bofa · Capi · Finestres · Manolo · Sucio (2)
+3 días
+Recuperaciones en un partido
+Cabra (8)
+10 días
+▾ ver el otro reinado
+Soteras (9) AHORA
+3 días
+Más GIR en un partido
+Capi (10)
+7 días
+▾ ver los otros 2 reinados
+Albert (11) AHORA
+3 días
+Capi · Sucio (7)
+3 días
+Recuperaciones seguidas
+Luiqui · Marc (4)
+7 días
+▾ ver el otro reinado
+Cabra (6) AHORA
+6 días
+Racha de GIR
+Finestres · Marc · Soteras · Sucio (5) AHORA
+6 días
+▾ ver los otros 2 reinados
+Marc · Soteras · Sucio (5)
+4 días
+Sucio (5)
+3 días
+Super recuperaciones en un partido
+Capi · David · Marc (1)
+4 días
+▾ ver los otros 3 reinados
+Bofa · Capi · David · Marc · Soteras · Valen · Xavi (1) AHORA
+3 días
+Bofa · Capi · David · Marc (1)
+3 días
+Capi (1)
+3 días
+Super recuperaciones seguidas
+Capi · David · Marc (1)
+4 días
+▾ ver los otros 3 reinados
+Bofa · Capi · David · Marc · Soteras · Valen · Xavi (1) AHORA
+3 días
+Bofa · Capi · David · Marc (1)
+3 días
+Capi (1)
+3 días
+Immaculate
+Nadie todavía.
+Mejor % GIR en 10 partidos seguidos
+Nadie todavía.
+🏜️La Sequía· jornadas desde la última vez que ganó
+Cuentan sólo las jornadas suyas de 4+ participantes · sólo entran los que han ganado alguna
+Cap
+Capi
+última corona 12/12/26
+11
+4
+Suc
+Sucio
+última corona 20/12/26
+8
+1
+Cab
+Cabra
+última corona 28/11/26
+7
+7
+Sot
+Soteras
+última corona 03/12/26
+6
+6
+Mar
+Marc
+última corona 30/12/26
+6
+0
+Fin
+Finestres
+última corona 25/11/26
+4
+4
+Bof
+Bofa
+última corona 12/12/26
+4
+2
+Alb
+Albert
+última corona 09/12/26
+3
+2
+Kik
+Kike
+última corona 19/11/26
+2
+2
+Lui
+Luiqui
+última corona 27/12/26
+2
+0
+Fuera de la lista por no haber ganado nunca una jornada: David, Manolo, Valen, Xavi.
+🗺️El Conquistador· campos distintos pisados · todos los contextos
+9 campos en el mapa · cuentan campos, no recorridos · INDIS + PAREJAS no suma el total: un campo pisado de las dos formas cuenta una vez
+TOTAL
+INDIS
+PAREJAS
+👑
+Cab
+Cabra
+9
+9
+0
+👑
+Cap
+Capi
+9
+9
+0
+3
+Mar
+Marc
+8
+8
+0
+3
+Sot
+Soteras
+8
+8
+0
+3
+Suc
+Sucio
+8
+8
+0
+3
+Xav
+Xavi
+8
+8
+0
+7
+Alb
+Albert
+6
+6
+0
+8
+Bof
+Bofa
+5
+5
+0
+8
+Lui
+Luiqui
+5
+5
+0
+10
+Dav
+David
+4
+4
+0
+10
+Val
+Valen
+4
+4
+0
+12
+Fin
+Finestres
+3
+3
+0
+12
+Kik
+Kike
+3
+3
+0
+12
+Man
+Manolo
+3
+3
+0
+Los 9 campos del mapa
+JORNADAS
+JUGADORES
+Can Rafel
+3
+13
+ROC 3
+3
+13
+Can Mascaró
+2
+12
+Badalona
+2
+9
+Teià
+2
+9
+Vallromanes
+2
+7
+Portal del Roc
+1
+8
+La Garriga
+1
+6
+Montseny
+1
+6
+📐Desviación· desviación típica · últimas 10 vueltasSobre el resultado efectivo (con ajustes de campo y contexto) y ponderado α=0,7: lo reciente pesa mucho más · misma σ que el refugio del HCP Global
+Mar
+Marc
+🎪
+5.61
+(0.5 a 15.5)
+Cap
+Capi
+🏠
+3.60
+(3.5 a 14.5)
+Cab
+Cabra
+🏠
+3.39
+(5.5 a 14.5)
+Sot
+Soteras
+🏠
+2.88
+(2.5 a 16.5)
+Suc
+Sucio
+🏰
+2.44
+(6.5 a 13.5)
+Lui
+Luiqui
+· sólo 7 vueltas🎪
+5.87
+(0.5 a 12.5)
+Val
+Valen
+· sólo 6 vueltas🏠
+4.22
+(14.5 a 25.5)
+Man
+Manolo
+· sólo 6 vueltas🏠
+4.15
+(3.5 a 15.5)
+Dav
+David
+· sólo 7 vueltas🏠
+3.95
+(7.5 a 16.5)
+Bof
+Bofa
+· sólo 8 vueltas🏠
+3.65
+(2.5 a 14.5)
+Xav
+Xavi
+· sólo 9 vueltas🏠
+3.56
+(7.5 a 19.5)
+Alb
+Albert
+· sólo 9 vueltas🏠
+2.80
+(1.5 a 10.5)
+Kik
+Kike
+· sólo 5 vueltas🏠
+2.58
+(4.5 a 11.5)
+Fin
+Finestres
+· sólo 7 vueltas🏰
+2.35
+(-0.5 a 8.5)
+⛓️Salto de cadena· cada cuántas partidas salta la cadena · últimas 30Partidas ÷ partidas con doble dígito (+10 o peor) · todos los contextos desde 01/01/2026 · Canal Olímpic fuera · entre paréntesis, el récord de racha sin doble dígito de 2026
+Suc
+Sucio
+4/13
+3.25
+4 (4) 🔥
+Cab
+Cabra
+5/15
+3.00
+1 (4)
+Cap
+Capi
+7/16
+2.29
+0 (3)
+Mar
+Marc
+6/13
+2.17
+1 (3)
+Sot
+Soteras
+6/11
+1.83
+2 (2) 🔥
+Fin
+Finestres
+· sólo 7 partidas0/7
+∞
+7 (7) 🔥
+Alb
+Albert
+· sólo 9 partidas1/9
+9.00
+4 (4) 🔥
+Kik
+Kike
+· sólo 5 partidas1/5
+5.00
+3 (3) 🔥
+Man
+Manolo
+· sólo 6 partidas2/6
+3.00
+1 (3)
+Bof
+Bofa
+· sólo 8 partidas3/8
+2.67
+3 (3) 🔥
+Lui
+Luiqui
+· sólo 7 partidas3/7
+2.33
+1 (2)
+Xav
+Xavi
+· sólo 9 partidas5/9
+1.80
+2 (2) 🔥
+Dav
+David
+· sólo 7 partidas5/7
+1.40
+0 (1)
+Val
+Valen
+· sólo 6 partidas6/6
+1.00
+0 (0)
+📈Progresión del equipo· ventana móvil de 10 jornadas · todos los contextosMedia del equipo por jornada sobre el resultado efectivo (con ajustes de campo y contexto), promediada en ventanas de 10 jornadas · sólo jornadas con 4 jugadores o más · abajo = mejor
+Ventana actual
+🔍+9.33
+25/11/26 → 30/12/26
+Mejor ventana
+🔍+9.33
+hasta 30/12/26
+Peor ventana
+🔍+9.99
+hasta 20/12/26
+Tendencia
+🔻
+-0.27 vs ventana anterior
+8 ventanas sobre 17 jornadas válidas desde 01/01/2026 · Canal Olímpic excluido · clica en una ventana para ver sus 10 jornadas
+🎯Progresión del jugador· histórico del HCP Global · ventana móvil de 10 actuacionesMismo cálculo que el Hándicap Global (media de las 10 últimas efectivas, con descuento de adaptabilidad y penalizaciones) aplicado a fecha de cada actuación · desde 01/01/2026 · Canal Olímpic excluido · abajo = mejor · clica en un jugador para desplegar
+Cap
+Capi
+· 7 ventanas
+🔺+7.10
+▸
+Ventana actual
+🔍+7.10
+19/11/26 → 30/12/26
+Mejor ventana
+🔍+6.50
+hasta 27/12/26
+Peor ventana
+🔍+7.40
+hasta 20/12/26
+Tendencia
+🔺
++0.60 vs ventana anterior
+16 actuaciones (sin Canal Olímpic) · 7 puntos · clica en una ventana para ver sus 10 tarjetas
+Cab
+Cabra
+· 6 ventanas
+🔻+7.30
+▸
+Ventana actual
+🔍+7.30
+19/11/26 → 27/12/26
+Mejor ventana
+🔍+6.80
+hasta 06/12/26
+Peor ventana
+🔍+7.50
+hasta 23/12/26
+Tendencia
+🔻
+-0.20 vs ventana anterior
+15 actuaciones (sin Canal Olímpic) · 6 puntos · clica en una ventana para ver sus 10 tarjetas
+Mar
+Marc
+· 4 ventanas
+🔺+7.40
+▸
+Ventana actual
+🔍+7.40
+19/11/26 → 30/12/26
+Mejor ventana
+🔍+6.60
+hasta 23/12/26
+Peor ventana
+🔍+7.40
+hasta 30/12/26
+Tendencia
+🔺
++0.30 vs ventana anterior
+13 actuaciones (sin Canal Olímpic) · 4 puntos · clica en una ventana para ver sus 10 tarjetas
+Sot
+Soteras
+· 2 ventanas
+🔻+7.70
+▸
+Ventana actual
+🔍+7.70
+11/11/26 → 30/12/26
+Mejor ventana
+🔍+7.70
+hasta 30/12/26
+Peor ventana
+🔍+8.30
+hasta 27/12/26
+Tendencia
+🔻
+-0.60 vs ventana anterior
+11 actuaciones (sin Canal Olímpic) · 2 puntos · clica en una ventana para ver sus 10 tarjetas
+Suc
+Sucio
+· 4 ventanas
+➖+7.90
+▸
+Ventana actual
+🔍+7.90
+11/11/26 → 30/12/26
+Mejor ventana
+🔍+7.60
+hasta 12/12/26
+Peor ventana
+🔍+7.90
+hasta 20/12/26
+Tendencia
+➖
+igual que la anterior
+13 actuaciones (sin Canal Olímpic) · 4 puntos · clica en una ventana para ver sus 10 tarjetas
+Alb
+Albert
+· 9/10 actuaciones
+Xav
+Xavi
+· 9/10 actuaciones
+Bof
+Bofa
+· 8/10 actuaciones
+Dav
+David
+· 7/10 actuaciones
+Fin
+Finestres
+· 7/10 actuaciones
+Lui
+Luiqui
+· 7/10 actuaciones
+Man
+Manolo
+· 6/10 actuaciones
+Val
+Valen
+· 6/10 actuaciones
+Kik
+Kike
+· 5/10 actuaciones
+📝Otros datos de interés
+🏌️Palos rotosCab
+Cabra2
+Sot
+Soteras2
+Suc
+Sucio2
+💥Otras cosas rotasLui
+LuiquiEl teléfono, de un palazo a su bolsa
+😴Quedarse dormidoAlb
+AlbertNo viene y encima no avisa27/12/2026
+
+HONOR COINS:
+Historial de ganancias
+Lo que se ha ganado y perdido en cada apuesta. El saldo de cada uno está en su ficha (Equipo).
+Todavía no hay ninguna apuesta.
+
+STATS:
+Total vueltas
+132
+Total hoyos jugados
+2376
+Jornadas disputadas
+17
+Rondas bajo par
+2
+1 de cada 66 vueltas
+Total birdies
+195
+1 cada 12,2 hoyos
+Holes in one
+2
+1 cada 1.188 hoyos
+Total GIR
+231
+1 cada 2,8 hoyos
+Total tripateos
+26
+1 cada 24,9 hoyos
+Total recuperaciones 💪
+180
+1 cada 3,6 hoyos
+Total super recuperaciones
+8
+1 cada 81 hoyos
+⛳ Holes in one
+11/11/2026
+Mar
+Marc · Badalona H4
+ENT
+27/12/2026
+Lui
+Luiqui · Portal del Roc H10
+ENT
+Cerrar
+Campo Contexto Temporada
+Por jugador
+todas las vueltas, todos los contextos · en cada casilla: % · media por partido · total
+Jugador 
+Part. 
+HCP 
+Media 
+HIO | Birdie | Par | Bogey | Doble+ | Bogey+ 
+GIR % | 3P % | 💪 % | S💪 % 
+Fin
+Finestres
+7 
+— 
++3.9 
+0.0%
+0.0 · 0
+15.9%
+2.9 · 20
+54.0%
+9.7 · 68
+23.0%
+4.1 · 29
+7.1%
+1.3 · 9
+30.2%
+5.4 · 38
+48.1%
+8.7 · 26
+7.7%
+0.7 · 2
+35.7%
+3.3 · 10
+0.0%
+0.0 · 0
+Lui
+Luiqui
+7 
+— 
++6.3 
+0.8%
+0.1 · 1
+11.9%
+2.1 · 15
+50.0%
+9.0 · 63
+26.2%
+4.7 · 33
+11.1%
+2.0 · 14
+37.3%
+6.7 · 47
+33.3%
+6.0 · 12
+8.3%
+0.5 · 1
+50.0%
+6.0 · 12
+0.0%
+0.0 · 0
+Kik
+Kike
+5 
+— 
++6.2 
+0.0%
+0.0 · 0
+11.1%
+2.0 · 10
+52.2%
+9.4 · 47
+27.8%
+5.0 · 25
+8.9%
+1.6 · 8
+36.7%
+6.6 · 33
+44.4%
+8.0 · 8
+0.0%
+0.0 · 0
+40.0%
+4.0 · 4
+0.0%
+0.0 · 0
+Bof
+Bofa
+8 
+— 
++7.9 
+0.0%
+0.0 · 0
+9.7%
+1.8 · 14
+48.6%
+8.8 · 70
+29.9%
+5.4 · 43
+11.8%
+2.1 · 17
+41.7%
+7.5 · 60
+38.9%
+7.0 · 14
+7.1%
+0.5 · 1
+50.0%
+5.5 · 11
+4.5%
+0.5 · 1
+Cap
+Capi
+16 
++7.1 
++8.1 
+0.0%
+0.0 · 0
+9.4%
+1.7 · 27
+45.1%
+8.1 · 130
+36.5%
+6.6 · 105
+9.0%
+1.6 · 26
+45.5%
+8.2 · 131
+36.1%
+6.5 · 26
+7.7%
+0.5 · 2
+39.1%
+4.5 · 18
+4.3%
+0.5 · 2
+Alb
+Albert
+9 
+— 
++5.9 
+0.0%
+0.0 · 0
+9.3%
+1.7 · 15
+58.0%
+10.4 · 94
+23.5%
+4.2 · 38
+9.3%
+1.7 · 15
+32.7%
+5.9 · 53
+55.6%
+10.0 · 20
+0.0%
+0.0 · 0
+25.0%
+2.0 · 4
+0.0%
+0.0 · 0
+Sot
+Soteras
+11 
++7.7 
++9.5 
+0.0%
+0.0 · 0
+8.1%
+1.5 · 16
+44.4%
+8.0 · 88
+34.3%
+6.2 · 68
+13.1%
+2.4 · 26
+47.5%
+8.5 · 94
+33.3%
+6.0 · 24
+25.0%
+1.5 · 6
+43.8%
+5.3 · 21
+2.1%
+0.3 · 1
+Suc
+Sucio
+13 
++7.9 
++8.6 
+0.0%
+0.0 · 0
+7.3%
+1.3 · 17
+49.1%
+8.8 · 115
+32.1%
+5.8 · 75
+11.5%
+2.1 · 27
+43.6%
+7.8 · 102
+38.9%
+7.0 · 14
+0.0%
+0.0 · 0
+45.5%
+5.0 · 10
+0.0%
+0.0 · 0
+Mar
+Marc
+13 
++7.4 
++8.0 
+0.4%
+0.1 · 1
+6.4%
+1.2 · 15
+53.0%
+9.5 · 124
+28.6%
+5.2 · 67
+11.5%
+2.1 · 27
+40.2%
+7.2 · 94
+33.3%
+6.0 · 24
+12.5%
+0.8 · 3
+52.1%
+6.3 · 25
+2.1%
+0.3 · 1
+Cab
+Cabra
+15 
++7.3 
++8.5 
+0.0%
+0.0 · 0
+6.7%
+1.2 · 18
+49.3%
+8.9 · 133
+34.4%
+6.2 · 93
+9.6%
+1.7 · 26
+44.1%
+7.9 · 119
+31.5%
+5.7 · 17
+17.6%
+1.0 · 3
+51.4%
+6.3 · 19
+0.0%
+0.0 · 0
+Dav
+David
+7 
+— 
++12.6 
+0.0%
+0.0 · 0
+6.3%
+1.1 · 8
+40.5%
+7.3 · 51
+30.2%
+5.4 · 38
+23.0%
+4.1 · 29
+53.2%
+9.6 · 67
+30.6%
+5.5 · 11
+9.1%
+0.5 · 1
+36.0%
+4.5 · 9
+4.0%
+0.5 · 1
+Xav
+Xavi
+9 
+— 
++11.0 
+0.0%
+0.0 · 0
+6.2%
+1.1 · 10
+46.3%
+8.3 · 75
+27.8%
+5.0 · 45
+19.8%
+3.6 · 32
+47.5%
+8.6 · 77
+27.8%
+5.0 · 20
+15.0%
+0.8 · 3
+48.1%
+6.3 · 25
+1.9%
+0.3 · 1
+Man
+Manolo
+6 
+— 
++8.0 
+0.0%
+0.0 · 0
+4.6%
+0.8 · 5
+55.6%
+10.0 · 60
+30.6%
+5.5 · 33
+9.3%
+1.7 · 10
+39.8%
+7.2 · 43
+27.8%
+5.0 · 5
+0.0%
+0.0 · 0
+46.2%
+6.0 · 6
+0.0%
+0.0 · 0
+Val
+Valen
+6 
+— 
++19.0 
+0.0%
+0.0 · 0
+2.8%
+0.5 · 3
+25.9%
+4.7 · 28
+34.3%
+6.2 · 37
+37.0%
+6.7 · 40
+71.3%
+12.8 · 77
+27.8%
+5.0 · 10
+40.0%
+2.0 · 4
+23.1%
+3.0 · 6
+3.8%
+0.5 · 1
+Media = golpes sobre el par de media en esas vueltas · En cada casilla: % · media por partido · total (GIR, 3P y 💪: medias sobre las vueltas con GIR apuntado) · Par-3: HIO=1 · Birdie=2 · Par=3 · Bogey=4 · Doble+=5 o más · Bogey+ = Bogey + Doble+ · GIR % = greens cogidos desde la salida sobre hoyos jugados · 3P % = tripateos sobre GIR · 💪 % = recuperaciones (sin GIR y par o mejor) sobre hoyos sin GIR · S💪 % = super recuperaciones (sin GIR y birdie) sobre hoyos sin GIR (solo vueltas con GIR apuntado). Toca una columna para ordenar.
+Media por jornada
+Fecha | Jug. | Media | Mejor | Peor 
+30/12/2026 | 9 | +8.3 | +3 | +16 
+27/12/2026 | 8 | +5.6 | -1 | +13 
+23/12/2026 | 12 | +7.6 | +0 | +15 
+20/12/2026 | 7 | +9.3 | +6 | +12 
+12/12/2026 | 6 | +10.7 | +6 | +19 
+09/12/2026 | 6 | +7.5 | +2 | +11 
+06/12/2026 | 6 | +9.7 | +4 | +14 
+03/12/2026 | 11 | +9.7 | +2 | +19 
+28/11/2026 | 6 | +9.7 | +7 | +12 
+25/11/2026 | 7 | +9.0 | +3 | +13 
+19/11/2026 | 11 | +11.0 | +4 | +25 
+15/11/2026 | 8 | +9.0 | +1 | +16 
+11/11/2026 | 9 | +9.1 | +0 | +19 
+08/11/2026 | 5 | +8.6 | +6 | +13 
+05/11/2026 | 10 | +7.3 | -1 | +16 
+28/10/2026 | 7 | +7.1 | +2 | +22 
+22/10/2026 | 4 | +8.0 | +3 | +13
+
+CAMPOS:
+23 campos de Pitch & Putt registrados
+(par 54 · 18 hoyos cada uno)
+Badalona
+Pitch & Putt Badalona
+📍 Badalona
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 85 | 60 | 100 | 65 | 58 | 68 | 120 | 66 | 87 | 57 | 73 | 55 | 67 | 72 | 63 | 89 | 53 | 71 | 1309 
+VERD+0 | 85 | 60 | 70 | 67 | 58 | 84 | 120 | 62 | 75 | 57 | 73 | 92 | 44 | 72 | 63 | 89 | 51 | 87 | 1309 
+eppa+1 | 85 | 60 | 70 | 65 | 58 | 68 | 52 | 66 | 71 | 57 | 73 | 55 | 44 | 72 | 63 | 89 | 51 | 69 | 1168 
+Bellpuig
+Pitch & Putt Bellpuig
+📍 Bellpuig
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 94 | 116 | 80 | 84 | 56 | 70 | 56 | 79 | 105 | 74 | 85 | 57 | 83 | 77 | 90 | 101 | 91 | 62 | 1460 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Bon Area
+Pitch & Putt Bon Area
+📍 Lleida
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 73 | 73 | 92 | 80 | 72 | 90 | 82 | 90 | 94 | 72 | 92 | 82 | 108 | 74 | 97 | 99 | 120 | 110 | 1600 
+eppa+1 | 73 | 73 | 54 | 80 | 72 | 76 | 55 | 90 | 46 | 72 | 64 | 52 | 51 | 74 | 64 | 66 | 77 | 63 | 1202 
+Can Cuyàs
+Can Cuyàs Golf i Pitch & Putt
+📍 Sant Feliu de Llobregat
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 110 | 88 | 79 | 52 | 107 | 99 | 77 | 104 | 100 | 104 | 106 | 83 | 64 | 83 | 76 | 81 | 89 | 88 | 1590 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Can Mascaró
+Pitch & Putt Can Mascaró
+📍 La Palma de Cervelló
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Can Rafel
+Pitch & Putt Can Rafel
+📍 Cervelló
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 59 | 82 | 88 | 69 | 111 | 75 | 84 | 73 | 63 | 70 | 75 | 97 | 67 | 120 | 61 | 105 | 50 | 57 | 1406 
+B+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Canal Olímpic
+Canal Olímpic (Pitch & Putt)
+📍 Castelldefels
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+2 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+2 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Castelló
+null
+📍 null
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 76 | 76 | 111 | 96 | 83 | 90 | 103 | 93 | 79 | 85 | 91 | 77 | 71 | 80 | 62 | 77 | 77 | 104 | 1531 
+eppa+1 | 67 | 70 | 46 | 77 | 73 | 78 | 57 | 55 | 49 | 77 | 77 | 68 | 71 | 70 | 62 | 66 | 42 | 86 | 1191 
+Costa Daurada
+Pitch & Putt Costa Daurada
+📍 Tarragona
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 79 | 72 | 56 | 76 | 57 | 101 | 56 | 63 | 82 | 69 | 80 | 64 | 106 | 86 | 53 | 78 | 52 | 96 | 1326 
+eppa+1 | 52 | 72 | 56 | 76 | 57 | 74 | 56 | 63 | 52 | 69 | 80 | 64 | 65 | 86 | 53 | 78 | 52 | 66 | 1171 
+El Vallès
+El Vallès Golf - Pitch & Putt
+📍 Terrassa
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 47 | 72 | 61 | 77 | 90 | 79 | 80 | 75 | 87 | 85 | 64 | 54 | 69 | 78 | 59 | 106 | 86 | 100 | 1369 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+HCP 1
+HCP1 Pitch & Putt
+📍 Sant Vicenç de Montalt
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 60 | 66 | 69 | 79 | 72 | 94 | 79 | 70 | 64 | 62 | 71 | 94 | 70 | 83 | 90 | 108 | 116 | 118 | 1465 
+eppa+1 | 60 | 66 | 57 | 61 | 72 | 57 | 79 | 70 | 64 | 62 | 67 | 75 | 70 | 55 | 66 | 85 | 60 | 73 | 1199 
+La Garriga
+Pitch & Putt La Garriga
+📍 La Garriga
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 93 | 98 | 78 | 91 | 71 | 73 | 79 | 70 | 75 | 83 | 82 | 88 | 100 | 90 | 73 | 81 | 104 | 82 | 1511 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Lleida
+Pitch & Putt Lleida
+📍 Lleida
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Mas Gurumbau
+Mas Gurumbau Golf i Pitch & Putt
+📍 Taradell
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 84 | 68 | 111 | 92 | 83 | 87 | 67 | 90 | 83 | 83 | 84 | 62 | 73 | 70 | 90 | 61 | 101 | 100 | 1489 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Montseny
+Pitch & Putt Montseny
+📍 Gualba
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 87 | 103 | 78 | 93 | 92 | 73 | 64 | 61 | 103 | 120 | 120 | 68 | 64 | 76 | 80 | 80 | 86 | 92 | 1540 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Oller del Mas
+Oller del Mas Pitch & Putt
+📍 Manresa
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Portal del Roc
+Pitch & Putt Portal del Roc
+📍 Vilanova i la Geltrú
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 63 | 71 | 120 | 81 | 90 | 66 | 85 | 97 | 79 | 68 | 66 | 73 | 62 | 120 | 85 | 102 | 79 | 82 | 1489 
+eppa+1 | 63 | 71 | 42 | 81 | 90 | 66 | 85 | 53 | 79 | 68 | 66 | 73 | 62 | 47 | 85 | 50 | 79 | 40 | 1200 
+ROC 3
+Roc 3 Pitch & Putt
+📍 Santa Coloma de Cervelló
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 103 | 120 | 74 | 70 | 87 | 67 | 80 | 95 | 95 | 58 | 115 | 72 | 76 | 93 | 62 | 89 | 95 | 101 | 1552 
+eppa+1 | 60 | 41 | 74 | 70 | 87 | 67 | 80 | 41 | 57 | 58 | 54 | 72 | 76 | 40 | 62 | 89 | 87 | 66 | 1181 
+Sant Cebrià
+Pitch and Putt Sant Cebrià
+📍 Sant Cebrià de Vallalta
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 53 | 105 | 77 | 82 | 72 | 80 | 74 | 120 | 87 | 66 | 76 | 88 | 72 | 79 | 64 | 77 | 58 | 84 | 1414 
+eppa+1 | 53 | 74 | 77 | 82 | 72 | 57 | 74 | 59 | 64 | 66 | 64 | 56 | 72 | 62 | 64 | 77 | 58 | 69 | 1200 
+Teià
+Áccura Teià Pitch & Putt
+📍 Teià
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 73 | 78 | 80 | 120 | 95 | 80 | 67 | 74 | 79 | 81 | 87 | 57 | 102 | 72 | 59 | 62 | 56 | 91 | 1413 
+eppa+1 | 73 | 78 | 80 | 120 | 95 | 80 | 67 | 74 | 79 | 81 | 87 | 57 | 102 | 72 | 59 | 62 | 56 | 91 | 1413 
+Tennis Mora
+Pitch & Putt del Tennis Mora
+📍 Sant Andreu de Llavaneres
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Vallromanes
+Pitch & Putt Vallromanes
+📍 Vilanova del Vallès
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 54 | 88 | 46 | 68 | 77 | 89 | 76 | 77 | 69 | 43 | 65 | 63 | 103 | 67 | 64 | 100 | 55 | 107 | 1311 
+eppa+1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — 
+Vendrell
+Pitch & Putt Vendrell
+📍 El Vendrell
+H | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | Σ 
+FCPP+0 | 78 | 87 | 86 | 84 | 119 | 90 | 115 | 87 | 98 | 100 | 62 | 70 | 117 | 62 | 75 | 74 | 97 | 99 | 1600 
+eppa+1 | 78 | 87 | 46 | 84 | 42 | 90 | 46 | 61 | 55 | 66 | 62 | 70 | 74 | 62 | 75 | 74 | 67 | 59 | 1198
+
+HÁNDICAP DE GOLF (campos grandes, sistema WHS): nadie todavía. Es distinto del de pitch & putt.
+HÁNDICAP DEL EXECUTIVE (par 64): nadie todavía. Sin hándicap aún (hacen falta 10 vueltas): Capi lleva 7, Luiqui lleva 1, Cabra lleva 7, David lleva 1, Albert lleva 3, Marc lleva 1, Xavi lleva 1. Es la media sobre el par de las últimas 10 vueltas.
+VUELTAS DE GOLF Y EXECUTIVE, HOYO A HOYO (hoyo=golpes):
+Pares del Executive: 1=4 2=3 3=3 4=4 5=4 6=3 7=5 8=3 9=3 10=4 11=3 12=3 13=4 14=4 15=3 16=5 17=3 18=3
+13/11/2026 Executive Capi: 79 (+15) · 1=4 2=3 3=3 4=4 5=5 6=4 7=6 8=3 9=4 10=5 11=3 12=4 13=6 14=6 15=5 16=7 17=3 18=4 · GIR 1,2,3,7,17
+13/11/2026 Executive Albert: 80 (+16) · 1=4 2=4 3=5 4=4 5=7 6=4 7=4 8=4 9=3 10=6 11=3 12=4 13=6 14=5 15=5 16=5 17=4 18=3 · GIR 1,4,11,18
+13/11/2026 Executive Cabra: 85 (+21) · 1=5 2=5 3=4 4=4 5=7 6=3 7=6 8=4 9=4 10=5 11=4 12=3 13=7 14=5 15=5 16=8 17=3 18=3 · GIR 4,14,17,18
+13/11/2026 Executive David: 93 (+29) · 1=4 2=4 3=6 4=5 5=6 6=6 7=8 8=4 9=5 10=4 11=4 12=4 13=7 14=7 15=6 16=5 17=4 18=4 · GIR 
+20/11/2026 Executive Capi: 84 (+20) · 1=4 2=6 3=3 4=7 5=5 6=5 7=7 8=4 9=3 10=5 11=4 12=3 13=5 14=6 15=4 16=6 17=4 18=3 · GIR 9,10,18
+20/11/2026 Executive Cabra: 85 (+21) · 1=7 2=4 3=4 4=6 5=5 6=3 7=7 8=3 9=4 10=6 11=3 12=3 13=5 14=7 15=4 16=5 17=4 18=5 · GIR 5,6,8,11,16
+27/11/2026 Executive Luiqui: 74 (+10) · 1=4 2=3 3=2 4=4 5=5 6=4 7=5 8=4 9=4 10=5 11=4 12=3 13=5 14=4 15=4 16=8 17=3 18=3 · GIR 1,8,11,17
+27/11/2026 Executive Albert: 78 (+14) · 1=5 2=3 3=3 4=7 5=4 6=4 7=8 8=3 9=3 10=4 11=4 12=4 13=4 14=4 15=3 16=8 17=4 18=3 · GIR 3,8,10,13,15,18
+27/11/2026 Executive Capi: 85 (+21) · 1=3 2=3 3=4 4=5 5=7 6=4 7=8 8=3 9=4 10=5 11=4 12=5 13=6 14=7 15=3 16=6 17=5 18=3 · GIR 1,2,8,9,18
+27/11/2026 Executive Cabra: 102 (+38) · 1=7 2=5 3=3 4=7 5=6 6=6 7=7 8=2 9=5 10=7 11=4 12=6 13=7 14=7 15=6 16=8 17=5 18=4 · GIR 8
+04/12/2026 Executive Cabra: 80 (+16) · 1=6 2=4 3=3 4=5 5=5 6=3 7=5 8=2 9=3 10=6 11=3 12=4 13=4 14=6 15=5 16=6 17=4 18=6 · GIR 3,7,8,9,11
+04/12/2026 Executive Capi: 81 (+17) · 1=5 2=4 3=3 4=4 5=5 6=6 7=6 8=3 9=4 10=4 11=4 12=4 13=4 14=7 15=6 16=6 17=3 18=3 · GIR 3,9,10,17,18
+11/12/2026 Executive Capi: 75 (+11) · 1=5 2=4 3=3 4=4 5=5 6=3 7=6 8=3 9=4 10=5 11=2 12=5 13=4 14=6 15=4 16=6 17=3 18=3 · GIR 3,8,10,11,15,17
+11/12/2026 Executive Cabra: 78 (+14) · 1=5 2=4 3=3 4=5 5=5 6=4 7=7 8=3 9=3 10=5 11=3 12=3 13=5 14=5 15=4 16=6 17=5 18=3 · GIR 3,8,9,11,18
+18/12/2026 Executive Capi: 86 (+22) · 1=4 2=4 3=4 4=5 5=7 6=4 7=5 8=4 9=3 10=7 11=4 12=6 13=4 14=7 15=4 16=8 17=3 18=3 · GIR 1,7,8,9
+18/12/2026 Executive Cabra: 91 (+27) · 1=6 2=3 3=3 4=5 5=7 6=4 7=8 8=3 9=5 10=4 11=6 12=6 13=5 14=7 15=5 16=8 17=3 18=3 · GIR 17,18
+24/12/2026 Executive Albert: 75 (+11) · 1=6 2=2 3=2 4=3 5=4 6=4 7=8 8=4 9=3 10=4 11=3 12=3 13=4 14=7 15=4 16=6 17=4 18=4 · GIR 2,3,4,5,9,10,12,18
+24/12/2026 Executive Capi: 81 (+17) · 1=4 2=5 3=3 4=4 5=7 6=4 7=8 8=4 9=3 10=4 11=3 12=3 13=4 14=6 15=5 16=7 17=3 18=4 · GIR 1,4,9,11,17
+24/12/2026 Executive Cabra: 81 (+17) · 1=4 2=4 3=4 4=4 5=6 6=4 7=6 8=5 9=5 10=5 11=3 12=4 13=5 14=7 15=4 16=5 17=3 18=3 · GIR 1,10,18
+24/12/2026 Executive Marc: 82 (+18) · 1=6 2=3 3=3 4=6 5=7 6=3 7=8 8=3 9=3 10=5 11=3 12=5 13=5 14=5 15=6 16=5 17=3 18=3 · GIR 2,11,16,17
+24/12/2026 Executive Xavi: 89 (+25) · 1=4 2=3 3=3 4=6 5=7 6=6 7=6 8=4 9=6 10=5 11=6 12=4 13=5 14=5 15=4 16=8 17=3 18=4 · GIR 1
